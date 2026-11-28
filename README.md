@@ -373,6 +373,9 @@ O que não for medido entra como `estimada`, e os desenhos saem como preliminare
 - [x] **Escadas** de alvenaria (2ª parte das Estruturas): reta, em L, em U e caracol/leque, com
       a conta dos degraus (espelho, piso pela fórmula de Blondel), checagens e o furo na laje
       criado sozinho; na planta (arrastar), no 3D e no DXF/PDF
+- [x] **Estruturas pela tela**: viga desenhada com dois cliques na planta (gruda nos cantos e
+      eixos das paredes), laje com contorno próprio desenhada canto a canto, pilar novo
+      nascendo num canto de parede livre
 - [x] **Andares empilhados** (3ª parte das Estruturas): no 3D, "Casa toda (andares)" com cada
       andar na cota do piso, laje entre eles e o vão da escada no piso de cima; "Mostrar até"
       esconde os de cima; o andar de cima mostra a escada chegando ("DESCE") na tela e no DXF

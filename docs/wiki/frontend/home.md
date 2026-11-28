@@ -233,10 +233,16 @@ A aba **Estruturas** lista a estrutura do andar (lajes, escadas, vigas e pilares
 - **+ Laje do andar**: cobre o andar inteiro, por fora das paredes (o teto dele e o piso do de
   cima). No painel: espessura, tipo (pré-moldada ou maciça) e **furos** (escada, shaft,
   claraboia), cada um com canto, largura e comprimento.
-- **+ Pilar**: nasce no centro do cômodo escolhido; **arraste na planta** — ele gruda nos
-  cantos das paredes. Largura, profundidade e centro no painel.
-- **+ Viga** sobre uma parede (escolha a parede): o eixo e a largura dela; a altura é quanto
-  desce da laje. Início e fim editáveis.
+- **+ Laje desenhando**: laje só de uma parte (varanda, garagem) — clique os cantos na planta
+  e feche clicando de novo no 1º (o anel azul) ou com o botão direito. No painel da laje,
+  **Redesenhar contorno** / **Desenhar contorno** e **Cobrir o andar todo** (tira o contorno).
+- **+ Pilar**: nasce num **canto de parede livre** do cômodo escolhido (sem pilar ainda; o
+  centro é do ponto de luz); **arraste na planta** — ele gruda nos cantos das paredes.
+  Largura, profundidade e centro no painel.
+- **+ Viga**: clique o **início e o fim na planta**; os pontos grudam nos cantos e no eixo das
+  paredes. Em cima de uma parede, fica da largura dela; solta, 15 cm (chute). Ou escolha
+  "viga sobre a parede…" e **Pôr**. A altura é quanto desce da laje; início e fim editáveis.
+- Desenhando viga ou laje, **Esc** ou **Cancelar** desiste.
 
 - **+ Escada** (reta, em L, em U ou caracol/leque): nasce no centro do cômodo, subindo para a
   direita; **arraste na planta** para pôr no lugar. No painel: forma, largura, pé (no caracol,
