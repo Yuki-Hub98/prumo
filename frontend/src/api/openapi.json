@@ -4410,6 +4410,41 @@
             ],
             "title": "Giro"
           },
+          "bolso": {
+            "anyOf": [
+              {
+                "items": {
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array",
+                  "maxItems": 2,
+                  "minItems": 2
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bolso"
+          },
+          "folha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Folha"
+          },
           "largura": {
             "type": "integer",
             "title": "Largura"
@@ -6116,6 +6151,17 @@
           "altura": {
             "$ref": "#/components/schemas/Medida"
           },
+          "guarnicao": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Medida"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Largura da guarnição (moldura em volta do vão, nas duas faces)."
+          },
           "tipo": {
             "type": "string",
             "const": "janela",
@@ -6156,6 +6202,12 @@
             ],
             "title": "Folhas",
             "description": "Número de folhas (correr/abrir); sem valor = 2."
+          },
+          "veneziana": {
+            "type": "boolean",
+            "title": "Veneziana",
+            "description": "Com folhas de veneziana por fora (de correr ou de abrir).",
+            "default": false
           },
           "modelo": {
             "anyOf": [
@@ -6499,6 +6551,22 @@
             "type": "integer",
             "title": "Peitoril"
           },
+          "veneziana": {
+            "type": "boolean",
+            "title": "Veneziana",
+            "default": false
+          },
+          "guarnicao": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guarnicao"
+          },
           "uso": {
             "type": "string",
             "title": "Uso",
@@ -6532,7 +6600,9 @@
             "enum": [
               "giro",
               "correr",
-              "camarao"
+              "camarao",
+              "embutida",
+              "pivotante"
             ],
             "title": "Folha"
           },
@@ -6555,6 +6625,28 @@
             "type": "integer",
             "title": "Altura",
             "default": 2100
+          },
+          "pivo": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pivo"
+          },
+          "guarnicao": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guarnicao"
           }
         },
         "additionalProperties": false,
@@ -8348,6 +8440,17 @@
           "altura": {
             "$ref": "#/components/schemas/Medida"
           },
+          "guarnicao": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Medida"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Largura da guarnição (moldura em volta do vão, nas duas faces)."
+          },
           "tipo": {
             "type": "string",
             "const": "porta",
@@ -8366,7 +8469,9 @@
             "enum": [
               "giro",
               "correr",
-              "camarao"
+              "camarao",
+              "embutida",
+              "pivotante"
             ],
             "title": "Folha",
             "default": "giro"
@@ -8381,7 +8486,7 @@
               }
             ],
             "title": "Abre Para",
-            "description": "Cômodo (de/para) para onde a folha gira. Obrigatório se giro ou camarão."
+            "description": "Cômodo (de/para) para onde a folha gira (na pivotante, o lado maior). Obrigatório se giro, camarão ou pivotante."
           },
           "dobradica": {
             "anyOf": [
@@ -8397,7 +8502,18 @@
               }
             ],
             "title": "Dobradica",
-            "description": "Lado do vão com a dobradiça, no sentido da parede."
+            "description": "Lado do vão com a dobradiça (ou o pivô), no sentido da parede; na embutida, o lado para onde a folha corre."
+          },
+          "pivo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Medida"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pivotante: do lado da dobradiça até o eixo; sem valor = 150 mm."
           },
           "estilo": {
             "anyOf": [

@@ -468,6 +468,17 @@ export function Planta({
               vectorEffect="non-scaling-stroke"
             />
           )}
+          {/* porta embutida: o trecho da parede onde a folha entra, tracejado como no DXF */}
+          {a.bolso && (
+            <polygon
+              points={pontos(a.bolso)}
+              fill="var(--papel)"
+              stroke="var(--tinta-suave)"
+              strokeWidth={1}
+              strokeDasharray="4 3"
+              vectorEffect="non-scaling-stroke"
+            />
+          )}
         </g>
       ))}
 
