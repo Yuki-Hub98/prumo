@@ -47,7 +47,7 @@ from interiores_core.modelo import (
 )
 from interiores_core.partes import ALTURA_MIN_CAIXA, CORPO, eh_cooktop, parte_da_peca
 
-VERSAO_CENA = 20
+VERSAO_CENA = 21
 AVISO_OBRA = "PRELIMINAR — NÃO USAR PARA OBRA"
 
 CORES_PADRAO = {
@@ -505,10 +505,12 @@ class _Cena:
             for pol in _poligonos(vidro):
                 self.prisma(f"vidro-{ab.id}", pol, pe, topo, mat_vidro)
             self.caixilho(ab, parede, pe, topo)
+            self.guarnicao(ab, parede, pe, topo)
         else:
             topo = float(ab.altura.valor)
             self.porta(ab, parede)
             self.batente(ab, parede)
+            self.guarnicao(ab, parede, 0.0, topo)
         for pol in _poligonos(vao_aqui):
             self.prisma(f"verga-{ab.id}", pol, topo, altura, mat)
 
@@ -593,6 +595,8 @@ class _Cena:
                     f"caixilho-{janela.id}-p{i}",
                     mat,
                 )
+        if janela.veneziana and tipo in ("correr", "abrir"):
+            self.veneziana(janela, parede, d0, larg, pe, topo, e, f)
         if tipo in ("maxim_ar", "basculante", "abrir"):  # puxador
             metal = self.material("metal", CORES_PADRAO["metal"], rugosidade=0.3, metal=True)
             self._no_vao(
@@ -616,6 +620,27 @@ class _Cena:
             pedra,
             4,
         )
+
+    def veneziana(
+        self, janela: Janela, parede: Any, d0: float, larg: float, pe: float, topo: float,
+        e: float, f: float,
+    ) -> None:  # fmt: skip
+        """Folhas de veneziana por fora do vidro, com montantes e palhetas a cada 5 cm: na de
+        correr cobrem metade do vão (a outra metade fica aberta, com o vidro à vista); na de
+        abrir aparecem fechadas, cobrindo o vão todo."""
+        mat = self.material("caixilho", CORES_PADRAO["caixilho"], rugosidade=0.35)
+        fora = -(f / 2 + 12)  # do lado de fora do vidro (lado oposto a este cômodo)
+        largura = larg / 2 if (janela.abertura or "correr") == "correr" else larg
+        x0, x1 = d0 + e, d0 + e + largura - 2 * e
+        meio, alto = (x0 + x1) / 2, topo - pe - 2 * e
+        nome = f"veneziana-{janela.id}"
+        for k, x in (("e", x0 + 20), ("d", x1 - 20)):
+            self._no_vao(parede, x, fora, pe + e + alto / 2, (40, 24, alto), f"{nome}-{k}", mat)
+        z, i = pe + e + 30, 0
+        while z < topo - e - 30:
+            self._no_vao(parede, meio, fora, z, (x1 - x0 - 80, 18, 32), f"{nome}-p{i}", mat, 2)
+            z += 50.0
+            i += 1
 
     def batente(self, porta: Porta, parede: Any) -> None:
         """Batente (dois montantes e a travessa) em volta do vão da porta."""
@@ -658,11 +683,15 @@ class _Cena:
 
     def porta(self, porta: Porta, parede: Any) -> None:
         """Folha aberta a 90° para dentro do cômodo (portas que abrem para fora não aparecem).
-        Camarão: as duas folhas dobradas em "V" junto da dobradiça."""
-        if porta.folha not in ("giro", "camarao") or porta.abre_para != self.comodo.id:
+        Camarão: as duas folhas dobradas em "V" junto da dobradiça. Pivotante: a folha a 90°
+        no eixo, atravessando a parede. Embutida e de correr: a folha fica fora de vista."""
+        if porta.folha not in ("giro", "camarao", "pivotante") or porta.abre_para != self.comodo.id:
             return
         if porta.folha == "camarao":
             self.porta_camarao(porta, parede)
+            return
+        if porta.folha == "pivotante":
+            self.porta_pivotante(porta, parede)
             return
         giro = geometria.giro_porta(self.pav, porta)
         if giro is None:
@@ -751,6 +780,50 @@ class _Cena:
                 self.caixa(f"{nome}-palheta{i}", (mx, my, z), (larg - 2 * m, 41, 18), ang, mat, 2)
                 z += 60.0
                 i += 1
+
+    def porta_pivotante(self, porta: Porta, parede: Any) -> None:
+        """A folha aberta a 90° no eixo (no meio da parede, a ``pivo`` da dobradiça): a parte
+        maior para o lado ``abre_para``, a menor para o outro."""
+        u, n = geometria.direcao(parede)
+        s = 1 if porta.abre_para == parede.lado_a else -1
+        larg, d0 = porta.largura.valor, porta.distancia_inicio.valor
+        p = geometria.pivo_da_porta(porta)
+        t = d0 + p if porta.dobradica != "fim" else d0 + larg - p  # eixo ao longo da parede
+        ex, ey = parede.inicio[0] + u[0] * t, parede.inicio[1] + u[1] * t
+        w = (n[0] * s, n[1] * s)
+        meio = (ex + w[0] * (larg - 2 * p) / 2, ey + w[1] * (larg - 2 * p) / 2)
+        ang = math.degrees(math.atan2(w[1], w[0]))
+        mat = self.material("porta", CORES_PADRAO["porta"], rugosidade=0.5)
+        self.folha_porta(porta, meio, ang, larg, float(porta.altura.valor), mat)
+        metal = self.material("metal", CORES_PADRAO["metal"], rugosidade=0.3, metal=True)
+        # puxador vertical comprido perto da ponta maior, dos dois lados da folha
+        px, py = ex + w[0] * (larg - p - 90), ey + w[1] * (larg - p - 90)
+        for lado in (1, -1):
+            qx, qy = px - w[1] * 32 * lado, py + w[0] * 32 * lado
+            self.caixa(f"puxador-{porta.id}-{lado}", (qx, qy, 1050), (25, 25, 900), ang, metal, 8)
+
+    def guarnicao(self, ab: Porta | Janela, parede: Any, base: float, topo: float) -> None:
+        """Guarnição (moldura) nas duas faces da parede, em volta do vão: as laterais e a de
+        cima (na janela, também embaixo pelo lado de fora; por dentro há o peitoril)."""
+        if ab.guarnicao is None:
+            return
+        # sai 20 mm da parede: o rodapé sai menos, e as frentes não ficam no mesmo plano
+        g, sai = float(ab.guarnicao.valor), 20.0
+        mat = self.material("porta", CORES_PADRAO["porta"], rugosidade=0.5)
+        d0, larg = ab.distancia_inicio.valor, ab.largura.valor
+        face = parede.espessura.valor / 2 + sai / 2
+        alto = topo - base
+        for lado in (1, -1):
+            fundo = lado * face
+            nome = f"guarnicao-{ab.id}-{'d' if lado > 0 else 'f'}"
+            for k, x in (("e", d0 - g / 2), ("d", d0 + larg + g / 2)):
+                self._no_vao(parede, x, fundo, base + (alto + g) / 2, (g, sai, alto + g),
+                             f"{nome}{k}", mat, 2)  # fmt: skip
+            self._no_vao(parede, d0 + larg / 2, fundo, topo + g / 2, (larg, sai, g),
+                         f"{nome}t", mat, 2)  # fmt: skip
+            if isinstance(ab, Janela) and lado < 0:
+                self._no_vao(parede, d0 + larg / 2, fundo, base - g / 2, (larg + 2 * g, sai, g),
+                             f"{nome}b", mat, 2)  # fmt: skip
 
     def porta_camarao(self, porta: Porta, parede: Any) -> None:
         """Duas folhas de meia largura dobradas em "V" (60°) junto da dobradiça."""
