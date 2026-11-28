@@ -56,7 +56,7 @@ from interiores_core.modelo import (
 )
 from interiores_core.regras import VERSAO_REGRAS, checar
 
-VERSAO_GERADOR = f"interiores-cad {__version__} · planta v9 · {VERSAO_REGRAS}"
+VERSAO_GERADOR = f"interiores-cad {__version__} · planta v10 · {VERSAO_REGRAS}"
 """Entra na chave de cache das saídas: mudou o desenho, suba o ``planta vN``.
 
 Inclui a versão das regras porque as checagens são desenhadas na planta.
@@ -391,8 +391,18 @@ class _Planta:
                     dxfattribs={"layer": "ABERTURA"},
                 )
             return -self.lado_do_comodo(parede)
+        if porta.folha == "embutida":
+            # a folha corre para dentro da parede: tracejada no eixo, do vão ao fim do bolso
+            borda, sentido = (a0, -1.0) if porta.dobradica != "fim" else (a1, 1.0)
+            self.msp.add_line(
+                borda, _som(borda, u, sentido * larg),
+                dxfattribs={"layer": "ABERTURA", "linetype": TRACEJADO},
+            )  # fmt: skip
+            return -self.lado_do_comodo(parede)
         s = 1 if porta.abre_para == parede.lado_a else -1
         dobradica, outro = (a0, a1) if porta.dobradica != "fim" else (a1, a0)
+        if porta.folha == "pivotante":
+            return self.pivotante(porta, dobradica, outro, n, s)
         centro = _som(dobradica, n, s * meia)
         if porta.folha == "camarao":
             # duas folhas dobradas em "V" junto da dobradiça; arco de meia largura
@@ -421,6 +431,26 @@ class _Planta:
         self.msp.add_line(
             _som(a0, n, -s * meia), _som(a1, n, -s * meia), dxfattribs={"layer": "ABERTURA"}
         )
+        return -s
+
+    def pivotante(self, porta: Porta, dobradica: Vetor, outro: Vetor, n: Vetor, s: int) -> int:
+        """Folha aberta a 90° no eixo (a ``pivo`` da dobradiça, no meio da parede) e os dois
+        arcos: o maior para o lado ``abre_para``, o menor para o outro."""
+        larg = porta.largura.valor
+        p = geometria.pivo_da_porta(porta)
+        v = ((outro[0] - dobradica[0]) / larg, (outro[1] - dobradica[1]) / larg)
+        eixo = _som(dobradica, v, p)
+        w = (n[0] * s, n[1] * s)
+        cam = {"layer": "ABERTURA"}
+        self.msp.add_line(_som(eixo, w, -p), _som(eixo, w, larg - p), dxfattribs=cam)
+        for raio, de, ate in ((larg - p, v, w), (p, (-v[0], -v[1]), (-w[0], -w[1]))):
+            ini, fim = _angulo(de), _angulo(ate)
+            if round((fim - ini) % 360) != 90:
+                ini, fim = fim, ini
+            self.msp.add_arc(eixo, raio, ini, fim, dxfattribs=cam)
+        giro = geometria.giro_porta(self.recorte, porta)
+        if giro is not None:
+            self.giros.append(giro)
         return -s
 
     # -- móveis
