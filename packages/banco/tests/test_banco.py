@@ -19,8 +19,9 @@ from interiores_core.planejado import construcao_sugerida
 
 
 def _completa(pasta: Path) -> Path:
-    """Acrescenta à casa o que a cópia congelada não tem: variação, regras.toml e
-    um planejado com construção (medidas aninhadas)."""
+    """Acrescenta à casa o que a cópia congelada não tem: variação, regras.toml, um
+    planejado com construção (medidas aninhadas), porta pivotante com guarnição e janela
+    com veneziana."""
     var = {"schema_version": 1, "comodo": "quarto", "nome": "Escura",
            "cores": {"parede": "#334455", "moveis": {"cama": "#aa0000"}}}  # fmt: skip
     (pasta / "variacoes" / "quarto").mkdir(parents=True)
@@ -31,6 +32,15 @@ def _completa(pasta: Path) -> Path:
     gr = next(m for m in dados["moveis"] if m["id"] == "guarda-roupa")
     gr["construcao"] = construcao_sugerida(Movel.model_validate(gr))
     arq.write_text(json.dumps(dados))
+    proj = pasta / "projeto.json"
+    p = json.loads(proj.read_text())
+    med = {"origem": "projeto"}
+    for a in p["pavimentos"][0]["aberturas"]:
+        if a["tipo"] == "porta" and a["id"] == "porta-quarto":
+            a.update(folha="pivotante", pivo={"valor": 180, **med}, guarnicao={"valor": 50, **med})
+        if a["tipo"] == "janela" and a["id"] == "janela-quarto":
+            a.update(veneziana=True, guarnicao={"valor": 60, **med})
+    proj.write_text(json.dumps(p))
     return pasta
 
 
