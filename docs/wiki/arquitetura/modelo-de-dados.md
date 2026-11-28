@@ -22,8 +22,9 @@ Unidade interna: **milímetros inteiros**. Toda medida é um objeto:
 Projeto (schema_version, projeto, imovel)
 └── pavimentos[]: id, cota_piso, pe_direito, rodape
     ├── paredes[]: id, inicio [x,y], fim [x,y], espessura, lado_a, lado_b, altura?
-    ├── aberturas[]: porta (de, para, folha giro|correr, abre_para, dobradica)
-    │                ou janela (peitoril); parede, distancia_inicio, largura, altura
+    ├── aberturas[]: porta (de, para, folha giro|correr|camarao|embutida|pivotante,
+    │                abre_para, dobradica, pivo?, estilo?) ou janela (peitoril, abertura?,
+    │                folhas?, veneziana); parede, distancia_inicio, largura, altura, guarnicao?
     ├── estrutura[]: pilar (centro, largura, profundidade) | viga (inicio, fim, largura,
     │                altura) | laje (espessura, sistema, contorno?, furos[]) | escada
     │                (forma reta|L|U|caracol, inicio, direcao, largura, gira,

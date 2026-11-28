@@ -19,7 +19,10 @@ são padrões configuráveis em `regras.toml`, não norma técnica.
 |---|---|---|
 | Estrutura: ids, cômodo fechado, paredes sobrepostas, lados, aberturas | — | erro |
 | Passagem livre das portas até cada porta e lado de uso dos móveis | 700 mm | aviso |
-| Porta batendo em móvel ao abrir | — | erro |
+| Porta batendo em móvel ao abrir (pivotante: dos dois lados) | — | erro |
+| Porta embutida: parede acaba antes da folha entrar toda · outra abertura no caminho | — | erro |
+| Porta embutida: tomada/cano embutido no caminho · parede fina | 100 mm | aviso |
+| Porta pivotante: pivô passando da metade da porta | — | aviso |
 | Tomada/interruptor atrás de móvel (na faixa de altura dele) | — | aviso |
 | Móvel entrando na parede | — | erro |
 | Móveis sobrepostos (planta e altura; o vão sob o tampo de mesa/escrivaninha é livre para o que couber nele, ex.: gabinete) | — | aviso |
