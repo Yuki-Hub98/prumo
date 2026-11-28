@@ -237,6 +237,18 @@
         "altura": {
           "$ref": "#/$defs/Medida"
         },
+        "guarnicao": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Medida"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Largura da guarnição (moldura em volta do vão, nas duas faces)."
+        },
         "tipo": {
           "const": "janela",
           "title": "Tipo",
@@ -279,6 +291,12 @@
           "default": null,
           "description": "Número de folhas (correr/abrir); sem valor = 2.",
           "title": "Folhas"
+        },
+        "veneziana": {
+          "default": false,
+          "description": "Com folhas de veneziana por fora (de correr ou de abrir).",
+          "title": "Veneziana",
+          "type": "boolean"
         },
         "modelo": {
           "anyOf": [
@@ -809,6 +827,18 @@
         "altura": {
           "$ref": "#/$defs/Medida"
         },
+        "guarnicao": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Medida"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Largura da guarnição (moldura em volta do vão, nas duas faces)."
+        },
         "tipo": {
           "const": "porta",
           "title": "Tipo",
@@ -827,7 +857,9 @@
           "enum": [
             "giro",
             "correr",
-            "camarao"
+            "camarao",
+            "embutida",
+            "pivotante"
           ],
           "title": "Folha",
           "type": "string"
@@ -842,7 +874,7 @@
             }
           ],
           "default": null,
-          "description": "Cômodo (de/para) para onde a folha gira. Obrigatório se giro ou camarão.",
+          "description": "Cômodo (de/para) para onde a folha gira (na pivotante, o lado maior). Obrigatório se giro, camarão ou pivotante.",
           "title": "Abre Para"
         },
         "dobradica": {
@@ -859,8 +891,20 @@
             }
           ],
           "default": null,
-          "description": "Lado do vão com a dobradiça, no sentido da parede.",
+          "description": "Lado do vão com a dobradiça (ou o pivô), no sentido da parede; na embutida, o lado para onde a folha corre.",
           "title": "Dobradica"
+        },
+        "pivo": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Medida"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Pivotante: do lado da dobradiça até o eixo; sem valor = 150 mm."
         },
         "estilo": {
           "anyOf": [

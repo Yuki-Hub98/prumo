@@ -54,6 +54,9 @@ class _AberturaBase(_Modelo):
     distancia_inicio: Medida = Field(description="Do início da parede até o vão.")
     largura: Medida
     altura: Medida
+    guarnicao: Medida | None = Field(
+        None, description="Largura da guarnição (moldura em volta do vão, nas duas faces)."
+    )
 
 
 class Porta(_AberturaBase):
@@ -62,14 +65,28 @@ class Porta(_AberturaBase):
     tipo: Literal["porta"]
     de: str
     para: str
-    folha: Literal["giro", "correr", "camarao"] = "giro"
-    """``camarao``: duas folhas que dobram para um lado (varre metade da largura)."""
+    folha: Literal["giro", "correr", "camarao", "embutida", "pivotante"] = "giro"
+    """``camarao``: duas folhas que dobram para um lado (varre metade da largura).
+    ``embutida``: de correr para dentro da parede (``dobradica`` diz para que lado; a parede
+    precisa de uma largura livre ao lado do vão). ``pivotante``: gira num eixo a ``pivo`` do
+    lado da dobradiça e varre os dois lados da parede."""
     abre_para: str | None = Field(
         None,
-        description="Cômodo (de/para) para onde a folha gira. Obrigatório se giro ou camarão.",
+        description=(
+            "Cômodo (de/para) para onde a folha gira (na pivotante, o lado maior). "
+            "Obrigatório se giro, camarão ou pivotante."
+        ),
     )
     dobradica: Literal["inicio", "fim"] | None = Field(
-        None, description="Lado do vão com a dobradiça, no sentido da parede."
+        None,
+        description=(
+            "Lado do vão com a dobradiça (ou o pivô), no sentido da parede; na embutida, o "
+            "lado para onde a folha corre."
+        ),
+    )
+    pivo: Medida | None = Field(
+        None,
+        description="Pivotante: do lado da dobradiça até o eixo; sem valor = 150 mm.",
     )
     estilo: Literal["lisa", "almofadada", "vidro", "veneziana"] | None = Field(
         None, description="Acabamento da folha (só visual); sem valor = lisa."
@@ -89,6 +106,9 @@ class Janela(_AberturaBase):
     )
     folhas: int | None = Field(
         None, ge=1, le=6, description="Número de folhas (correr/abrir); sem valor = 2."
+    )
+    veneziana: bool = Field(
+        False, description="Com folhas de veneziana por fora (de correr ou de abrir)."
     )
     modelo: str | None = Field(
         None, description="Modelo do catálogo de janelas de onde vieram as medidas."
