@@ -162,6 +162,7 @@ class Abertura(_DoPavimento, Base):
     )
     folhas: Mapped[int | None] = mapped_column(comment="janela: número de folhas")
     modelo: Mapped[str | None] = mapped_column(String(64), comment="modelo do catálogo")
+    veneziana: Mapped[bool | None] = mapped_column(comment="janela: com folhas de veneziana")
 
 
 class Estrutura(_DoPavimento, Base):

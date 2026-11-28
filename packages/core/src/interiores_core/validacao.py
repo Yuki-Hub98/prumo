@@ -33,6 +33,9 @@ from interiores_core.modelo import (
     Projeto,
 )
 
+ESPESSURA_EMBUTIDA = 100
+"""Parede mais fina que isso (mm) não costuma comportar o kit de porta embutida."""
+
 
 class Severidade(StrEnum):
     ERRO = "erro"
@@ -373,8 +376,18 @@ class _Validador:
                 f"'{parede.lado_a}' e '{parede.lado_b}'",
                 **onde,
             )
-        if porta.folha in ("giro", "camarao"):
-            nome = "de giro" if porta.folha == "giro" else "camarão"
+        if porta.folha == "embutida":
+            self.embutida(pav, porta, parede, onde)
+        if porta.folha == "pivotante" and porta.pivo and porta.pivo.valor > porta.largura.valor / 2:
+            self.add(
+                Severidade.AVISO,
+                "porta_pivo",
+                f"pivô a {porta.pivo.valor} mm passa da metade da porta: "
+                f"usando {porta.largura.valor // 2} mm",
+                **onde,
+            )
+        if porta.folha in ("giro", "camarao", "pivotante"):
+            nome = {"giro": "de giro", "camarao": "camarão", "pivotante": "pivotante"}[porta.folha]
             if porta.abre_para not in (porta.de, porta.para):
                 self.add(
                     Severidade.ERRO,
@@ -389,6 +402,45 @@ class _Validador:
                     f"porta {nome} precisa de 'dobradica' (inicio|fim)",
                     **onde,
                 )
+
+    def embutida(self, pav: Pavimento, porta: Porta, parede: Parede, onde: dict[str, Any]) -> None:
+        """A folha embutida precisa de parede livre ao lado do vão: sem fim de parede, sem
+        outra abertura e (aviso) sem tomada ou cano embutido no caminho dela."""
+        bolso = geometria.bolso_porta(pav, porta)
+        if bolso is None:
+            return
+        if not geometria.corpo(parede).buffer(1).contains(bolso):
+            self.add(Severidade.ERRO, "porta_embutida_sem_parede",
+                     "porta embutida: a parede acaba antes de a folha entrar toda "
+                     f"({porta.largura.valor} mm para o lado do {porta.dobradica or 'inicio'})",
+                     **onde)  # fmt: skip
+        for outra in pav.aberturas:
+            if outra.id == porta.id or outra.parede != parede.id:
+                continue
+            d0, d1 = (
+                outra.distancia_inicio.valor,
+                outra.distancia_inicio.valor + outra.largura.valor,
+            )
+            u, _ = geometria.direcao(parede)
+            a = (parede.inicio[0] + u[0] * d0, parede.inicio[1] + u[1] * d0)
+            b = (parede.inicio[0] + u[0] * d1, parede.inicio[1] + u[1] * d1)
+            if bolso.intersection(LineString([a, b])).length > 1:
+                msg = f"porta embutida: a folha entra onde está '{outra.id}'"
+                self.add(Severidade.ERRO, "porta_embutida_abertura", msg, **onde)
+        for i in pav.instalacoes:
+            no_caminho = (
+                isinstance(i, PontoInstalacao) and i.parede == parede.id
+                and bolso.buffer(1).contains(Point(i.posicao))
+            ) or (not isinstance(i, PontoInstalacao) and i.embutido
+                  and LineString(i.caminho).intersects(bolso))  # fmt: skip
+            if no_caminho:
+                self.add(Severidade.AVISO, "porta_embutida_instalacao",
+                         f"porta embutida: '{i.id}' fica onde a folha corre (mude de lugar)",
+                         **onde)  # fmt: skip
+        if parede.espessura.valor < ESPESSURA_EMBUTIDA:
+            self.add(Severidade.AVISO, "porta_embutida_parede_fina",
+                     f"porta embutida em parede de {parede.espessura.valor} mm: o kit costuma "
+                     f"pedir ao menos {ESPESSURA_EMBUTIDA} mm", **onde)  # fmt: skip
 
     # ------------------------------------------------------------ instalações
 

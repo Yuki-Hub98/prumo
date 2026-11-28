@@ -564,3 +564,22 @@ def test_cotas_da_tela_batem_com_o_dxf(casa: ProjetoCarregado) -> None:
     da_tela = sorted(k.valor for k in cotas.cotas_do_comodo(pav, quarto))
     do_dxf = sorted(_cotas(desenhar_planta(casa, "terreo", "quarto", DATA).doc))
     assert da_tela == do_dxf
+
+
+def test_porta_pivotante_e_embutida_na_planta(copia: Path) -> None:
+    """Pivotante: folha atravessando a parede e dois arcos; embutida: folha tracejada dentro
+    da parede, sem arco."""
+    arq = copia / "projeto.json"
+    d = json.loads(arq.read_text(encoding="utf-8"))
+    for a in d["pavimentos"][0]["aberturas"]:
+        if a["id"] == "porta-quarto":
+            a.update(folha="pivotante")
+        if a["id"] == "porta-banheiro":
+            a.update(folha="embutida", dobradica="fim")
+    arq.write_text(json.dumps(d), encoding="utf-8")
+    c = carregar(copia)
+    msp = desenhar_planta(c, "terreo", None, DATA).doc.modelspace()
+    arcos = msp.query('ARC[layer=="ABERTURA"]')
+    assert len(arcos) == 2  # só a pivotante tem arco (os dois lados)
+    tracejadas = [e for e in msp.query('LINE[layer=="ABERTURA"]') if e.dxf.linetype == "TRACEJADO"]
+    assert len(tracejadas) == 1  # a folha embutida dentro da parede

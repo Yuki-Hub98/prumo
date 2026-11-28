@@ -1,6 +1,7 @@
 """Cena do render (sem Blender): geometria, materiais, câmeras e aviso."""
 
 import json
+import math
 import shutil
 from pathlib import Path
 from typing import Any
@@ -696,3 +697,47 @@ def test_casa_com_andares_empilhados(copia: Path) -> None:
     # a laje do térreo para embaixo do piso de cima (sem faces no mesmo plano)
     laje = [p for p in cena["prismas"] if p["nome"].startswith("laje-")]
     assert laje and all(p["z1"] == 2700 for p in laje)
+
+
+def test_pivotante_guarnicao_e_veneziana(copia: Path) -> None:
+    """Pivotante: a folha atravessa a parede (dos dois lados); guarnição nas duas faces;
+    veneziana: palhetas por fora do vidro, na metade do vão (de correr)."""
+    arq = copia / "projeto.json"
+    d = json.loads(arq.read_text(encoding="utf-8"))
+    med = {"origem": "projeto"}
+    for a in d["pavimentos"][0]["aberturas"]:
+        if a["id"] == "porta-quarto":
+            a.update(folha="pivotante", pivo={"valor": 200, **med}, guarnicao={"valor": 50, **med})
+        if a["id"] == "janela-quarto":
+            a.update(abertura="correr", folhas=2, veneziana=True)
+    arq.write_text(json.dumps(d), encoding="utf-8")
+    c = carregar(copia)
+    cena = montar_cena(c, "quarto")
+    caixas = {cx["nome"]: cx for cx in cena["caixas"]}
+    folha = caixas["porta-porta-quarto"]
+    pav = c.projeto.pavimentos[0]
+    porta = next(a for a in pav.aberturas if a.id == "porta-quarto")
+    parede = pav.parede(porta.parede)
+    assert parede is not None
+    # as pontas da folha (centro ± meia largura na direção dela) ficam dos dois lados do eixo
+    _, nrm = geometria.direcao(parede)
+    r = math.radians(folha["rotacao"])
+    meia = folha["tamanho"][0] / 2
+    lado = [
+        (folha["centro"][0] + k * meia * math.cos(r) - parede.inicio[0]) * nrm[0]
+        + (folha["centro"][1] + k * meia * math.sin(r) - parede.inicio[1]) * nrm[1]
+        for k in (1, -1)
+    ]
+    assert lado[0] * lado[1] < 0
+    guarnicoes = [n for n in caixas if n.startswith("guarnicao-porta-quarto")]
+    assert len(guarnicoes) == 6  # 2 laterais + topo, nas duas faces
+    palhetas = [n for n in caixas if n.startswith("veneziana-janela-quarto-p")]
+    assert len(palhetas) > 10
+    vidro = next(p for p in cena["prismas"] if p["nome"] == "vidro-janela-quarto")
+    janela = next(a for a in pav.aberturas if a.id == "janela-quarto")
+    pj = pav.parede(janela.parede)
+    assert pj is not None and vidro
+    # palhetas do lado de fora (o outro lado do cômodo em relação ao eixo)
+    dentro = geometria.poligono_util(pav, pav.comodo("quarto"))  # type: ignore[arg-type]
+    p0 = caixas[palhetas[0]]["centro"]
+    assert dentro is not None and not dentro.contains(Point(p0[0], p0[1]))

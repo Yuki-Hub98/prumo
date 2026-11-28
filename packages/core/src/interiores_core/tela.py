@@ -54,7 +54,11 @@ class AberturaTela(_Tela):
     vao: list[Pt]
     """Retângulo do vão dentro da parede (para "abrir" o desenho da parede)."""
     giro: list[Pt] | None = None
-    """Área varrida pela folha (porta de giro)."""
+    """Área varrida pela folha (porta de giro, camarão ou pivotante)."""
+    bolso: list[Pt] | None = None
+    """Porta embutida: o trecho da parede onde a folha entra."""
+    folha: str | None = None
+    """Porta: giro, correr, camarao, embutida ou pivotante."""
     largura: int
     estimada: bool = False
     """Alguma medida do vão (largura, altura, posição, peitoril) é chute."""
@@ -308,6 +312,7 @@ def pavimento_para_tela(
         if vao is None:
             continue
         giro = geometria.giro_porta(pav, a) if isinstance(a, Porta) else None
+        bolso = geometria.bolso_porta(pav, a) if isinstance(a, Porta) else None
         aberturas.append(
             AberturaTela(
                 id=a.id,
@@ -315,6 +320,8 @@ def pavimento_para_tela(
                 parede=a.parede,
                 vao=vao,
                 giro=_pts(giro.exterior.coords[:-1]) if giro is not None else None,
+                bolso=_pts(bolso.exterior.coords[:-1]) if bolso is not None else None,
+                folha=a.folha if isinstance(a, Porta) else None,
                 largura=a.largura.valor,
                 estimada=bool(medidas_estimadas(a)),
             )

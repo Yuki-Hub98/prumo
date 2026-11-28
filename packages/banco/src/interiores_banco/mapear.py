@@ -190,6 +190,7 @@ def para_linhas(conteudo: Conteudo, linha: t.Projeto) -> None:
                     "abertura",
                     "folhas",
                     "modelo",
+                    "veneziana",
                 },
                 f"{cam}.aberturas[{a['id']}]",
                 "abertura",
@@ -338,6 +339,7 @@ def de_linhas(linha: t.Projeto) -> Conteudo:
                     "abertura": a.abertura,
                     "folhas": a.folhas,
                     "modelo": a.modelo,
+                    "veneziana": a.veneziana or None,
                 },
             )
             for a in lp.aberturas

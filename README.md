@@ -337,12 +337,11 @@ O que não for medido entra como `estimada`, e os desenhos saem como preliminare
 - [x] **Mais móveis** (3ª parte, 2º PR): beliche, aparador, painel de TV, mesa de jantar
       redonda e mesa lateral, cadeira de escritório, puff, máquina de lavar e tanque; checagens
       da área de serviço (máquina e tanque com água e esgoto)
-- [ ] Modelos prontos — o que falta (pedido do usuário, 2026-11-18): biblioteca de modelos pré-feitos para
-      escolher e posicionar, com símbolo na planta e 3D detalhado. **Tudo editável pela
-      pessoa**: partir de um modelo pronto e mudar medidas, acabamento/cor, número de
-      portas/folhas/gavetas, puxador, sentido de abertura etc., podendo **salvar a versão
-      editada como modelo próprio**:
-      - portas: correr embutida, pivotante, guarnição; janelas com veneziana
+- [x] **Mais portas e janelas** (último item dos Modelos prontos): porta de correr embutida
+      (a folha some na parede, tracejada na planta; checa fim de parede, outra abertura,
+      tomada/cano no caminho e parede fina), pivotante (eixo a 15 cm do lado, varre os dois
+      lados), guarnição em porta e janela; janela com veneziana por fora (de correr até 6
+      folhas ou de abrir). Novos tamanhos prontos, campos no painel, na planta, elevação e 3D
 - [x] **Cotas na planta da tela** (pedido do usuário, 2026-11-20): botão "Cotas" na planta —
       gerais por fora (eixos e total), cada cômodo por dentro e, no cômodo escolhido, a cadeia
       com portas e janelas; as mesmas do DXF, em Mono, na cor da origem (Medi verde, Quero assim

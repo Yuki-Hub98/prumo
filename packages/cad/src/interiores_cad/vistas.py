@@ -54,7 +54,7 @@ from interiores_core.modelo import (
     TipoInstalacao,
 )
 
-VERSAO_VISTAS = f"interiores-cad {__version__} · vistas v1"
+VERSAO_VISTAS = f"interiores-cad {__version__} · vistas v2"
 DIST_ELEVACAO = 700.0
 """Distância (mm) do plano da elevação até a face da parede: o que estiver nessa
 faixa (móveis encostados) aparece."""
@@ -362,6 +362,13 @@ class _Desenhista:
                 if ab.folha == "camarao":
                     self.msp.add_line(
                         ((s0 + s1) / 2, z0), ((s0 + s1) / 2, z1), dxfattribs={"layer": "ABERTURA"}
+                    )
+                if ab.folha == "pivotante":  # o eixo do pivô, vertical e tracejado
+                    na_dobradica = (ab.dobradica != "fim") == (self.vista.s(*a) < self.vista.s(*b))
+                    p = geometria.pivo_da_porta(ab)
+                    xp = s0 + p if na_dobradica else s1 - p
+                    self.msp.add_line(
+                        (xp, z0), (xp, z1), dxfattribs={"layer": "ABERTURA", "linetype": TRACEJADO}
                     )
                 if ab.folha in ("giro", "camarao"):
                     na_dobradica = (ab.dobradica != "fim") == (self.vista.s(*a) < self.vista.s(*b))

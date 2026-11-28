@@ -1189,6 +1189,13 @@ export interface components {
                 number,
                 number
             ][] | null;
+            /** Bolso */
+            bolso?: [
+                number,
+                number
+            ][] | null;
+            /** Folha */
+            folha?: string | null;
             /** Largura */
             largura: number;
             /**
@@ -1887,6 +1894,8 @@ export interface components {
             distancia_inicio: components["schemas"]["Medida"];
             largura: components["schemas"]["Medida"];
             altura: components["schemas"]["Medida"];
+            /** @description Largura da guarnição (moldura em volta do vão, nas duas faces). */
+            guarnicao?: components["schemas"]["Medida"] | null;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -1903,6 +1912,12 @@ export interface components {
              * @description Número de folhas (correr/abrir); sem valor = 2.
              */
             folhas?: number | null;
+            /**
+             * Veneziana
+             * @description Com folhas de veneziana por fora (de correr ou de abrir).
+             * @default false
+             */
+            veneziana?: boolean;
             /**
              * Modelo
              * @description Modelo do catálogo de janelas de onde vieram as medidas.
@@ -2038,6 +2053,13 @@ export interface components {
             /** Peitoril */
             peitoril: number;
             /**
+             * Veneziana
+             * @default false
+             */
+            veneziana?: boolean;
+            /** Guarnicao */
+            guarnicao?: number | null;
+            /**
              * Uso
              * @default
              */
@@ -2053,7 +2075,7 @@ export interface components {
              * Folha
              * @enum {string}
              */
-            folha: "giro" | "correr" | "camarao";
+            folha: "giro" | "correr" | "camarao" | "embutida" | "pivotante";
             /**
              * Estilo
              * @default lisa
@@ -2067,6 +2089,10 @@ export interface components {
              * @default 2100
              */
             altura?: number;
+            /** Pivo */
+            pivo?: number | null;
+            /** Guarnicao */
+            guarnicao?: number | null;
         };
         /** ModeloProprioResumo */
         ModeloProprioResumo: {
@@ -2758,6 +2784,8 @@ export interface components {
             distancia_inicio: components["schemas"]["Medida"];
             largura: components["schemas"]["Medida"];
             altura: components["schemas"]["Medida"];
+            /** @description Largura da guarnição (moldura em volta do vão, nas duas faces). */
+            guarnicao?: components["schemas"]["Medida"] | null;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -2772,17 +2800,19 @@ export interface components {
              * @default giro
              * @enum {string}
              */
-            folha?: "giro" | "correr" | "camarao";
+            folha?: "giro" | "correr" | "camarao" | "embutida" | "pivotante";
             /**
              * Abre Para
-             * @description Cômodo (de/para) para onde a folha gira. Obrigatório se giro ou camarão.
+             * @description Cômodo (de/para) para onde a folha gira (na pivotante, o lado maior). Obrigatório se giro, camarão ou pivotante.
              */
             abre_para?: string | null;
             /**
              * Dobradica
-             * @description Lado do vão com a dobradiça, no sentido da parede.
+             * @description Lado do vão com a dobradiça (ou o pivô), no sentido da parede; na embutida, o lado para onde a folha corre.
              */
             dobradica?: ("inicio" | "fim") | null;
+            /** @description Pivotante: do lado da dobradiça até o eixo; sem valor = 150 mm. */
+            pivo?: components["schemas"]["Medida"] | null;
             /**
              * Estilo
              * @description Acabamento da folha (só visual); sem valor = lisa.

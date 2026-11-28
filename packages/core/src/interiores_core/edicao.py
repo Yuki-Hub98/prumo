@@ -380,10 +380,11 @@ def remover_parede(projeto: Projeto, pavimento: str, id_: str, cascata: bool = F
 
 CAMPOS_PORTA = {
     "parede", "distancia_inicio", "largura", "altura", "de", "para", "folha", "abre_para",
-    "dobradica", "estilo", "modelo",
+    "dobradica", "estilo", "modelo", "pivo", "guarnicao",
 }  # fmt: skip
 CAMPOS_JANELA = {
     "parede", "distancia_inicio", "largura", "altura", "peitoril", "abertura", "folhas", "modelo",
+    "veneziana", "guarnicao",
 }  # fmt: skip
 
 

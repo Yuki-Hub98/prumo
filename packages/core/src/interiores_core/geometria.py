@@ -118,7 +118,11 @@ def giro_porta(pavimento: Pavimento, porta: Porta, passos: int = 12) -> Polygon 
     metade da largura.
     """
     parede = pavimento.parede(porta.parede)
-    if porta.folha not in ("giro", "camarao") or parede is None or comprimento(parede) == 0:
+    if parede is None or comprimento(parede) == 0:
+        return None
+    if porta.folha == "pivotante":
+        return _giro_pivotante(parede, porta, passos)
+    if porta.folha not in ("giro", "camarao"):
         return None
     u, n = direcao(parede)
     s = 1 if porta.abre_para == parede.lado_a else -1
@@ -142,6 +146,77 @@ def giro_porta(pavimento: Pavimento, porta: Porta, passos: int = 12) -> Polygon 
         for k in range(passos + 1)
     ]
     return Polygon([centro, *arco])
+
+
+PIVO_PADRAO = 150
+"""Pivotante sem ``pivo`` informado: o eixo a 15 cm do lado da dobradiça."""
+
+
+def pivo_da_porta(porta: Porta) -> float:
+    """Distância do lado da dobradiça até o eixo (no máximo a metade da largura)."""
+    pivo = porta.pivo.valor if porta.pivo else PIVO_PADRAO
+    return float(min(pivo, porta.largura.valor / 2))
+
+
+def _setor(
+    centro: tuple[float, float], raio: float, ang0: float, ang1: float, passos: int
+) -> list[tuple[float, float]]:
+    """Arco de ``ang0`` a ``ang1`` (o caminho mais curto) em volta do centro."""
+    d = (ang1 - ang0 + math.pi) % (2 * math.pi) - math.pi
+    return [
+        (centro[0] + raio * math.cos(ang0 + d * k / passos),
+         centro[1] + raio * math.sin(ang0 + d * k / passos))
+        for k in range(passos + 1)
+    ]  # fmt: skip
+
+
+def _giro_pivotante(parede: Parede, porta: Porta, passos: int) -> Polygon:
+    """Pivotante: o eixo no meio da parede, a ``pivo`` do lado da dobradiça. A parte maior
+    da folha varre um quarto de círculo para o lado ``abre_para``; a menor, para o outro;
+    as duas ligadas pelo vão (é uma área só para as checagens)."""
+    u, n = direcao(parede)
+    s = 1 if porta.abre_para == parede.lado_a else -1
+    larg, d0 = porta.largura.valor, porta.distancia_inicio.valor
+    ini = (parede.inicio[0] + u[0] * d0, parede.inicio[1] + u[1] * d0)
+    fim = (ini[0] + u[0] * larg, ini[1] + u[1] * larg)
+    dobradica, outro = (ini, fim) if porta.dobradica != "fim" else (fim, ini)
+    v = ((outro[0] - dobradica[0]) / larg, (outro[1] - dobradica[1]) / larg)
+    p = pivo_da_porta(porta)
+    eixo_ = (dobradica[0] + v[0] * p, dobradica[1] + v[1] * p)
+    lado = math.atan2(n[1] * s, n[0] * s)
+    maior = _setor(eixo_, larg - p, math.atan2(v[1], v[0]), lado, passos)
+    menor = _setor(eixo_, p, math.atan2(-v[1], -v[0]), lado + math.pi, passos)
+    meia = parede.espessura.valor / 2
+    vao = Polygon(
+        [
+            (ini[0] + n[0] * meia, ini[1] + n[1] * meia),
+            (fim[0] + n[0] * meia, fim[1] + n[1] * meia),
+            (fim[0] - n[0] * meia, fim[1] - n[1] * meia),
+            (ini[0] - n[0] * meia, ini[1] - n[1] * meia),
+        ]
+    )
+    juntos = unary_union([Polygon([eixo_, *maior]), Polygon([eixo_, *menor]), vao])
+    if isinstance(juntos, Polygon):
+        return juntos
+    casco = juntos.convex_hull  # pedaços que só se tocam num ponto: o casco junta
+    assert isinstance(casco, Polygon)
+    return casco
+
+
+def bolso_porta(pavimento: Pavimento, porta: Porta) -> Polygon | None:
+    """Embutida: o trecho da parede onde a folha entra (do lado ``dobradica``, com a
+    largura da porta). ``None`` se não for embutida."""
+    parede = pavimento.parede(porta.parede)
+    if porta.folha != "embutida" or parede is None or comprimento(parede) == 0:
+        return None
+    u, n = direcao(parede)
+    larg, d0 = porta.largura.valor, porta.distancia_inicio.valor
+    a, b = (d0 - larg, d0) if porta.dobradica != "fim" else (d0 + larg, d0 + 2 * larg)
+    meia = parede.espessura.valor / 2
+    x0, y0 = parede.inicio
+    pts = [(x0 + u[0] * t + n[0] * k, y0 + u[1] * t + n[1] * k)
+           for t, k in ((a, meia), (b, meia), (b, -meia), (a, -meia))]  # fmt: skip
+    return Polygon(pts)
 
 
 _ROTACAO_PARA_FRENTE = {(0, 1): 0, (-1, 0): 90, (0, -1): 180, (1, 0): 270}

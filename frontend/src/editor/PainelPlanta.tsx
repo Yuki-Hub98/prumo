@@ -390,13 +390,17 @@ function NovaAbertura({
   const modelos = (tipo === "porta" ? cat?.portas : cat?.janelas) ?? [];
   const [modelo, setModelo] = useState("");
   const escolhido = modelos.find((x) => x.id === modelo) as
-    | { largura: number; altura: number; peitoril?: number; folha?: Folha; estilo?: Estilo; abertura?: TipoJanela; folhas?: number }
+    | {
+        nome: string; largura: number; altura: number; peitoril?: number; folha?: Folha; estilo?: Estilo;
+        abertura?: TipoJanela; folhas?: number; veneziana?: boolean; pivo?: number | null; guarnicao?: number | null;
+      } // prettier-ignore
     | undefined;
   const [m, setM] = useState<Record<string, Medida | null>>({});
   const [folha, setFolha] = useState<Folha>("giro");
   const [estilo, setEstilo] = useState<Estilo>("lisa");
   const [abertura, setAbertura] = useState<TipoJanela>("correr");
   const [folhas, setFolhas] = useState(2);
+  const [veneziana, setVeneziana] = useState(false);
   const lados = [parede.lado_a, parede.lado_b];
   const [abrePara, setAbrePara] = useState(lados.find((l) => l !== "externo") ?? lados[0]);
   const campos = tipo === "porta" ? ["distancia_inicio", "largura", "altura"] : ["distancia_inicio", "largura", "altura", "peitoril"];
@@ -414,6 +418,7 @@ function NovaAbertura({
     if (x?.estilo) setEstilo(x.estilo);
     if (x?.abertura) setAbertura(x.abertura);
     if (x?.folhas) setFolhas(x.folhas);
+    setVeneziana(!!x?.veneziana);
     setM((v) => ({ distancia_inicio: v.distancia_inicio ?? null })); // tamanhos novos: perguntar a origem de novo
   };
   const pronto = campos.every((c) => m[c]);
@@ -444,9 +449,15 @@ function NovaAbertura({
       {tipo === "porta" ? (
         <TipoPorta folha={folha} estilo={estilo} cat={cat} aoMudar={(f, e) => (setFolha(f), setEstilo(e))} />
       ) : (
-        <TipoJanelaCampos abertura={abertura} folhas={folhas} cat={cat} aoMudar={(a, n) => (setAbertura(a), setFolhas(n))} />
+        <TipoJanelaCampos
+          abertura={abertura}
+          folhas={folhas}
+          veneziana={veneziana}
+          cat={cat}
+          aoMudar={(a, n, v) => (setAbertura(a), setFolhas(n), setVeneziana(v))}
+        />
       )}
-      {tipo === "porta" && folha !== "correr" && (
+      {tipo === "porta" && temSentido(folha) && (
         <label className="flex items-center gap-2 py-1 text-sm">
           <span className="w-28 text-tinta-suave">Abre para</span>
           <select className="rounded-md border" value={abrePara} onChange={(e) => setAbrePara(e.target.value)}>
@@ -461,12 +472,20 @@ function NovaAbertura({
           className={botao}
           disabled={!pronto || ocupado}
           onClick={() => {
+            // guarnição e pivô vêm do modelo escolhido: valor decidido ("quero assim")
+            const doModelo = (mm: number | null | undefined) =>
+              mm && escolhido ? { valor: mm, origem: "projeto" as const, obs: `do modelo pronto ${escolhido.nome}` } : undefined;
+            const extras = {
+              ...(doModelo(escolhido?.guarnicao) ? { guarnicao: doModelo(escolhido?.guarnicao) } : {}),
+              ...(folha === "pivotante" && doModelo(escolhido?.pivo) ? { pivo: doModelo(escolhido?.pivo) } : {}),
+            };
             const comum = { id, parede: parede.id, distancia_inicio: m.distancia_inicio!, largura: m.largura!, altura: m.altura!, ...(modelo ? { modelo } : {}) };
             const corpo =
               tipo === "porta"
-                ? { ...comum, tipo, de: lados[0], para: lados[1], folha, ...(estilo !== "lisa" ? { estilo } : {}),
-                    ...(folha !== "correr" ? { abre_para: abrePara, dobradica: "inicio" as const } : {}) } // prettier-ignore
-                : { ...comum, tipo, peitoril: m.peitoril!, abertura, folhas };
+                ? { ...comum, ...extras, tipo, de: lados[0], para: lados[1], folha, ...(estilo !== "lisa" ? { estilo } : {}),
+                    ...(temSentido(folha) ? { abre_para: abrePara } : {}),
+                    ...(folha !== "correr" ? { dobradica: "inicio" as const } : {}) } // prettier-ignore
+                : { ...comum, guarnicao: extras.guarnicao, tipo, peitoril: m.peitoril!, abertura, folhas, veneziana };
             fazer(
               (versao) => ou(api.POST("/projetos/{codigo}/pavimentos/{pavimento}/aberturas", { params: { path: base, query: { versao } }, body: corpo })),
               () => {
@@ -485,11 +504,14 @@ function NovaAbertura({
 }
 
 type CatAberturas = ReturnType<typeof useCatalogoAberturas>["data"];
-type Folha = "giro" | "correr" | "camarao";
+type Folha = "giro" | "correr" | "camarao" | "embutida" | "pivotante";
+
+/** Folhas que giram para um dos cômodos (precisam de "abre para"); correr e embutida não. */
+const temSentido = (f: Folha) => f === "giro" || f === "camarao" || f === "pivotante";
 type Estilo = "lisa" | "almofadada" | "vidro" | "veneziana";
 type TipoJanela = "correr" | "basculante" | "maxim_ar" | "abrir" | "fixa";
 
-/** Folha (giro / correr / camarão) e estilo da porta. */
+/** Folha (giro / correr / camarão / embutida / pivotante) e estilo da porta. */
 function TipoPorta({ folha, estilo, cat, aoMudar }: { folha: Folha; estilo: Estilo; cat: CatAberturas; aoMudar: (f: Folha, e: Estilo) => void }) {
   return (
     <>
@@ -513,13 +535,25 @@ function TipoPorta({ folha, estilo, cat, aoMudar }: { folha: Folha; estilo: Esti
   );
 }
 
-/** Como a janela abre e quantas folhas tem. */
-function TipoJanelaCampos({ abertura, folhas, cat, aoMudar }: { abertura: TipoJanela; folhas: number; cat: CatAberturas; aoMudar: (a: TipoJanela, n: number) => void }) {
+/** Como a janela abre, quantas folhas tem e se leva veneziana por fora. */
+function TipoJanelaCampos({
+  abertura,
+  folhas,
+  veneziana,
+  cat,
+  aoMudar,
+}: {
+  abertura: TipoJanela;
+  folhas: number;
+  veneziana: boolean;
+  cat: CatAberturas;
+  aoMudar: (a: TipoJanela, n: number, v: boolean) => void;
+}) {
   return (
     <>
       <label className="flex items-center gap-2 py-1 text-sm">
         <span className="w-28 text-tinta-suave">Abertura</span>
-        <select className="rounded-md border" value={abertura} onChange={(e) => aoMudar(e.target.value as TipoJanela, folhas)}>
+        <select className="rounded-md border" value={abertura} onChange={(e) => aoMudar(e.target.value as TipoJanela, folhas, veneziana)}>
           {Object.entries(cat?.aberturas_janela ?? { correr: "De correr" }).map(([k, v]) => (
             <option key={k} value={k}>{v}</option>
           ))}
@@ -528,11 +562,18 @@ function TipoJanelaCampos({ abertura, folhas, cat, aoMudar }: { abertura: TipoJa
       {(abertura === "correr" || abertura === "abrir") && (
         <label className="flex items-center gap-2 py-1 text-sm">
           <span className="w-28 text-tinta-suave">Folhas</span>
-          <select className="rounded-md border" value={folhas} onChange={(e) => aoMudar(abertura, Number(e.target.value))}>
-            {[1, 2, 3, 4].map((n) => (
+          <select className="rounded-md border" value={folhas} onChange={(e) => aoMudar(abertura, Number(e.target.value), veneziana)}>
+            {[1, 2, 3, 4, 5, 6].map((n) => (
               <option key={n} value={n}>{n}</option>
             ))}
           </select>
+        </label>
+      )}
+      {(abertura === "correr" || abertura === "abrir") && (
+        <label className="flex items-center gap-2 py-1 text-sm">
+          <span className="w-28 text-tinta-suave">Veneziana</span>
+          <input type="checkbox" checked={veneziana} onChange={(e) => aoMudar(abertura, folhas, e.target.checked)} />
+          <span className="text-xs text-tinta-suave">folhas de veneziana por fora</span>
         </label>
       )}
     </>
@@ -654,8 +695,10 @@ function PainelAbertura({ id, pav, unidade, base, fazer, ocupado, aoItem }: Ctx 
             const mudou: Record<string, unknown> = {};
             if (f !== (a.folha ?? "giro")) {
               mudou.folha = f;
-              // giro/camarão precisam de sentido e dobradiça; correr não usa
-              if (f !== "correr" && !a.abre_para) Object.assign(mudou, { abre_para: a.para, dobradica: "inicio" });
+              // giro/camarão/pivotante precisam de sentido; embutida só do lado; correr de nenhum
+              if (temSentido(f) && !a.abre_para) mudou.abre_para = a.para;
+              if (!temSentido(f) && a.abre_para) mudou.abre_para = null;
+              if (f !== "correr" && !a.dobradica) mudou.dobradica = "inicio";
             }
             if (e !== (a.estilo ?? "lisa")) mudou.estilo = e === "lisa" ? null : e;
             if (Object.keys(mudou).length) alterar({ ...mudou, modelo: null });
@@ -665,19 +708,28 @@ function PainelAbertura({ id, pav, unidade, base, fazer, ocupado, aoItem }: Ctx 
         <TipoJanelaCampos
           abertura={(a.abertura ?? "correr") as TipoJanela}
           folhas={a.folhas ?? 2}
+          veneziana={!!a.veneziana}
           cat={cat}
-          aoMudar={(ab, n) => alterar({ abertura: ab, folhas: n, modelo: null })}
+          aoMudar={(ab, n, v) => alterar({ abertura: ab, folhas: n, veneziana: v, modelo: null })}
         />
       )}
+      {a.tipo === "porta" && a.folha === "pivotante" && (
+        <CampoMedida rotulo="Pivô (do lado)" medida={a.pivo} unidade={unidade} ocupado={ocupado} aoSalvar={(m) => alterar({ pivo: m })} />
+      )}
+      <CampoMedida rotulo="Guarnição" medida={a.guarnicao} unidade={unidade} ocupado={ocupado} aoSalvar={(m) => alterar({ guarnicao: m.valor ? m : null })} />
       {a.modelo && <p className="text-xs text-tinta-suave">Modelo: {[...(cat?.portas ?? []), ...(cat?.janelas ?? [])].find((x) => x.id === a.modelo)?.nome ?? a.modelo}</p>}
       {a.tipo === "porta" && a.folha !== "correr" && (
         <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-          <span className="text-tinta-suave">Abre para</span>
-          <select className="rounded-md border" value={a.abre_para ?? ""} onChange={(e) => alterar({ abre_para: e.target.value })}>
-            {[a.de, a.para].map((l) => <option key={l} value={l}>{l}</option>)}
-          </select>
+          {temSentido((a.folha ?? "giro") as Folha) && (
+            <>
+              <span className="text-tinta-suave">Abre para</span>
+              <select className="rounded-md border" value={a.abre_para ?? ""} onChange={(e) => alterar({ abre_para: e.target.value })}>
+                {[a.de, a.para].map((l) => <option key={l} value={l}>{l}</option>)}
+              </select>
+            </>
+          )}
           <button className={botao} disabled={ocupado} onClick={() => alterar({ dobradica: a.dobradica === "fim" ? "inicio" : "fim" })}>
-            Trocar lado da dobradiça
+            {a.folha === "embutida" ? "Trocar lado onde a folha entra" : a.folha === "pivotante" ? "Trocar lado do pivô" : "Trocar lado da dobradiça"}
           </button>
         </div>
       )}
