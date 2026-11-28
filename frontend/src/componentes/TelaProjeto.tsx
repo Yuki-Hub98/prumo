@@ -2,9 +2,10 @@ import { BotaoTema } from "./BotaoTema";
 import { Box, PencilRuler } from "lucide-react";
 import { Marca } from "./Logo";
 import { alternar } from "../estilo";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ou, type Cores, type Medida, type MovelTela, type Problema } from "../api/cliente";
 import { proximoId, type Pt } from "../editor/geometria";
+import { lajeComContorno, vigaEntre, type Elemento } from "../estruturas";
 import { PainelPlanta } from "../editor/PainelPlanta";
 import { BarraRascunho, BotoesDesfazer, PainelHistorico, useRascunho } from "./Desfazer";
 import { PainelCores } from "./PainelCores";
@@ -53,6 +54,8 @@ export function TelaProjeto({
   const [selecionado, setSelecionado] = useState<string | null>(null);
   const [aba, setAba] = useState<"movel" | "cores" | "imagens" | "problemas" | "estruturas">("cores");
   const [estruturaSel, setEstruturaSel] = useState<string | null>(null);
+  /** Desenhando viga/laje pela planta (``laje``: redesenhar o contorno dessa laje). */
+  const [tracando, setTracando] = useState<{ tipo: "viga" | "laje"; laje?: string } | null>(null);
   // clicar num móvel abre a aba Móvel e seleciona o cômodo dele (a aba Cores já pinta o móvel)
   const selecionar = (id: string | null) => {
     setSelecionado(id);
@@ -102,6 +105,26 @@ export function TelaProjeto({
   const [escolhendo, setEscolhendo] = useState<string[] | null>(null);
   const idsNovos = useRef(new Set<string>()); // ids já pedidos nesta sequência de desenho
   const base = { codigo, pavimento };
+  useEffect(() => setTracando(null), [aba, modo, pavimento]);
+  const concluirTraco = (pts: Pt[]) => {
+    const t = tracando;
+    setTracando(null);
+    if (!t || !geometria.data) return;
+    const ids = (geometria.data.estrutura ?? []).map((x) => x.id);
+    if (t.laje) {
+      const id_ = t.laje;
+      editar.mutate((versao) =>
+        ou(api.PATCH("/projetos/{codigo}/pavimentos/{pavimento}/estrutura/{id_}", { params: { path: { ...base, id_ }, query: { versao } }, body: { contorno: pts } })),
+      );
+      return;
+    }
+    const novo: Elemento =
+      t.tipo === "viga" ? vigaEntre(proximoId("viga-", ids), pts[0], pts[1], geometria.data.paredes) : lajeComContorno(proximoId("laje-", ids), pts);
+    editar.mutate(
+      (versao) => ou(api.POST("/projetos/{codigo}/pavimentos/{pavimento}/estrutura", { params: { path: base, query: { versao } }, body: novo })),
+      { onSuccess: () => setEstruturaSel(novo.id) },
+    );
+  };
 
   const aoItemEditor = (i: Item | null) => {
     if (escolhendo !== null) {
@@ -319,6 +342,7 @@ export function TelaProjeto({
                   ? {
                       sel: estruturaSel,
                       aoSelecionar: setEstruturaSel,
+                      tracar: tracando ? { tipo: tracando.tipo, aoConcluir: concluirTraco, aoCancelar: () => setTracando(null) } : undefined,
                       aoMover: (id, campo, ponto) =>
                         editar.mutate((versao) =>
                           ou(
@@ -452,6 +476,8 @@ export function TelaProjeto({
                     unidade={unidade}
                     sel={estruturaSel}
                     aoSelecionar={setEstruturaSel}
+                    tracando={tracando}
+                    aoTracar={setTracando}
                   />
                 )}
                 {aba === "problemas" && (

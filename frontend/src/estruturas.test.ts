@@ -1,5 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { furoNoCentro, furoParaRetangulo, girar90, novaEscada, novaLaje, novaViga, novoPilar, ordenar, resumoEscada, retanguloParaFuro } from "./estruturas";
+import {
+  fechaContorno,
+  furoNoCentro,
+  furoParaRetangulo,
+  girar90,
+  grudarNoEixo,
+  lajeComContorno,
+  lugarDoPilar,
+  novaEscada,
+  novaLaje,
+  novaViga,
+  novoPilar,
+  ordenar,
+  resumoEscada,
+  retanguloParaFuro,
+  vigaEntre,
+} from "./estruturas";
 
 describe("estruturas", () => {
   it("novos elementos com chute e obs dizendo de onde veio", () => {
@@ -41,5 +57,39 @@ describe("escadas", () => {
       "piso de 28.0 cm · 2 × espelho + piso = 63.2 cm",
       "7 degraus + patamar + 7 degraus",
     ]);
+  });
+});
+
+describe("estruturas pela planta", () => {
+  const paredes = [
+    { eixo: [[0, 0], [4000, 0]], espessura: 150 },
+    { eixo: [[4000, 0], [4000, 3000]], espessura: 200 },
+  ];
+
+  it("ponto gruda no eixo da parede perto, na grade", () => {
+    expect(grudarNoEixo([1234, 80], paredes)).toEqual([1230, 0]);
+    expect(grudarNoEixo([3900, 1500], paredes)).toEqual([4000, 1500]);
+    expect(grudarNoEixo([2000, 1500], paredes)).toEqual([2000, 1500]);
+  });
+
+  it("viga sobre a parede fica da largura dela; solta, 15 cm", () => {
+    expect(vigaEntre("viga-1", [4000, 0], [4000, 3000], paredes).largura.valor).toBe(200);
+    const solta = vigaEntre("viga-2", [0, 1500], [4000, 1500], paredes);
+    expect([solta.inicio, solta.fim, solta.largura.valor, solta.largura.origem]).toEqual([[0, 1500], [4000, 1500], 150, "estimada"]);
+  });
+
+  it("laje com contorno e fechamento no 1º ponto", () => {
+    const pts: [number, number][] = [[0, 0], [4000, 0], [4000, 3000]];
+    expect(fechaContorno(pts, [80, 60])).toBe(true);
+    expect(fechaContorno(pts.slice(0, 2), [0, 0])).toBe(false);
+    expect(lajeComContorno("laje-2", pts)).toMatchObject({ tipo: "laje", contorno: pts, espessura: { origem: "estimada" } });
+  });
+
+  it("pilar nasce no canto livre do cômodo, não no centro", () => {
+    const poligono = [[75, 75], [3925, 75], [3925, 2900], [75, 2900]];
+    const cantos: [number, number][] = [[0, 0], [4000, 0], [4000, 3000], [0, 3000]];
+    expect(lugarDoPilar(poligono, cantos, [], [2000, 1500])).toEqual([0, 0]);
+    expect(lugarDoPilar(poligono, cantos, [[0, 0]], [2000, 1500])).toEqual([4000, 0]);
+    expect(lugarDoPilar(poligono, cantos, cantos, [2000, 1500])).toEqual([2600, 1500]);
   });
 });

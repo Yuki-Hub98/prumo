@@ -123,3 +123,73 @@ export function ordenar<T extends { tipo: string; id: string }>(itens: T[]): T[]
   const ordem = { laje: 0, escada: 1, viga: 2, pilar: 3 } as Record<string, number>;
   return [...itens].sort((a, b) => (ordem[a.tipo] ?? 9) - (ordem[b.tipo] ?? 9) || a.id.localeCompare(b.id));
 }
+
+// ------------------------------------------------------------- desenho pela planta
+
+type Eixo = { eixo: readonly (readonly number[])[]; espessura: number };
+
+/** Distância de ``p`` ao segmento ``a``–``b`` e o ponto mais perto dele. */
+function noSegmento(p: Pt, a: readonly number[], b: readonly number[]): { d: number; q: Pt } {
+  const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+  const l2 = dx * dx + dy * dy;
+  const t = l2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2)) : 0;
+  const q: Pt = [a[0] + t * dx, a[1] + t * dy];
+  return { d: Math.hypot(p[0] - q[0], p[1] - q[1]), q };
+}
+
+/**
+ * Ponto da viga/laje grudado no eixo de uma parede quando passa perto (``ima`` mm), na
+ * grade de 1 cm. ``ponto`` já vem encaixado nos cantos/grade; só escorrega para o eixo.
+ */
+export function grudarNoEixo(ponto: Pt, paredes: Eixo[], ima = 150): Pt {
+  let melhor: { d: number; q: Pt } | null = null;
+  for (const p of paredes) {
+    const r = noSegmento(ponto, p.eixo[0], p.eixo[1]);
+    if (r.d < ima && (!melhor || r.d < melhor.d)) melhor = r;
+  }
+  if (!melhor) return ponto;
+  return [Math.round(melhor.q[0] / 10) * 10, Math.round(melhor.q[1] / 10) * 10];
+}
+
+/** Viga desenhada de ``a`` a ``b``: em cima de uma parede, fica da largura dela; solta, 15 cm. */
+export function vigaEntre(id: string, a: Pt, b: Pt, paredes: Eixo[]): Viga {
+  const sobre = paredes.find((p) => noSegmento(a, p.eixo[0], p.eixo[1]).d < 1 && noSegmento(b, p.eixo[0], p.eixo[1]).d < 1);
+  return {
+    id,
+    tipo: "viga",
+    inicio: [Math.round(a[0]), Math.round(a[1])],
+    fim: [Math.round(b[0]), Math.round(b[1])],
+    largura: sobre ? chute(sobre.espessura, "da largura da parede") : chute(150, "viga comum de 15 cm"),
+    altura: chute(300, "viga comum desce 30 cm da laje"),
+  };
+}
+
+/** Laje com contorno próprio (desenhado canto a canto). */
+export function lajeComContorno(id: string, contorno: Pt[]): Laje {
+  return { ...novaLaje(id), contorno: contorno.map(([x, y]) => [Math.round(x), Math.round(y)]) };
+}
+
+/** O contorno fecha quando o clique cai a menos de ``ima`` mm do 1º ponto (com 3 ou mais). */
+export const fechaContorno = (pts: Pt[], p: Pt, ima = 150) =>
+  pts.length >= 3 && Math.hypot(p[0] - pts[0][0], p[1] - pts[0][1]) < ima;
+
+/**
+ * Onde nasce o pilar novo: no canto de parede (eixo) mais perto de um canto do cômodo que
+ * ainda não tem pilar — pilar mora no encontro das paredes, e o centro do cômodo é onde
+ * fica o ponto de luz. Sem canto livre, um pouco para o lado do centro.
+ */
+export function lugarDoPilar(poligono: readonly (readonly number[])[] | null | undefined, cantos: Pt[], pilares: Pt[], centro: Pt): Pt {
+  const ocupado = (c: Pt) => pilares.some((p) => Math.hypot(p[0] - c[0], p[1] - c[1]) < 300);
+  for (const v of poligono ?? []) {
+    let melhor: Pt | null = null;
+    let dist = 400; // da face de dentro ao eixo: meia parede + folga
+    for (const c of cantos) {
+      const d = Math.hypot(c[0] - v[0], c[1] - v[1]);
+      if (d < dist) [melhor, dist] = [c, d];
+    }
+    if (melhor && !ocupado(melhor)) return melhor;
+  }
+  let p: Pt = [centro[0] + 600, centro[1]];
+  while (ocupado(p)) p = [p[0] + 400, p[1]];
+  return p;
+}

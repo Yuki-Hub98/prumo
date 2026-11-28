@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { api, ou, type Medida, type PavimentoTela } from "../api/cliente";
 import { useEditar, useProjeto } from "../dados";
-import { proximoId } from "../editor/geometria";
+import { proximoId, vertices } from "../editor/geometria";
 import {
   type ContaEscada,
   type Elemento,
@@ -10,6 +10,7 @@ import {
   furoNoCentro,
   furoParaRetangulo,
   girar90,
+  lugarDoPilar,
   NOMES,
   novaEscada,
   novaLaje,
@@ -168,6 +169,8 @@ export function PainelEstruturas({
   unidade,
   sel,
   aoSelecionar,
+  tracando,
+  aoTracar,
 }: {
   codigo: string;
   pavimento: string;
@@ -177,6 +180,9 @@ export function PainelEstruturas({
   unidade: Unidade;
   sel: string | null;
   aoSelecionar: (id: string | null) => void;
+  /** Desenhando viga/laje na planta (``laje``: redesenhando o contorno dela). */
+  tracando: { tipo: "viga" | "laje"; laje?: string } | null;
+  aoTracar: (t: { tipo: "viga" | "laje"; laje?: string } | null) => void;
 }) {
   const projeto = useProjeto(codigo).data;
   const editar = useEditar(codigo);
@@ -207,6 +213,13 @@ export function PainelEstruturas({
       (versao) => ou(api.DELETE("/projetos/{codigo}/pavimentos/{pavimento}/estrutura/{id_}", { params: { path: { ...base, id_: id }, query: { versao } } })),
       { onSuccess: () => aoSelecionar(null) },
     );
+
+  // pilar novo: no canto de parede livre do cômodo escolhido (o centro é do ponto de luz)
+  const lugarPilar = (): Pt => {
+    const c = geometria.comodos.find((x) => x.id === comodo) ?? geometria.comodos.find((x) => x.poligono);
+    const pilares = itens.flatMap((x) => (x.tipo === "pilar" ? [[x.centro[0], x.centro[1]] as Pt] : []));
+    return lugarDoPilar(c?.poligono, vertices(geometria.paredes.map((p) => p.eixo)), pilares, centroComodo());
+  };
 
   const e = itens.find((x) => x.id === sel);
   const tela = geometria.estrutura?.find((x) => x.id === sel);
@@ -245,7 +258,15 @@ export function PainelEstruturas({
               + Laje do andar
             </button>
           )}
-          <button className={botao} disabled={editar.isPending} onClick={() => criar(novoPilar(proximoId("pilar-", ids), centroComodo()))} title="No centro do cômodo escolhido; arraste na planta">
+          <button
+            className={botao}
+            disabled={editar.isPending || !!tracando}
+            onClick={() => aoTracar({ tipo: "laje" })}
+            title="Laje só de uma parte (varanda, garagem): clique os cantos na planta"
+          >
+            + Laje desenhando
+          </button>
+          <button className={botao} disabled={editar.isPending} onClick={() => criar(novoPilar(proximoId("pilar-", ids), lugarPilar()))} title="Num canto livre do cômodo escolhido; arraste na planta">
             + Pilar
           </button>
           <span className="flex items-center gap-1">
@@ -265,9 +286,12 @@ export function PainelEstruturas({
               + Escada
             </button>
           </span>
+          <button className={botao} disabled={editar.isPending || !!tracando} onClick={() => aoTracar({ tipo: "viga" })} title="Clique o início e o fim na planta">
+            + Viga
+          </button>
           <span className="flex items-center gap-1">
             <select className="rounded-md border text-xs" value={paredeViga} onChange={(ev) => setParedeViga(ev.target.value)} aria-label="parede da viga nova">
-              <option value="">viga sobre a parede…</option>
+              <option value="">ou viga sobre a parede…</option>
               {paredes.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.id}
@@ -282,10 +306,23 @@ export function PainelEstruturas({
                 if (p) criar(novaViga(proximoId("viga-", ids), { eixo: p.eixo as [Pt, Pt], espessura: p.espessura }));
               }}
             >
-              + Viga
+              Pôr
             </button>
           </span>
         </div>
+        {tracando && (
+          <div className="mt-2 rounded-md border border-projeto bg-papel p-2 text-sm">
+            <p>
+              {tracando.tipo === "viga"
+                ? "Clique o início e o fim da viga na planta."
+                : "Clique os cantos da laje na planta; clique de novo no 1º canto (ou botão direito) para fechar."}
+            </p>
+            <p className="text-xs text-tinta-suave">Gruda nos cantos e no eixo das paredes. Esc cancela.</p>
+            <button className={`${botao} mt-1`} onClick={() => aoTracar(null)}>
+              Cancelar
+            </button>
+          </div>
+        )}
         <p className="mt-2 text-xs text-tinta-suave">
           Tamanho novo entra como chute; ajuste com Medi / Quero assim. O sistema aponta restrições, não substitui o
           engenheiro.
@@ -330,7 +367,17 @@ export function PainelEstruturas({
                   ))}
                 </select>
               </label>
-              <p className="py-1 text-sm text-tinta-suave">{e.contorno ? "Contorno próprio" : "Cobre o andar inteiro, por fora das paredes"}</p>
+              <p className="py-1 text-sm text-tinta-suave">{e.contorno ? `Contorno próprio (${e.contorno.length} cantos)` : "Cobre o andar inteiro, por fora das paredes"}</p>
+              <div className="flex flex-wrap gap-2 pb-1">
+                <button className={botao} disabled={editar.isPending || !!tracando} onClick={() => aoTracar({ tipo: "laje", laje: e.id })}>
+                  {e.contorno ? "Redesenhar contorno" : "Desenhar contorno"}
+                </button>
+                {e.contorno && (
+                  <button className={botao} disabled={editar.isPending} onClick={() => alterar(e.id, { contorno: null })}>
+                    Cobrir o andar todo
+                  </button>
+                )}
+              </div>
               <h3 className="mb-1 mt-2 text-xs font-semibold text-tinta-suave">Furos (escada, shaft, claraboia)</h3>
               {(e.furos ?? []).map((f, i) => {
                 const r = furoParaRetangulo(f);

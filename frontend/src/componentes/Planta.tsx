@@ -7,6 +7,7 @@ import { PADRAO } from "./PainelCores";
 import { formatar, type Unidade } from "../unidades";
 import { encaixar, vertices, type Pt } from "../editor/geometria";
 import { corDaOrigem, desenho, visiveis } from "../cotas";
+import { fechaContorno, grudarNoEixo } from "../estruturas";
 
 /** Aba Estruturas aberta: pilar e viga clicáveis, laje contornada, pilar arrastável. */
 export type ModoEstrutura = {
@@ -15,6 +16,10 @@ export type ModoEstrutura = {
   /** Soltou o arrastado: pilar ganha ``centro`` novo (grudado num canto de parede ou na
    * grade); escada, ``inicio`` novo (na grade). */
   aoMover: (id: string, campo: "centro" | "inicio", ponto: Pt) => void;
+  /** Desenhando pela planta: a viga com 2 cliques (início e fim); a laje canto a canto,
+   * fechando no 1º ponto ou com o botão direito. Esc cancela. Os pontos grudam nos cantos e
+   * nos eixos das paredes. */
+  tracar?: { tipo: "viga" | "laje"; aoConcluir: (pts: Pt[]) => void; aoCancelar: () => void };
 };
 
 /** Quanto o ponteiro anda (px na tela) antes de um clique num móvel virar arrasto. */
@@ -127,6 +132,17 @@ export function Planta({
   const cantos = vertices(geometria.paredes.map((p) => p.eixo));
   const ima = fundo ? vertices([...geometria.paredes, ...fundo.paredes].map((p) => p.eixo)) : cantos;
   const desenhando = editor?.desenhando ?? false;
+  const tracar = estrutura?.tracar;
+  const [tracado, setTracado] = useState<Pt[]>([]);
+  useEffect(() => {
+    setTracado([]);
+    if (!tracar) return;
+    const tecla = (ev: KeyboardEvent) => ev.key === "Escape" && tracar.aoCancelar();
+    window.addEventListener("keydown", tecla);
+    return () => window.removeEventListener("keydown", tecla);
+  }, [tracar?.tipo]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pontoTracado = (e: React.PointerEvent): Pt =>
+    grudarNoEixo(encaixar(emMm(e), ima, tracado[tracado.length - 1] ?? null), geometria.paredes);
   useEffect(() => {
     if (!desenhando) setTrilha(null); // parou de desenhar: a próxima sequência começa do zero
   }, [desenhando]);
@@ -311,6 +327,22 @@ export function Planta({
       ref={svg}
       viewBox={viewBox}
       className="h-full w-full touch-none select-none bg-papel"
+      onPointerDownCapture={(e) => {
+        // traçando viga/laje: o clique é do desenho, não do que estiver embaixo
+        if (!tracar) return;
+        e.stopPropagation();
+        if (e.button !== 0) return;
+        const p = pontoTracado(e);
+        const ultimo = tracado[tracado.length - 1];
+        if (ultimo && p[0] === ultimo[0] && p[1] === ultimo[1]) return;
+        if (tracar.tipo === "viga" && ultimo) {
+          setTracado([]);
+          tracar.aoConcluir([ultimo, p]);
+        } else if (tracar.tipo === "laje" && fechaContorno(tracado, p)) {
+          setTracado([]);
+          tracar.aoConcluir(tracado);
+        } else setTracado([...tracado, p]);
+      }}
       onPointerDown={(e) => {
         if (editor?.desenhando) {
           if (e.button !== 0) return;
@@ -326,12 +358,24 @@ export function Planta({
         }
       }}
       onContextMenu={(e) => {
+        if (tracar) {
+          e.preventDefault();
+          // botão direito: fecha a laje (3 cantos ou mais) ou desiste
+          if (tracar.tipo === "laje" && tracado.length >= 3) tracar.aoConcluir(tracado);
+          else tracar.aoCancelar();
+          setTracado([]);
+          return;
+        }
         if (editor?.desenhando) {
           e.preventDefault();
           setTrilha(null); // botão direito: termina a sequência de paredes
         }
       }}
       onPointerMove={(e) => {
+        if (tracar) {
+          setCursor(pontoTracado(e));
+          return;
+        }
         if (editor?.desenhando) {
           setCursor(encaixar(emMm(e), ima, trilha));
           return;
@@ -785,6 +829,43 @@ export function Planta({
               </text>
             </>
           )}
+          <circle cx={cursor[0]} cy={-cursor[1]} r={45} fill={GUIA} />
+        </g>
+      )}
+
+      {/* estrutura: viga/laje sendo desenhada */}
+      {tracar && cursor && (
+        <g pointerEvents="none">
+          {tracado.length > 0 && (
+            <polyline
+              points={pontos([...tracado, cursor])}
+              fill={tracar.tipo === "laje" ? GUIA : "none"}
+              fillOpacity={0.06}
+              stroke={GUIA}
+              strokeWidth={tracar.tipo === "viga" ? 3 : 1.5}
+              strokeDasharray="8 5"
+              vectorEffect="non-scaling-stroke"
+            />
+          )}
+          {tracado.length > 0 && (
+            <text
+              x={(tracado[tracado.length - 1][0] + cursor[0]) / 2}
+              y={-(tracado[tracado.length - 1][1] + cursor[1]) / 2 - 80}
+              fontSize={100}
+              textAnchor="middle"
+              fill={GUIA}
+              className="num"
+            >
+              {formatar(Math.round(Math.hypot(cursor[0] - tracado[tracado.length - 1][0], cursor[1] - tracado[tracado.length - 1][1])), unidade)}
+            </text>
+          )}
+          {/* 1º canto da laje: clicar nele fecha */}
+          {tracar.tipo === "laje" && tracado.length >= 3 && (
+            <circle cx={tracado[0][0]} cy={-tracado[0][1]} r={120} fill="none" stroke={GUIA} strokeWidth={2} vectorEffect="non-scaling-stroke" />
+          )}
+          {tracado.map((q, i) => (
+            <circle key={i} cx={q[0]} cy={-q[1]} r={35} fill={GUIA} />
+          ))}
           <circle cx={cursor[0]} cy={-cursor[1]} r={45} fill={GUIA} />
         </g>
       )}
