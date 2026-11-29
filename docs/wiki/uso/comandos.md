@@ -260,6 +260,9 @@ prateleira_vao_max = 900      # móveis planejados
 cabideiro_altura_min = 1000
 cabideiro_profundidade_min = 550
 gaveta_largura_min = 300
+porta_largura_min = 700       # vão mínimo de porta
+porta_banheiro_largura_min = 600  # porta de banheiro/lavabo
+porta_entrada_largura_min = 800   # porta que dá para fora
 
 [quarto]
 lateral_cama = 600
