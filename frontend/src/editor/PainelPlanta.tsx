@@ -1,11 +1,12 @@
 import { EscolhaOrigem } from "../componentes/Origem";
 import { btn } from "../estilo";
 import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, ou, type Medida, type PavimentoTela } from "../api/cliente";
-import { Box } from "lucide-react";
+import { BookmarkPlus, Box } from "lucide-react";
 import { CampoMedida } from "../componentes/CampoMedida";
 import { type AberturaDetalhe, EditarDetalheAbertura, type ParedeDetalhe } from "../componentes/EditarDetalheAbertura";
-import { useCatalogoAberturas, useEditar, useProjeto } from "../dados";
+import { useCatalogoAberturas, useEditar, useModelosAberturas, useProjeto } from "../dados";
 import { formatar, paraMm, type Origem, type Unidade } from "../unidades";
 import type { Item } from "../componentes/Planta";
 import { paraId, proximoId } from "./geometria";
@@ -387,8 +388,19 @@ function NovaAbertura({
   aoFim: () => void;
 }) {
   const cat = useCatalogoAberturas().data;
+  const cliente = useQueryClient();
   const modelos = (tipo === "porta" ? cat?.portas : cat?.janelas) ?? [];
+  const meus = (useModelosAberturas().data ?? []).filter((x) => x.tipo === tipo);
   const [modelo, setModelo] = useState("");
+  // "meu:<código>": um modelo próprio — tudo vem dele, só a posição é perguntada
+  const meu = modelo.startsWith("meu:") ? meus.find((x) => `meu:${x.codigo}` === modelo) : undefined;
+  const apagarMeu = useMutation({
+    mutationFn: (c: string) => ou(api.DELETE("/modelos-aberturas/{codigo_modelo}", { params: { path: { codigo_modelo: c } } })),
+    onSuccess: () => {
+      setModelo("");
+      cliente.invalidateQueries({ queryKey: ["modelos-aberturas"] });
+    },
+  });
   const escolhido = modelos.find((x) => x.id === modelo) as
     | {
         nome: string; largura: number; altura: number; peitoril?: number; folha?: Folha; estilo?: Estilo;
@@ -421,7 +433,8 @@ function NovaAbertura({
     setVeneziana(!!x?.veneziana);
     setM((v) => ({ distancia_inicio: v.distancia_inicio ?? null })); // tamanhos novos: perguntar a origem de novo
   };
-  const pronto = campos.every((c) => m[c]);
+  const pronto = meu ? !!m.distancia_inicio : campos.every((c) => m[c]);
+  const giraMeu = !!meu && ["giro", "camarao", "pivotante"].includes(meu.folha ?? "");
   const id = proximoId(`${tipo}-`, (pav.aberturas ?? []).map((a) => a.id));
   return (
     <div className="mt-2 rounded-md border border-linha bg-superficie p-2">
@@ -430,14 +443,37 @@ function NovaAbertura({
         <span className="w-28 text-tinta-suave">Modelo pronto</span>
         <select className="min-w-0 flex-1 rounded-md border" value={modelo} onChange={(e) => escolher(e.target.value)}>
           <option value="">Sob medida (digitar)</option>
-          {modelos.map((x) => (
-            <option key={x.id} value={x.id}>
-              {x.nome}
-            </option>
-          ))}
+          {meus.length > 0 && (
+            <optgroup label="Meus modelos">
+              {meus.map((x) => (
+                <option key={x.codigo} value={`meu:${x.codigo}`}>
+                  {x.nome}
+                </option>
+              ))}
+            </optgroup>
+          )}
+          <optgroup label="Prontos">
+            {modelos.map((x) => (
+              <option key={x.id} value={x.id}>
+                {x.nome}
+              </option>
+            ))}
+          </optgroup>
         </select>
       </label>
-      {campos.map((c) => (
+      {meu && (
+        <div className="mb-1 rounded-md bg-papel p-1.5 text-xs">
+          <p>
+            {formatar(meu.largura, unidade)} × {formatar(meu.altura, unidade)}
+            {meu.peitoril != null && <> · peitoril {formatar(meu.peitoril, unidade)}</>} · {meu.descricao}
+          </p>
+          {meu.estimadas > 0 && <p className="text-chute">{meu.estimadas} medida(s) chutada(s) no modelo: vêm assim.</p>}
+          <button className="link text-erro" disabled={apagarMeu.isPending} onClick={() => apagarMeu.mutate(meu.codigo)}>
+            Apagar este modelo
+          </button>
+        </div>
+      )}
+      {(meu ? ["distancia_inicio"] : campos).map((c) => (
         <NovaMedida
           key={`${c}-${modelo}`}
           rotulo={rotulos[c]}
@@ -446,7 +482,7 @@ function NovaAbertura({
           aoMudar={(v) => setM((x) => ({ ...x, [c]: v }))}
         />
       ))}
-      {tipo === "porta" ? (
+      {meu ? null : tipo === "porta" ? (
         <TipoPorta folha={folha} estilo={estilo} cat={cat} aoMudar={(f, e) => (setFolha(f), setEstilo(e))} />
       ) : (
         <TipoJanelaCampos
@@ -457,7 +493,7 @@ function NovaAbertura({
           aoMudar={(a, n, v) => (setAbertura(a), setFolhas(n), setVeneziana(v))}
         />
       )}
-      {tipo === "porta" && temSentido(folha) && (
+      {tipo === "porta" && (meu ? giraMeu : temSentido(folha)) && (
         <label className="flex items-center gap-2 py-1 text-sm">
           <span className="w-28 text-tinta-suave">Abre para</span>
           <select className="rounded-md border" value={abrePara} onChange={(e) => setAbrePara(e.target.value)}>
@@ -472,6 +508,15 @@ function NovaAbertura({
           className={botao}
           disabled={!pronto || ocupado}
           onClick={() => {
+            if (meu) {
+              const lugar = { modelo: meu.codigo, id, parede: parede.id, distancia_inicio: m.distancia_inicio!,
+                ...(tipo === "porta" ? { de: lados[0], para: lados[1], abre_para: abrePara } : {}) }; // prettier-ignore
+              fazer(
+                (versao) => ou(api.POST("/projetos/{codigo}/pavimentos/{pavimento}/aberturas/de-modelo", { params: { path: base, query: { versao } }, body: lugar })),
+                () => (aoFim(), aoItem({ tipo: "abertura", id })),
+              );
+              return;
+            }
             // guarnição e pivô vêm do modelo escolhido: valor decidido ("quero assim")
             const doModelo = (mm: number | null | undefined) =>
               mm && escolhido ? { valor: mm, origem: "projeto" as const, obs: `do modelo pronto ${escolhido.nome}` } : undefined;
@@ -500,6 +545,51 @@ function NovaAbertura({
         <button className={botao} onClick={aoFim}>Cancelar</button>
       </div>
     </div>
+  );
+}
+
+/** "Salvar como modelo": guarda a porta/janela (como está agora) em Meus modelos. */
+function SalvarModeloAbertura({ codigo, pavimento, abertura, tipo }: { codigo: string; pavimento: string; abertura: string; tipo: string }) {
+  const cliente = useQueryClient();
+  const [nome, setNome] = useState<string | null>(null);
+  const [salvo, setSalvo] = useState<string | null>(null);
+  const salvar = useMutation({
+    mutationFn: (n: string) => ou(api.POST("/modelos-aberturas", { body: { projeto: codigo, pavimento, abertura, nome: n } })),
+    onSuccess: (x) => {
+      setSalvo(x.nome);
+      setNome(null);
+      cliente.invalidateQueries({ queryKey: ["modelos-aberturas"] });
+    },
+  });
+  if (nome === null)
+    return (
+      <p className="mb-1 flex flex-wrap items-center gap-2 text-xs">
+        <button className={btn("fantasma", "xs")} onClick={() => (setNome(""), setSalvo(null))}>
+          <BookmarkPlus size={14} /> Salvar como modelo
+        </button>
+        {salvo && <span className="text-medido">“{salvo}” está em Meus modelos (+ {tipo === "porta" ? "Porta" : "Janela"}).</span>}
+      </p>
+    );
+  return (
+    <form
+      className="mb-2 flex flex-wrap items-center gap-1 text-sm"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (nome.trim()) salvar.mutate(nome.trim());
+      }}
+    >
+      <input autoFocus className="min-w-0 flex-1 rounded-md border px-1" value={nome} placeholder="Nome do modelo" onChange={(e) => setNome(e.target.value)} />
+      <button className={btn("primario", "xs")} disabled={!nome.trim() || salvar.isPending}>
+        Salvar
+      </button>
+      <button type="button" className={btn("fantasma", "xs")} onClick={() => setNome(null)}>
+        Cancelar
+      </button>
+      {salvar.error && <p className="w-full text-xs text-erro">{salvar.error.message}</p>}
+      <p className="w-full text-xs text-tinta-suave">
+        Guarda medidas, folha, estilo, guarnição e o resto (sem a posição na parede), com a origem de cada medida; vale para todos os projetos.
+      </p>
+    </form>
   );
 }
 
@@ -673,6 +763,7 @@ function PainelAbertura({ id, pav, unidade, base, fazer, ocupado, aoItem }: Ctx 
           <Box size={14} /> Editar em detalhe
         </button>
       )}
+      <SalvarModeloAbertura codigo={base.codigo} pavimento={base.pavimento} abertura={id} tipo={a.tipo} />
       {detalhe && parede && (
         <EditarDetalheAbertura
           codigo={base.codigo}

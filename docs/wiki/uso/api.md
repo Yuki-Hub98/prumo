@@ -63,11 +63,16 @@ make api                # http://localhost:8010/docs (documentação interativa)
 | POST/PATCH/DELETE | `.../paredes`, `.../paredes/{id}` | paredes (`/dividir`, `?cascata=`) |
 | POST | `.../vertices/mover` | arrastar um canto |
 | POST/PATCH/DELETE | `.../aberturas`, `.../aberturas/{id}` | portas e janelas |
+| POST | `.../aberturas/de-modelo` | porta/janela igual a um modelo próprio (só id, parede, posição e, na porta, de/para/abre_para) |
 | POST/PATCH/DELETE | `.../estrutura`, `.../estrutura/{id}` | pilares, vigas, lajes e escadas (campo `tipo`) |
 | GET | `/projetos/{codigo}/cena` | 3D ao vivo da casa toda: os andares empilhados (`andares`, de baixo para cima; cada peça com `extras.pavimento`) |
 | POST/PATCH/DELETE | `.../comodos`, `.../comodos/{id}` | cômodos |
 | POST/PATCH/DELETE | `.../instalacoes`, `.../instalacoes/{id}` | tomadas, água, esgoto... |
 | GET | `/catalogo` | tipos e modelos de móvel (medidas padrão, lados de uso) |
+| GET/POST | `/modelos-proprios` | móveis guardados como modelo próprio |
+| DELETE | `/modelos-proprios/{codigo}` | apaga o modelo (os móveis colocados ficam) |
+| GET/POST | `/modelos-aberturas` | portas e janelas guardadas como modelo próprio (`projeto`, `pavimento`, `abertura`, `nome`) |
+| DELETE | `/modelos-aberturas/{codigo}` | apaga o modelo (as portas/janelas colocadas ficam) |
 | POST | `/projetos/{p}/comodos/{c}/moveis` | pôr móvel do catálogo: `centro` (+`rotacao`) ou `parede` (+`distancia`) |
 | POST | `.../moveis/{id}/mover` | arrastar, girar ou prender numa parede |
 | PATCH/DELETE | `.../moveis/{id}` | medidas (com origem), nome, modelo, portas; remover |

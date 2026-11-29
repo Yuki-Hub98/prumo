@@ -1576,6 +1576,80 @@
         }
       }
     },
+    "/projetos/{codigo}/pavimentos/{pavimento}/aberturas/de-modelo": {
+      "post": {
+        "tags": [
+          "planta"
+        ],
+        "summary": "Adicionar Abertura De Modelo",
+        "description": "Porta/janela igual a um modelo próprio, na parede e posição pedidas.",
+        "operationId": "adicionar_abertura_de_modelo_projetos__codigo__pavimentos__pavimento__aberturas_de_modelo_post",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Codigo"
+            }
+          },
+          {
+            "name": "pavimento",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pavimento"
+            }
+          },
+          {
+            "name": "versao",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Versão do projeto que a tela estava vendo.",
+              "title": "Versao"
+            },
+            "description": "Versão do projeto que a tela estava vendo."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AberturaDeModelo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoEdicao"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/projetos/{codigo}/pavimentos/{pavimento}/aberturas/{id_}": {
       "patch": {
         "tags": [
@@ -4305,6 +4379,107 @@
         }
       }
     },
+    "/modelos-aberturas": {
+      "get": {
+        "tags": [
+          "catálogo"
+        ],
+        "summary": "Listar Modelos Aberturas",
+        "description": "Portas e janelas guardadas como modelo próprio (valem para todos os projetos).",
+        "operationId": "listar_modelos_aberturas_modelos_aberturas_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ModeloAberturaResumo"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Modelos Aberturas Modelos Aberturas Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "catálogo"
+        ],
+        "summary": "Criar Modelo Abertura",
+        "description": "Guarda uma porta/janela de um projeto (como está agora) como modelo próprio.",
+        "operationId": "criar_modelo_abertura_modelos_aberturas_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovoModeloAbertura"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModeloAberturaResumo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/modelos-aberturas/{codigo_modelo}": {
+      "delete": {
+        "tags": [
+          "catálogo"
+        ],
+        "summary": "Apagar Modelo Abertura",
+        "operationId": "apagar_modelo_abertura_modelos_aberturas__codigo_modelo__delete",
+        "parameters": [
+          {
+            "name": "codigo_modelo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Codigo Modelo"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/catalogo/aberturas": {
       "get": {
         "tags": [
@@ -4355,6 +4530,74 @@
   },
   "components": {
     "schemas": {
+      "AberturaDeModelo": {
+        "properties": {
+          "modelo": {
+            "type": "string",
+            "title": "Modelo",
+            "description": "Código do modelo próprio de porta/janela."
+          },
+          "id": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_-]*$",
+            "title": "Id"
+          },
+          "parede": {
+            "type": "string",
+            "title": "Parede"
+          },
+          "distancia_inicio": {
+            "$ref": "#/components/schemas/Medida"
+          },
+          "de": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "De",
+            "description": "Porta: cômodo de um lado (lado_a da parede)."
+          },
+          "para": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Para",
+            "description": "Porta: cômodo do outro lado."
+          },
+          "abre_para": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abre Para",
+            "description": "Porta que gira: sem valor, para ``para``."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "modelo",
+          "id",
+          "parede",
+          "distancia_inicio"
+        ],
+        "title": "AberturaDeModelo",
+        "description": "Porta/janela nova igual a um modelo próprio: só o lugar vem no pedido."
+      },
       "AberturaTela": {
         "properties": {
           "id": {
@@ -6540,6 +6783,76 @@
         ],
         "title": "MedidaEstimada"
       },
+      "ModeloAberturaResumo": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "porta",
+              "janela"
+            ],
+            "title": "Tipo"
+          },
+          "largura": {
+            "type": "integer",
+            "title": "Largura"
+          },
+          "altura": {
+            "type": "integer",
+            "title": "Altura"
+          },
+          "peitoril": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peitoril"
+          },
+          "folha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Folha"
+          },
+          "descricao": {
+            "type": "string",
+            "title": "Descricao"
+          },
+          "estimadas": {
+            "type": "integer",
+            "title": "Estimadas"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "codigo",
+          "nome",
+          "tipo",
+          "largura",
+          "altura",
+          "descricao",
+          "estimadas"
+        ],
+        "title": "ModeloAberturaResumo"
+      },
       "ModeloJanela": {
         "properties": {
           "id": {
@@ -7449,6 +7762,38 @@
           "comodo"
         ],
         "title": "NovoComodo"
+      },
+      "NovoModeloAbertura": {
+        "properties": {
+          "projeto": {
+            "type": "string",
+            "title": "Projeto"
+          },
+          "pavimento": {
+            "type": "string",
+            "title": "Pavimento"
+          },
+          "abertura": {
+            "type": "string",
+            "title": "Abertura"
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Nome"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "projeto",
+          "pavimento",
+          "abertura",
+          "nome"
+        ],
+        "title": "NovoModeloAbertura",
+        "description": "Guardar uma porta/janela de um projeto como modelo próprio."
       },
       "NovoModeloProprio": {
         "properties": {

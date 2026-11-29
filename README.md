@@ -337,6 +337,9 @@ O que não for medido entra como `estimada`, e os desenhos saem como preliminare
 - [x] **Mais móveis** (3ª parte, 2º PR): beliche, aparador, painel de TV, mesa de jantar
       redonda e mesa lateral, cadeira de escritório, puff, máquina de lavar e tanque; checagens
       da área de serviço (máquina e tanque com água e esgoto)
+- [x] **Meus modelos de portas e janelas**: salvar uma porta/janela editada (folha, estilo,
+      guarnição, pivô, veneziana, medidas com a origem) e pôr em qualquer parede de qualquer
+      projeto; só a posição é perguntada
 - [x] **Mais portas e janelas** (último item dos Modelos prontos): porta de correr embutida
       (a folha some na parede, tracejada na planta; checa fim de parede, outra abertura,
       tomada/cano no caminho e parede fina), pivotante (eixo a 15 cm do lado, varre os dois

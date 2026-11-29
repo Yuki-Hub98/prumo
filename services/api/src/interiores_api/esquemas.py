@@ -396,6 +396,43 @@ class ModeloProprioResumo(_Esquema):
     """Quantas medidas do modelo são chute (vão assim para o móvel novo)."""
 
 
+class NovoModeloAbertura(_Esquema):
+    """Guardar uma porta/janela de um projeto como modelo próprio."""
+
+    projeto: str
+    pavimento: str
+    abertura: str
+    nome: str = Field(min_length=1, max_length=120)
+
+
+class ModeloAberturaResumo(_Esquema):
+    codigo: str
+    nome: str
+    tipo: Literal["porta", "janela"]
+    largura: int
+    altura: int
+    peitoril: int | None = None
+    folha: str | None = None
+    """Porta: giro, correr, camarao, embutida ou pivotante (a tela pergunta "abre para"
+    só se a folha gira)."""
+    descricao: str
+    """Folha/abertura e extras ("pivotante · guarnição 5 cm")."""
+    estimadas: int
+    """Quantas medidas do modelo são chute (vão assim para a abertura nova)."""
+
+
+class AberturaDeModelo(_Esquema):
+    """Porta/janela nova igual a um modelo próprio: só o lugar vem no pedido."""
+
+    modelo: str = Field(description="Código do modelo próprio de porta/janela.")
+    id: Id
+    parede: str
+    distancia_inicio: Medida
+    de: str | None = Field(None, description="Porta: cômodo de um lado (lado_a da parede).")
+    para: str | None = Field(None, description="Porta: cômodo do outro lado.")
+    abre_para: str | None = Field(None, description="Porta que gira: sem valor, para ``para``.")
+
+
 class DefinirConstrucao(_Esquema):
     """Como o móvel é montado por dentro (planejado); ``null`` tira a construção."""
 
@@ -428,6 +465,7 @@ NovaAbertura = Porta | Janela
 NovaEstrutura = Annotated[Pilar | Viga | Laje | Escada, Field(discriminator="tipo")]
 
 __all__ = [
+    "AberturaDeModelo",
     "AdicionarPavimento",
     "AlterarComodo",
     "AlterarInstalacao",
@@ -439,6 +477,7 @@ __all__ = [
     "InfoRender",
     "ItemHistorico",
     "MedidaEstimada",
+    "ModeloAberturaResumo",
     "ModeloProprioResumo",
     "MoverMovel",
     "MoverVertice",
@@ -448,6 +487,7 @@ __all__ = [
     "NovaInstalacao",
     "NovaVariacao",
     "NovoComodo",
+    "NovoModeloAbertura",
     "NovoModeloProprio",
     "NovoMovel",
     "NovoPavimento",
