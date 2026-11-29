@@ -2068,6 +2068,8 @@ export interface components {
             qualidade: string;
             /** Vistas */
             vistas: string[];
+            /** Decorar */
+            decorar: boolean;
             /**
              * Status
              * @enum {string}
@@ -3031,6 +3033,12 @@ export interface components {
              * @description Câmeras (ver GET .../vistas): perspectiva, porta, cama, canto-N, superior.
              */
             vistas?: string[];
+            /**
+             * Decorar
+             * @description Cortina, tapete, quadros, planta, abajur e manta só na foto (não entram no projeto). Um móvel do mesmo tipo no cômodo toma o lugar da peça automática.
+             * @default true
+             */
+            decorar?: boolean;
         };
         /** PedidoRenderPavimento */
         PedidoRenderPavimento: {

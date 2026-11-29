@@ -291,7 +291,11 @@ export function useVistas(codigo: string, comodo: string) {
 
 export function usePedirRender(codigo: string, comodo: string) {
   const qc = useQueryClient();
-  return useMutation<unknown, ErroApi, { variacao: string; qualidade: "rascunho" | "final"; vistas: string[] }>({
+  return useMutation<
+    unknown,
+    ErroApi,
+    { variacao: string; qualidade: "rascunho" | "final"; vistas: string[]; decorar: boolean }
+  >({
     mutationFn: (corpo) =>
       ou(
         api.POST("/projetos/{codigo}/comodos/{comodo}/renders", {

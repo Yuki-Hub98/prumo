@@ -153,12 +153,29 @@ A construção fica no campo `construcao` do móvel em `projetos/casa/comodos/qu
 ## 6. Render 3D
 
 ```bash
-make render P=casa C=quarto                            # ~1min40
+make render P=casa C=quarto                            # ~2 min (2 vistas)
 make render P=casa C=quarto V=escura                   # uma variação de cor
 make render P=casa C=quarto V=todas                    # base + todas as variações
 make render P=casa C=quarto F=1                        # força a regeração
 uv run interiores render casa quarto --amostras 16     # prévia rápida (~30 s, menos qualidade)
+uv run interiores render casa quarto --sem-decoracao   # sem cortina, tapete, quadros...
 ```
+
+A foto sai como a de um fotógrafo de imóvel: câmera nivelada a 1,3 m (paredes retas), lente
+de 17 a 22 mm, luz do dia pela janela e a luz do teto como preenchimento. A câmera não fica
+colada num móvel alto (guarda-roupa, estante) nem na folha da porta aberta, e não fica com o
+quadro tomado por um móvel baixo logo à frente (pé da cama): anda uns passos para o centro, e a
+vista que não tem lugar bom some da lista. Pela porta aparece o **cômodo vizinho** (piso,
+paredes, móveis e luz, nas cores padrão) e pela janela o **lado de fora** (calçada, grama, céu
+em degradê e, em casa térrea, um muro de divisa a 4 m). Os arredores não aparecem na vista de
+cima nem no 3D ao vivo.
+
+Por padrão o render **decora a foto** pelo tipo do cômodo: cortina nas janelas (menos
+banheiro, lavabo e área de serviço), tapete sob a cama ou na frente do sofá, dupla de quadros
+na parede atrás da cabeceira ou do sofá, planta num canto livre, abajur aceso nos
+criados-mudos e manta no pé da cama. São peças **só da imagem**: não entram no projeto, nas
+plantas, nas checagens nem na contagem de medidas estimadas; peça que não cabe (atrás de um
+móvel, fora do cômodo) fica de fora.
 
 Saídas em `out/casa/terreo/quarto/<variação>/`:
 

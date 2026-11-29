@@ -34,6 +34,132 @@ def _tom(cor, fator):
     return [min(c * fator, 1.0) for c in cor[:3]] + [1.0]
 
 
+TABUA_LARGURA, TABUA_COMPRIMENTO = 0.19, 1.2
+"""Piso de madeira: tábuas de 19 cm × 1,2 m, juntas alternadas (meia tábua)."""
+
+
+def _no_math(nos, links, operacao, a, b=None):
+    no = nos.new("ShaderNodeMath")
+    no.operation = operacao
+    for k, v in enumerate((a, b)):
+        if v is None:
+            continue
+        if isinstance(v, int | float):
+            no.inputs[k].default_value = v
+        else:
+            links.new(v, no.inputs[k])
+    return no.outputs[0]
+
+
+def _madeira(nos, links, coord, bsdf, cor, tabuas):
+    """Madeira procedural: cada tábua com tom e veio próprios (sorteio pelo índice da tábua),
+    veio alongado na direção da tábua, frestas finas entre elas e brilho irregular.
+    Móveis (``tabuas=False``) usam uma tábua só: veio contínuo, sem frestas."""
+    m = _no_math
+    xyz = nos.new("ShaderNodeSeparateXYZ")
+    links.new(coord, xyz.inputs["Vector"])
+    x, y = xyz.outputs["X"], xyz.outputs["Y"]
+    if tabuas:
+        fileira = m(nos, links, "FLOOR", m(nos, links, "DIVIDE", y, TABUA_LARGURA))
+        meia = m(nos, links, "MULTIPLY", m(nos, links, "MODULO", fileira, 2.0), 0.5)
+        coluna = m(
+            nos,
+            links,
+            "FLOOR",
+            m(nos, links, "ADD", m(nos, links, "DIVIDE", x, TABUA_COMPRIMENTO), meia),
+        )
+        indice = nos.new("ShaderNodeCombineXYZ")
+        links.new(coluna, indice.inputs["X"])
+        links.new(fileira, indice.inputs["Y"])
+        sorteio = nos.new("ShaderNodeTexWhiteNoise")
+        sorteio.noise_dimensions = "3D"
+        links.new(indice.outputs["Vector"], sorteio.inputs["Vector"])
+        acaso = sorteio.outputs["Value"]
+    else:
+        acaso = None
+    # veio: ondas com ruído, esticadas ao longo do x (a tábua), deslocadas por tábua
+    esticar = nos.new("ShaderNodeMapping")
+    esticar.inputs["Scale"].default_value = (0.12, 1.0, 1.0)
+    links.new(coord, esticar.inputs["Vector"])
+    if acaso is not None:
+        desloca = nos.new("ShaderNodeVectorMath")
+        desloca.operation = "ADD"
+        links.new(esticar.outputs["Vector"], desloca.inputs[0])
+        links.new(acaso, desloca.inputs[1])  # escalar vira (v, v, v): veio muda por tábua
+        base_veio = desloca.outputs["Vector"]
+    else:
+        base_veio = esticar.outputs["Vector"]
+    veio = nos.new("ShaderNodeTexWave")
+    veio.wave_type, veio.bands_direction = "BANDS", "Y"
+    veio.inputs["Scale"].default_value = 7.0
+    veio.inputs["Distortion"].default_value = 10.0
+    veio.inputs["Detail"].default_value = 4.0
+    veio.inputs["Detail Scale"].default_value = 1.2
+    veio.inputs["Detail Roughness"].default_value = 0.6
+    links.new(base_veio, veio.inputs["Vector"])
+    fino = nos.new("ShaderNodeTexNoise")  # poros e fibras
+    fino.inputs["Scale"].default_value = 300.0
+    fino.inputs["Detail"].default_value = 4.0
+    links.new(esticar.outputs["Vector"], fino.inputs["Vector"])
+    # cor: tom da tábua (±8%) e veio escurecendo em linhas
+    tom = nos.new("ShaderNodeMixRGB")
+    tom.inputs["Color1"].default_value = _tom(cor, 0.88)
+    tom.inputs["Color2"].default_value = _tom(cor, 1.08)
+    if acaso is not None:
+        links.new(acaso, tom.inputs["Fac"])
+    else:
+        tom.inputs["Fac"].default_value = 0.5
+    linhas = nos.new("ShaderNodeMixRGB")
+    linhas.blend_type = "MULTIPLY"
+    linhas.inputs["Fac"].default_value = 0.35
+    links.new(tom.outputs["Color"], linhas.inputs["Color1"])
+    escuro = nos.new("ShaderNodeValToRGB")  # veio: claro com linhas mais escuras
+    escuro.color_ramp.elements[0].color = (0.55, 0.5, 0.45, 1)
+    escuro.color_ramp.elements[1].color = (1, 1, 1, 1)
+    links.new(veio.outputs["Fac"], escuro.inputs["Fac"])
+    links.new(escuro.outputs["Color"], linhas.inputs["Color2"])
+    poros = nos.new("ShaderNodeMixRGB")
+    poros.blend_type = "OVERLAY"
+    poros.inputs["Fac"].default_value = 0.15
+    links.new(linhas.outputs["Color"], poros.inputs["Color1"])
+    links.new(fino.outputs["Color"], poros.inputs["Color2"])
+    final = poros.outputs["Color"]
+    altura = veio.outputs["Fac"]
+    if tabuas:  # frestas finas e escuras entre as tábuas
+        fresta = nos.new("ShaderNodeTexBrick")
+        fresta.offset, fresta.offset_frequency = 0.5, 1
+        fresta.inputs["Color1"].default_value = (1, 1, 1, 1)
+        fresta.inputs["Color2"].default_value = (1, 1, 1, 1)
+        fresta.inputs["Mortar"].default_value = (0, 0, 0, 1)
+        fresta.inputs["Scale"].default_value = 1.0
+        fresta.inputs["Mortar Size"].default_value = 0.0012
+        fresta.inputs["Mortar Smooth"].default_value = 0.3
+        fresta.inputs["Brick Width"].default_value = TABUA_COMPRIMENTO
+        fresta.inputs["Row Height"].default_value = TABUA_LARGURA
+        links.new(coord, fresta.inputs["Vector"])
+        junta = nos.new("ShaderNodeMixRGB")
+        junta.blend_type = "MULTIPLY"
+        junta.inputs["Fac"].default_value = 0.6
+        links.new(final, junta.inputs["Color1"])
+        links.new(fresta.outputs["Color"], junta.inputs["Color2"])
+        final = junta.outputs["Color"]
+        altura = fresta.outputs["Fac"]
+    links.new(final, bsdf.inputs["Base Color"])
+    # brilho irregular: verniz gasto aqui e ali
+    brilho = nos.new("ShaderNodeMapRange")
+    brilho.inputs["To Min"].default_value = 0.3
+    brilho.inputs["To Max"].default_value = 0.55
+    links.new(fino.outputs["Fac"], brilho.inputs["Value"])
+    links.new(brilho.outputs["Result"], bsdf.inputs["Roughness"])
+    relevo = nos.new("ShaderNodeBump")
+    relevo.inputs["Strength"].default_value = 0.15
+    relevo.inputs["Distance"].default_value = 0.002
+    if tabuas:
+        relevo.invert = True  # a fresta é funda
+    links.new(altura, relevo.inputs["Height"])
+    links.new(relevo.outputs["Normal"], bsdf.inputs["Normal"])
+
+
 def _textura(mat, bsdf, d):
     """Textura procedural a partir da cor (a variação continua valendo):
     madeira, porcelanato, tecido ou pintura. Coordenadas do objeto, em metros."""
@@ -42,32 +168,7 @@ def _textura(mat, bsdf, d):
     coord = nos.new("ShaderNodeTexCoord").outputs["Object"]
     tipo = d["textura"]
     if tipo == "madeira":
-        tabua = nos.new("ShaderNodeTexBrick")  # tábuas com tons alternados
-        tabua.offset, tabua.offset_frequency = 0.5, 1
-        tabua.inputs["Color1"].default_value = _tom(cor, 1.04)
-        tabua.inputs["Color2"].default_value = _tom(cor, 0.92)
-        tabua.inputs["Mortar"].default_value = _tom(cor, 0.55)
-        tabua.inputs["Scale"].default_value = 1.0
-        tabua.inputs["Mortar Size"].default_value = 0.0015 if d.get("tabuas", True) else 0.0
-        tabua.inputs["Brick Width"].default_value = 1.2
-        tabua.inputs["Row Height"].default_value = 0.19
-        links.new(coord, tabua.inputs["Vector"])
-        veio = nos.new("ShaderNodeTexWave")  # veios ao longo da tábua
-        veio.wave_type, veio.bands_direction = "BANDS", "Y"
-        veio.inputs["Scale"].default_value = 45.0
-        veio.inputs["Distortion"].default_value = 1.5
-        veio.inputs["Detail"].default_value = 2.0
-        links.new(coord, veio.inputs["Vector"])
-        mistura = nos.new("ShaderNodeMixRGB")
-        mistura.blend_type = "MULTIPLY"
-        mistura.inputs["Fac"].default_value = 0.12
-        links.new(tabua.outputs["Color"], mistura.inputs["Color1"])
-        links.new(veio.outputs["Color"], mistura.inputs["Color2"])
-        links.new(mistura.outputs["Color"], bsdf.inputs["Base Color"])
-        relevo = nos.new("ShaderNodeBump")
-        relevo.inputs["Strength"].default_value = 0.05
-        links.new(veio.outputs["Fac"], relevo.inputs["Height"])
-        links.new(relevo.outputs["Normal"], bsdf.inputs["Normal"])
+        _madeira(nos, links, coord, bsdf, cor, d.get("tabuas", True))
     elif tipo == "porcelanato":
         placa = nos.new("ShaderNodeTexBrick")  # placas 60×60, rejunte fino
         placa.offset = 0.0
@@ -102,9 +203,21 @@ def _textura(mat, bsdf, d):
         relevo = nos.new("ShaderNodeBump")
         relevo.inputs["Strength"].default_value = 0.25 if tipo == "tecido" else 0.04
         links.new(grao.outputs["Fac"], relevo.inputs["Height"])
-        links.new(relevo.outputs["Normal"], bsdf.inputs["Normal"])
         if tipo == "tecido":
-            bsdf.inputs["Sheen Weight"].default_value = 0.4  # brilho aveludado do tecido
+            # rugas largas e suaves: tecido esticado demais parece plástico
+            ruga = nos.new("ShaderNodeTexNoise")
+            ruga.inputs["Scale"].default_value = 2.5
+            ruga.inputs["Detail"].default_value = 3.0
+            ruga.inputs["Distortion"].default_value = 0.6
+            links.new(coord, ruga.inputs["Vector"])
+            dobra = nos.new("ShaderNodeBump")
+            dobra.inputs["Strength"].default_value = 0.7
+            dobra.inputs["Distance"].default_value = 0.05
+            links.new(ruga.outputs["Fac"], dobra.inputs["Height"])
+            links.new(dobra.outputs["Normal"], relevo.inputs["Normal"])
+            bsdf.inputs["Sheen Weight"].default_value = 0.5  # brilho aveludado do tecido
+            bsdf.inputs["Sheen Roughness"].default_value = 0.6
+        links.new(relevo.outputs["Normal"], bsdf.inputs["Normal"])
     del nt
 
 
@@ -200,6 +313,7 @@ def camera(d):
         cam.ortho_scale = d["escala"] * MM
     else:
         cam.lens = d.get("lente", 18)
+        cam.shift_y = d.get("deslocamento", 0.0)  # mais piso no quadro sem inclinar
     cam.clip_start = 0.05
     cam.clip_end = 200
     return obj
@@ -214,17 +328,33 @@ def luzes(defs):
             luz.energy = d["energia"]
             obj = bpy.data.objects.new(luz.name, luz)
             obj.location = [v * MM for v in d["posicao"]]
+        elif d["tipo"] == "ceu":  # o céu é o fundo do mundo (abaixo)
+            continue
         else:
             luz = bpy.data.lights.new(f"luz-{i}", "SUN")
             luz.energy = d["energia"]
+            luz.angle = math.radians(d.get("abertura", 0.53))  # sombra macia na borda
             obj = bpy.data.objects.new(luz.name, luz)
             obj.rotation_euler = Vector(d["direcao"]).to_track_quat("-Z", "Y").to_euler()
         bpy.context.scene.collection.objects.link(obj)
     mundo = bpy.data.worlds.new("mundo")
     mundo.use_nodes = True
     fundo = mundo.node_tree.nodes["Background"]
-    fundo.inputs["Color"].default_value = (0.8, 0.85, 0.9, 1)
-    fundo.inputs["Strength"].default_value = 0.2
+    ceu = next((d for d in defs if d["tipo"] == "ceu"), None)
+    fundo.inputs["Color"].default_value = _cor(ceu["cor"]) if ceu else (0.8, 0.85, 0.9, 1)
+    fundo.inputs["Strength"].default_value = ceu["energia"] if ceu else 0.2
+    if ceu and ceu.get("alto"):  # degradê: claro no horizonte, azul no alto
+        nos, links = mundo.node_tree.nodes, mundo.node_tree.links
+        direcao = nos.new("ShaderNodeTexCoord").outputs["Generated"]
+        xyz = nos.new("ShaderNodeSeparateXYZ")
+        links.new(direcao, xyz.inputs["Vector"])
+        rampa = nos.new("ShaderNodeValToRGB")
+        rampa.color_ramp.elements[0].position = 0.0
+        rampa.color_ramp.elements[0].color = _cor(ceu["cor"])
+        rampa.color_ramp.elements[1].position = 0.6
+        rampa.color_ramp.elements[1].color = _cor(ceu["alto"])
+        links.new(xyz.outputs["Z"], rampa.inputs["Fac"])
+        links.new(rampa.outputs["Color"], fundo.inputs["Color"])
     bpy.context.scene.world = mundo
 
 
@@ -240,7 +370,8 @@ def faixa_aviso(cam, saida, aviso, objetos):
     largura = dados.ortho_scale if dados.type == "ORTHO" else dist * dados.sensor_width / dados.lens
     altura = largura * proporcao
     faixa_h = altura * 0.07
-    y = -altura / 2 + faixa_h / 2
+    # o deslocamento da lente move o quadro (fração da maior dimensão, aqui a largura)
+    y = -altura / 2 + faixa_h / 2 + (0 if dados.type == "ORTHO" else dados.shift_y * largura)
 
     def emissivo(nome, cor):
         mat = bpy.data.materials.new(nome)
@@ -288,8 +419,11 @@ def configurar_render(saida):
     cena.render.resolution_y = saida["altura"]
     cena.render.resolution_percentage = 100
     cena.render.image_settings.file_format = "PNG"
-    # Standard: a cor do hexadecimal sai como foi escolhida (AgX dessaturava os claros)
-    cena.view_settings.view_transform = "Standard"
+    # AgX: os claros (luminária, sol no piso) não estouram em branco; o "look" devolve o
+    # contraste e a saturação que o AgX puro tira, para a cor escolhida continuar legível
+    cena.view_settings.view_transform = saida.get("transformacao", "AgX")
+    cena.view_settings.look = saida.get("look", "AgX - Medium High Contrast")
+    cena.view_settings.exposure = saida.get("exposicao", 0.0)
 
 
 def main():

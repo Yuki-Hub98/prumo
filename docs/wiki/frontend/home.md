@@ -211,6 +211,9 @@ ligar ou desligar; cada vista é uma imagem, e a escolha fica lembrada por cômo
 navegador. Depois pede **rascunho** ou **final** da variação de cor ativa, mostra a estimativa
 (pelo número de vistas) antes, a barra de progresso enquanto roda ("imagem 1 de 2
 · 42% · faltam ~1 min") e as miniaturas, com o nome de cada vista, quando fica pronto. Precisa do worker (`make worker`).
+**Decorar a foto** (ligado por padrão, lembrado neste navegador) põe cortina, tapete, quadros,
+planta, abajur e manta só na imagem; desligado, sai o cômodo como está no projeto. O item da
+lista mostra "sem decoração" quando foi pedido assim.
 
 ## Visor 3D
 

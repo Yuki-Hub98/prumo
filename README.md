@@ -287,6 +287,12 @@ O que não for medido entra como `estimada`, e os desenhos saem como preliminare
       gavetas e nichos — #27
 - [x] Render do quarto no Blender com variações de cor, fila de render e vistas escolhidas
       (porta, cama, cantos, de cima) — #9, #17, #20, #24
+- [x] **Render realista**: câmera nivelada de fotógrafo de imóvel (sem móvel alto tapando),
+      luz do dia com AgX, madeira com veio por tábua, **decoração só na foto** (cortina,
+      tapete, quadros, planta, abajur e manta; botão "Decorar a foto") e **arredores** (cômodo
+      vizinho pela porta, calçada, grama, céu e muro pela janela)
+- [ ] Decoração no catálogo: as mesmas peças postas na planta, ignoradas pelas checagens, no
+      lugar da automática do mesmo tipo
 - [x] API + banco: PostgreSQL como fonte da verdade, histórico de cada mudança, desfazer/refazer
       e voltar para uma versão, exportação para `projetos/` — #12, #13, #14, #21
 - [x] **Rascunho**: testar mudanças à vontade, desfazer passo a passo e só então salvar (cada

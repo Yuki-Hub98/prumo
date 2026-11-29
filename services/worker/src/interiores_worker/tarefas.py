@@ -49,6 +49,7 @@ def executar_render(
         # o rascunho não pode sobrescrever o render final da mesma variação
         subpasta = None if r.qualidade == "final" else r.qualidade
         vistas = tuple(r.vistas)
+        decorar = r.decorar
         renders.comecar(s, r)
 
     ultimo = 0.0
@@ -74,7 +75,9 @@ def executar_render(
             if escopo == "pavimento":  # ``comodo`` guarda o id do pavimento
                 resultado = renderizar_pavimento(carregar(pasta), saida, comodo, **comum)
             else:
-                resultado = renderizar(carregar(pasta), saida, comodo, variacao, **comum)
+                resultado = renderizar(
+                    carregar(pasta), saida, comodo, variacao, decorar=decorar, **comum
+                )
     except Exception as e:  # o pedido fica com o erro para a tela mostrar
         log.exception("render %s falhou", render_id)
         with abrir_sessao(engine) as s:

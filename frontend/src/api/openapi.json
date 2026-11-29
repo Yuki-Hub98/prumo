@@ -6658,6 +6658,10 @@
             "type": "array",
             "title": "Vistas"
           },
+          "decorar": {
+            "type": "boolean",
+            "title": "Decorar"
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -6787,6 +6791,7 @@
           "variacao",
           "qualidade",
           "vistas",
+          "decorar",
           "status",
           "progresso",
           "imagem_atual",
@@ -9221,6 +9226,12 @@
             "minItems": 1,
             "title": "Vistas",
             "description": "Câmeras (ver GET .../vistas): perspectiva, porta, cama, canto-N, superior."
+          },
+          "decorar": {
+            "type": "boolean",
+            "title": "Decorar",
+            "description": "Cortina, tapete, quadros, planta, abajur e manta só na foto (não entram no projeto). Um móvel do mesmo tipo no cômodo toma o lugar da peça automática.",
+            "default": true
           }
         },
         "additionalProperties": false,

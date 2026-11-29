@@ -7,7 +7,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from shapely import Point, Polygon
+from shapely import LineString, Point, Polygon, box
+from shapely.affinity import rotate
 from shapely.ops import unary_union
 
 from interiores_core import catalogo, geometria
@@ -15,11 +16,13 @@ from interiores_core.carregar import carregar
 from interiores_core.modelo import Movel
 from interiores_core.partes import parte_da_peca, partes_do_movel
 from interiores_render.cena import (
+    ALTURA_CAMERA,
     AVISO_OBRA,
     CORTE_SUPERIOR,
     montar_cena,
     montar_cena_casa,
     montar_cena_pavimento,
+    vistas_do_comodo,
 )
 
 DADOS = Path(__file__).resolve().parents[2] / "core" / "tests" / "dados" / "casa"
@@ -78,9 +81,13 @@ def test_vista_de_cima_corta_as_paredes_da_frente(cena: dict[str, Any]) -> None:
     assert tocos and all(p["z1"] == CORTE_SUPERIOR for p in tocos)
     assert all("perspectiva" in p["oculto_em"] and "superior" not in p["oculto_em"] for p in tocos)
     cortadas = {p["nome"].split("-corte-")[0] for p in tocos}
+    quarto = carregar(DADOS).projeto.pavimentos[0].comodo("quarto")
+    assert quarto is not None
+    do_quarto = {f"parede-{pid}" for pid in quarto.paredes}  # as do vizinho são arredores
     inteiras = [
         p for p in cena["prismas"]
         if p["nome"].startswith("parede-") and "-corte-" not in p["nome"]
+        and p["nome"].rsplit("-", 1)[0] in do_quarto
     ]  # fmt: skip
     for p in inteiras:
         nome = p["nome"].rsplit("-", 1)[0]
@@ -101,7 +108,9 @@ def test_moveis_e_porta(cena: dict[str, Any]) -> None:
         "guarda-roupa-corpo",
     } <= nomes
     assert "porta-porta-quarto" in nomes  # abre para o quarto: folha aberta aparece
-    assert "porta-porta-banheiro" not in nomes  # abre para o banheiro: não
+    # abre para o banheiro: só aparece pela porta (o banheiro vizinho), nunca de cima
+    banheiro = next(c for c in cena["caixas"] if c["nome"] == "porta-porta-banheiro")
+    assert "superior" in banheiro["oculto_em"]
     folha = next(c for c in cena["caixas"] if c["nome"] == "porta-porta-quarto")
     assert folha["tamanho"] == [800, 35, 2100] and folha["centro"][2] == 1050
 
@@ -114,10 +123,31 @@ def test_cameras(cena: dict[str, Any]) -> None:
     util = geometria.poligono_util(pav, quarto)
     perspectiva, superior = cena["cameras"]
     x, y, z = perspectiva["posicao"]
-    assert util is not None and util.contains(Point(x, y)) and z == 1600
+    assert util is not None and util.contains(Point(x, y)) and z == ALTURA_CAMERA
+    assert perspectiva["alvo"][2] == z and perspectiva["deslocamento"] < 0  # nivelada
     for m in carregado.dados_comodos["quarto"].moveis:
         assert geometria.poligono_movel(m).distance(Point(x, y)) >= 150
     assert superior["tipo"] == "ortografica" and superior["posicao"][2] > 2600
+
+
+def test_vistas_nao_saem_tapadas_por_movel_alto() -> None:
+    """Nenhuma foto começa colada num guarda-roupa ou estante (lateral ocupando o quadro)."""
+    carregado = carregar(DADOS)
+    nomes = tuple(v["nome"] for v in vistas_do_comodo(carregado, "quarto"))
+    cena = montar_cena(carregado, "quarto", None, 160, 100, 1, nomes)
+    altos = unary_union(
+        [
+            geometria.poligono_movel(m)
+            for m in carregado.dados_comodos["quarto"].moveis
+            if m.ocupa_piso and m.altura.valor >= ALTURA_CAMERA
+        ]
+    )
+    for cam in cena["cameras"]:
+        if cam["tipo"] != "perspectiva":
+            continue
+        (x, y, _), (ax, ay, _) = cam["posicao"], cam["alvo"]
+        frente = (x + (ax - x) * 0.2, y + (ay - y) * 0.2)  # o centro do quadro, logo à frente
+        assert not LineString([(x, y), frente]).intersects(altos), cam["nome"]
 
 
 def test_aviso_e_cores_padrao(cena: dict[str, Any], copia: Path) -> None:
@@ -157,7 +187,7 @@ def test_variacao(copia: Path) -> None:
     cena = montar_cena(carregar(copia), "quarto", "escura")
     assert cena["variacao"] == "escura"
     mats = cena["materiais"]
-    assert mats["parede"]["cor"] == "#7A8B94" and mats["piso"]["cor"] == "#A67C52"
+    assert mats["parede"]["cor"] == "#7A8B94" and mats["piso"]["cor"] == "#B0906F"
     assert mats["movel-guarda-roupa"]["cor"] == "#2F3B45"  # por id
     assert mats["movel-cama"]["cor"] == "#3E2C20"  # por tipo
     with pytest.raises(KeyError, match="não existe"):
@@ -804,3 +834,63 @@ def test_lamina_fechada_e_virada_para_fora() -> None:
             vol += sum(a * b for a, b in zip(p0, cruz, strict=True)) / 6
     assert vol > 0
     assert _lamina([(0, 0, 0, 1)], 40) == ([], [])
+
+
+def test_decoracao_so_quando_pedida_e_sem_invadir_moveis() -> None:
+    """Decoração só na foto: some com ``decorar=False``; o tapete fica dentro do cômodo e
+    nada da decoração ocupa o lugar de um móvel alto."""
+    carregado = carregar(DADOS)
+    sem = montar_cena(carregado, "quarto", None, 160, 100, 1, ("perspectiva",))
+    assert not [c for c in sem["caixas"] if c["nome"].startswith("deco-")]
+    com = montar_cena(carregado, "quarto", None, 160, 100, 1, ("perspectiva",), decorar=True)
+    deco = {c["nome"]: c for c in com["caixas"] if c["nome"].startswith("deco-")}
+    assert "deco-tapete" in deco and any(n.startswith("deco-quadro") for n in deco)
+    assert any(m["nome"].startswith("deco-planta-folha") for m in com["malhas"])
+    assert "cama-manta" in {c["nome"] for c in com["caixas"]}
+    pav = carregado.projeto.pavimentos[0]
+    quarto = pav.comodo("quarto")
+    assert quarto is not None
+    util = geometria.poligono_util(pav, quarto)
+    assert util is not None
+    altos = unary_union(
+        [
+            geometria.poligono_movel(m)
+            for m in carregado.dados_comodos["quarto"].moveis
+            if m.ocupa_piso and m.altura.valor >= 700 and m.tipo != "cama"
+        ]
+    )
+    tapete = deco["deco-tapete"]
+    (cx, cy, _), (lx, ly, _) = tapete["centro"], tapete["tamanho"]
+    pegada = rotate(box(cx - lx / 2, cy - ly / 2, cx + lx / 2, cy + ly / 2), tapete["rotacao"])
+    assert util.contains(pegada) and not pegada.intersects(altos)
+    for nome, c in deco.items():
+        if "quadro" in nome or "varao" in nome:
+            continue  # na parede, acima dos móveis
+        assert not Point(c["centro"][:2]).within(altos), nome
+    # a câmera não fica dentro da planta
+    x, y, _ = com["cameras"][0]["posicao"]
+    vaso = deco["deco-planta-vaso"]["centro"]
+    assert math.dist((x, y), vaso[:2]) > 300
+
+
+def test_arredores_pela_porta_e_pela_janela() -> None:
+    """Na foto: o vizinho pela porta (cores padrão, materiais próprios) e o lado de fora;
+    tudo some na vista de cima. A cena da tela (sem vistas) fica só com o cômodo."""
+    carregado = carregar(DADOS)
+    tela = montar_cena(carregado, "quarto", None, 160, 100, 1, ())
+    assert not [p for p in tela["prismas"] if p["nome"].startswith("fora-")]
+    foto = montar_cena(carregado, "quarto", None, 160, 100, 1, ("perspectiva", "superior"))
+    pecas = foto["prismas"] + foto["caixas"] + foto["malhas"]
+    do_quarto = {p["nome"] for p in tela["prismas"] + tela["caixas"] + tela["malhas"]}
+    vizinho = [p for p in pecas if p["nome"].endswith("-banheiro") and p["nome"] not in do_quarto]
+    assert vizinho and all("superior" in p["oculto_em"] for p in vizinho)
+    assert all(p["material"].endswith("~banheiro") for p in vizinho)
+    assert "parede~banheiro" in foto["materiais"]
+    fora = {p["nome"] for p in foto["prismas"] if p["nome"].startswith("fora-")}
+    assert {"fora-chao", "fora-calcada", "fora-muro0"} <= fora  # casa térrea: com muro
+    assert len(foto["luzes"]) == len(tela["luzes"]) + 1  # a luz do teto do banheiro
+    # nada do lado de fora engole a câmera
+    x, y, _ = foto["cameras"][0]["posicao"]
+    for p in foto["prismas"]:
+        if p["nome"].startswith("fora-") and p["z1"] > 0:
+            assert not Polygon(p["contorno"]).contains(Point(x, y)), p["nome"]

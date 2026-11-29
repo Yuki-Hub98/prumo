@@ -513,6 +513,13 @@ def cmd_render(
         bool, typer.Option("--forcar", help="Regera mesmo se a entrada não mudou.")
     ] = False,
     amostras: Annotated[int, typer.Option(help="Amostras do Cycles (qualidade × tempo).")] = 96,
+    decorar: Annotated[
+        bool,
+        typer.Option(
+            "--decorar/--sem-decoracao",
+            help="Cortina, tapete, quadros, planta e abajur só na foto (cômodo).",
+        ),
+    ] = True,
 ) -> None:
     """Render 3D no Blender: perspectiva, vista de cima e modelo .glb.
 
@@ -529,7 +536,9 @@ def cmd_render(
     nomes = render.variacoes_do_comodo(carregado, comodo) if variacao == "todas" else [variacao]
     for nome in nomes:
         try:
-            r = render.renderizar(carregado, saida, comodo, nome, forcar, amostras=amostras)
+            r = render.renderizar(
+                carregado, saida, comodo, nome, forcar, amostras=amostras, decorar=decorar
+            )
         except KeyError as e:
             print(f"erro: {e.args[0]}")
             raise typer.Exit(2) from e
