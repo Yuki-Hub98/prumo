@@ -1440,6 +1440,8 @@ export interface components {
             prismas: components["schemas"]["Prisma3D"][];
             /** Caixas */
             caixas: components["schemas"]["Caixa3D"][];
+            /** Malhas */
+            malhas?: components["schemas"]["Malha3D"][];
             /** Materiais */
             materiais: {
                 [key: string]: components["schemas"]["Material3D"];
@@ -2073,6 +2075,34 @@ export interface components {
             litros: number;
             /** Quantidade */
             quantidade: number;
+        };
+        /**
+         * Malha3D
+         * @description Peça livre (corrimão inclinado): vértices em mm (z para cima) e faces com os índices
+         *     dos vértices em volta, vistas de fora.
+         */
+        Malha3D: {
+            /** Nome */
+            nome: string;
+            /** Vertices */
+            vertices: [
+                number,
+                number,
+                number
+            ][];
+            /** Faces */
+            faces: number[][];
+            /** Material */
+            material: string;
+            /** Oculto Em */
+            oculto_em?: string[];
+            /**
+             * Extras
+             * @description estrutura, pavimento...
+             */
+            extras?: {
+                [key: string]: string;
+            };
         };
         /** Material3D */
         Material3D: {
