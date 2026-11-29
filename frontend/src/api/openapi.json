@@ -3539,6 +3539,56 @@
             }
           }
         }
+      },
+      "delete": {
+        "tags": [
+          "render"
+        ],
+        "summary": "Apagar Renders Comodo",
+        "description": "Apaga todas as imagens do cômodo (todas as variações). Na fila/rodando ficam.",
+        "operationId": "apagar_renders_comodo_projetos__codigo__comodos__comodo__renders_delete",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Codigo"
+            }
+          },
+          {
+            "name": "comodo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Comodo"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RendersApagados"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/projetos/{codigo}/pavimentos/{pavimento}/renders": {
@@ -9925,6 +9975,27 @@
         ],
         "title": "ReferenciaResumo",
         "description": "Foto de referência do cômodo, com o que o sistema tirou dela."
+      },
+      "RendersApagados": {
+        "properties": {
+          "apagados": {
+            "type": "integer",
+            "title": "Apagados",
+            "description": "Renders tirados da lista (imagens apagadas do disco)."
+          },
+          "em_andamento": {
+            "type": "integer",
+            "title": "Em Andamento",
+            "description": "Na fila ou rodando: ficaram (espere terminar)."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "apagados",
+          "em_andamento"
+        ],
+        "title": "RendersApagados"
       },
       "Renomear": {
         "properties": {

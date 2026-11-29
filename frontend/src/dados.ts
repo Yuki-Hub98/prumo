@@ -181,6 +181,16 @@ export function useApagarRender(codigo: string) {
   });
 }
 
+/** Apaga todas as imagens do cômodo (todas as variações); na fila/rodando ficam. */
+export function useApagarRendersComodo(codigo: string, comodo: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      ou(api.DELETE("/projetos/{codigo}/comodos/{comodo}/renders", { params: { path: { codigo, comodo } } })),
+    onSettled: () => qc.invalidateQueries({ queryKey: [...chaves.projeto(codigo), "renders"] }),
+  });
+}
+
 /** Renders do pavimento inteiro (modelo 3D da casa com o teto cortado). */
 export function useRendersPavimento(codigo: string, pavimento: string, ativo = true) {
   return useQuery({
