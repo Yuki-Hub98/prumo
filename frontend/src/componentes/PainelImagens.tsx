@@ -25,6 +25,7 @@ function Item({ r, titulos, codigo }: { r: InfoRender; titulos: Record<string, s
       <div className="flex justify-between">
         <span>
           <b>{maiuscula(r.variacao)}</b> · {r.qualidade} · {r.vistas.length} {r.vistas.length === 1 ? "vista" : "vistas"}
+          {!r.decorar && " · sem decoração"}
         </span>
         <span className={r.status === "erro" ? "text-erro" : "text-tinta-suave"}>{ROTULO[r.status]}</span>
       </div>
@@ -87,6 +88,25 @@ function Item({ r, titulos, codigo }: { r: InfoRender; titulos: Record<string, s
   );
 }
 
+const CHAVE_DECORAR = "prumo:render-decorar";
+
+/** Preferência do "Decorar a foto" (só desta pessoa, neste navegador). */
+function lerDecorar(): boolean {
+  try {
+    return localStorage.getItem(CHAVE_DECORAR) !== "0";
+  } catch {
+    return true;
+  }
+}
+
+function guardarDecorar(v: boolean) {
+  try {
+    localStorage.setItem(CHAVE_DECORAR, v ? "1" : "0");
+  } catch {
+    /* sem armazenamento: vale só nesta tela */
+  }
+}
+
 /** Pedir imagens do cômodo (na variação de cor ativa) e acompanhar a fila. */
 export function PainelImagens({ codigo, comodo, variacao }: { codigo: string; comodo: string; variacao: string }) {
   const lista = useRenders(codigo, comodo).data ?? [];
@@ -99,6 +119,8 @@ export function PainelImagens({ codigo, comodo, variacao }: { codigo: string; co
     if (escolha !== null) guardar(codigo, comodo, escolha);
   }, [codigo, comodo, escolha]);
   const est = useEstimativas(Math.max(vistas.length, 1)).data;
+  const [decorar, setDecorar] = useState<boolean>(() => lerDecorar());
+  useEffect(() => guardarDecorar(decorar), [decorar]);
   const pedir = usePedirRender(codigo, comodo);
   const semVista = vistas.length === 0;
   const variacoes = useVariacoes(codigo, comodo).data ?? {};
@@ -136,12 +158,24 @@ export function PainelImagens({ codigo, comodo, variacao }: { codigo: string; co
         })}
         {disponiveis.length === 0 && <span className="text-xs text-tinta-suave">Carregando vistas…</span>}
       </div>
+      <label
+        className="mb-2 flex items-start gap-2 text-sm"
+        title="Peças só da foto: não entram no projeto, nas plantas nem nas checagens"
+      >
+        <input type="checkbox" className="mt-0.5" checked={decorar} onChange={(e) => setDecorar(e.target.checked)} />
+        <span>
+          Decorar a foto
+          <span className="block text-xs text-tinta-suave">
+            Cortina, tapete, quadros, planta e abajur só na imagem (não entram no projeto)
+          </span>
+        </span>
+      </label>
       <div className="mb-2 flex gap-2">
-        <button className={botao} disabled={pedir.isPending || semVista} onClick={() => pedir.mutate({ variacao, qualidade: "rascunho", vistas })}>
+        <button className={botao} disabled={pedir.isPending || semVista} onClick={() => pedir.mutate({ variacao, qualidade: "rascunho", vistas, decorar })}>
           Rascunho
           <span className="block text-xs text-tinta-suave">~{formatarTempo(est?.rascunho)}</span>
         </button>
-        <button className={botao} disabled={pedir.isPending || semVista} onClick={() => pedir.mutate({ variacao, qualidade: "final", vistas })}>
+        <button className={botao} disabled={pedir.isPending || semVista} onClick={() => pedir.mutate({ variacao, qualidade: "final", vistas, decorar })}>
           Final
           <span className="block text-xs text-tinta-suave">~{formatarTempo(est?.final)}</span>
         </button>
