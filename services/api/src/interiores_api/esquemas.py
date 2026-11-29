@@ -6,6 +6,7 @@ Medidas são sempre em **mm inteiros** e sempre com ``origem`` (a tela pergunta
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -28,6 +29,7 @@ from interiores_core.modelo import (
     Variacao,
     Viga,
 )
+from interiores_core.referencias import AnaliseFoto, CorDaFoto, Sugestao
 from interiores_core.validacao import Problema
 
 
@@ -446,6 +448,30 @@ class AberturaDeModelo(_Esquema):
     abre_para: str | None = Field(None, description="Porta que gira: sem valor, para ``para``.")
 
 
+class ReferenciaResumo(_Esquema):
+    """Foto de referência do cômodo, com o que o sistema tirou dela."""
+
+    id: int
+    comodo: str
+    nome: str
+    tipo: str
+    tamanho: int
+    paleta: list[CorDaFoto]
+    analise: AnaliseFoto | None = None
+    analisada_em: datetime | None = None
+    variacao: Variacao
+    """Variação de cores parecida com a foto (da análise da IA, se houver; senão da paleta),
+    pronta para gravar como uma variação do cômodo."""
+    sugestoes: list[Sugestao] = Field(default_factory=list)
+    """Da análise da IA: acabamento, puxador e pés dos móveis do cômodo como os da foto."""
+
+
+class EstadoIa(_Esquema):
+    visao: bool
+    """A análise de foto por IA está ligada (há chave da API)."""
+    modelo: str
+
+
 class DefinirConstrucao(_Esquema):
     """Como o móvel é montado por dentro (planejado); ``null`` tira a construção."""
 
@@ -487,6 +513,7 @@ __all__ = [
     "Campos",
     "DefinirConstrucao",
     "DividirParede",
+    "EstadoIa",
     "InfoRender",
     "ItemHistorico",
     "MedidaEstimada",
@@ -510,6 +537,7 @@ __all__ = [
     "Preferencias",
     "ProjetoCompleto",
     "RedimensionarMovel",
+    "ReferenciaResumo",
     "Renomear",
     "ResultadoEdicao",
     "ResumoProjeto",

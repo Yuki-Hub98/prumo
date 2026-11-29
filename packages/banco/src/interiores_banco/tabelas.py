@@ -32,6 +32,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    LargeBinary,
     MetaData,
     String,
     Text,
@@ -371,6 +372,30 @@ class ModeloAbertura(Base):
     dados: Mapped[dict[str, Any]] = mapped_column(
         JSONB, comment="a porta/janela sem o lugar (interiores_core.modelos_proprios)"
     )
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Referencia(Base):
+    """Foto de referência de um cômodo (Pinterest, um quarto parecido): os bytes, a paleta
+    tirada dela e, se pedida, a análise da IA de visão. Exportada também para
+    ``projetos/<p>/referencias/<cômodo>/<nome>``."""
+
+    __tablename__ = "referencia"
+    __table_args__ = (UniqueConstraint("projeto_id", "comodo", "nome"),)
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    projeto_id: Mapped[int] = mapped_column(ForeignKey("projeto.id", ondelete="CASCADE"))
+    comodo: Mapped[str] = mapped_column(Codigo)
+    nome: Mapped[str] = mapped_column(String(200), comment="nome do arquivo na pasta")
+    tipo: Mapped[str] = mapped_column(String(30), comment="image/jpeg, image/png, image/webp")
+    tamanho: Mapped[int] = mapped_column(comment="bytes")
+    sha256: Mapped[str] = mapped_column(String(64), comment="a mesma foto não entra duas vezes")
+    dados: Mapped[bytes] = mapped_column(LargeBinary)
+    paleta: Mapped[list[Any]] = mapped_column(JSONB, comment="[{cor, fracao}], da que mais aparece")
+    analise: Mapped[dict[str, Any] | None] = mapped_column(
+        JSONB, comment="interiores_core.referencias.AnaliseFoto (IA de visão)"
+    )
+    analisada_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 

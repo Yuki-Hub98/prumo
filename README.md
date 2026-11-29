@@ -390,14 +390,12 @@ O que não for medido entra como `estimada`, e os desenhos saem como preliminare
       andar na cota do piso, laje entre eles e o vão da escada no piso de cima; "Mostrar até"
       esconde os de cima; o andar de cima mostra a escada chegando ("DESCE") na tela e no DXF
 - [ ] Render: fotos realistas do pavimento inteiro pela tela; variação de layout de móveis
-- [ ] Referência por foto (pedido do usuário, 2026-11-19 e 2026-11-20): subir uma foto
-      (Pinterest, um quarto parecido) pela tela e **guardar a foto no projeto** como referência
-      do cômodo (`referencias/<cômodo>/`, junto do que já é versionado); o sistema tira a
-      paleta dela e cria uma variação de cor parecida, para comparar com o render. Avaliar
-      **uma IA de visão** (modelo que lê a imagem) para ir além da paleta: reconhecer estilo,
-      materiais e acabamentos (ex.: madeira escura, laca, puxador de perfil) e móveis da foto,
-      e sugerir as escolhas equivalentes no projeto — depende de serviço externo (custo,
-      chave de API, privacidade da foto); decidir com o usuário antes
+- [x] **Referência por foto** (pedido do usuário, 2026-11-19/20; IA decidida em 2026-11-28):
+      subir fotos de referência do cômodo pela tela (ficam no banco e em
+      `referencias/<cômodo>/`; foto posta na pasta entra no `importar`); paleta tirada da foto
+      e uma variação de cor parecida para comparar com o render; **IA de visão** (API da
+      Claude, com `ANTHROPIC_API_KEY`; custa por foto) lê estilo, cores, materiais e móveis e
+      sugere acabamento, puxador e pés para os móveis do cômodo, aplicados só com "Aplicar"
 - [ ] Perfis e login (pedido do usuário, 2026-11-18): cada pessoa com conta, seus projetos
       (vários por pessoa) e suas preferências (ex.: unidade cm/m/mm); projetos podem ser
       compartilhados. O banco já guarda vários projetos; falta o dono de cada um

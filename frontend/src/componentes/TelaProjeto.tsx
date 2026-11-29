@@ -11,6 +11,7 @@ import { BarraRascunho, BotoesDesfazer, PainelHistorico, useRascunho } from "./D
 import { PainelCores } from "./PainelCores";
 import { PainelEstruturas } from "./PainelEstruturas";
 import { PainelImagens } from "./PainelImagens";
+import { PainelReferencias } from "./PainelReferencias";
 import { NovoAndar } from "./NovoAndar";
 import { PainelTinta } from "./PainelTinta";
 import { Tela3D } from "./Tela3D";
@@ -463,7 +464,15 @@ export function TelaProjeto({
                 )}
                 {aba === "imagens" &&
                   (comodo ? (
-                    <PainelImagens key={`img-${comodo}`} codigo={codigo} comodo={comodo} variacao={ativa[comodo] ?? "base"} />
+                    <>
+                      <PainelReferencias
+                        key={`ref-${comodo}`}
+                        codigo={codigo}
+                        comodo={comodo}
+                        aoAtivarVariacao={(nome) => setAtiva((a) => ({ ...a, [comodo]: nome }))}
+                      />
+                      <PainelImagens key={`img-${comodo}`} codigo={codigo} comodo={comodo} variacao={ativa[comodo] ?? "base"} />
+                    </>
                   ) : (
                     <p className="p-3 text-sm text-tinta-suave">Clique num cômodo para pedir as imagens 3D dele.</p>
                   ))}
