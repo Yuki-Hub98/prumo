@@ -45,6 +45,9 @@ class ResumoProjeto(_Esquema):
     versao: int
     imovel: str
     apelido: str | None = None
+    rascunho: bool = Field(
+        False, description="Há mudanças não salvas: salve ou descarte antes de renomear."
+    )
 
 
 class NovoPavimento(_Esquema):

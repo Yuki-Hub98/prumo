@@ -15,8 +15,9 @@ def _trena(valor: int) -> dict[str, object]:
 def test_saude_e_lista(api: TestClient) -> None:
     assert api.get("/saude").json()["status"] == "ok"
     assert api.get("/projetos").json() == [
-        {"codigo": "casa", "versao": 1, "imovel": "casa", "apelido": "minha casa"}
-    ]
+        {"codigo": "casa", "versao": 1, "imovel": "casa", "apelido": "minha casa",
+         "rascunho": False}
+    ]  # fmt: skip
     casa = api.get("/projetos/casa").json()
     assert casa["versao"] == 1
     assert {c["id"] for c in casa["projeto"]["pavimentos"][0]["comodos"]} == {"quarto", "banheiro"}
