@@ -174,6 +174,12 @@ export function Planta({
   // puxando um lado do móvel selecionado (alças no meio de cada lado)
   const [puxando, setPuxando] = useState<{ id: string; lado: LadoMovel; ini: Pt; normal: Pt; t0: number; t: number } | null>(null);
 
+  /** Guarda-corpo da escada ou em volta do vão: faixa de 4 cm (largura em mm, escala real). */
+  const guardaCorpo = (e: EstruturaTela) =>
+    (e.guarda_corpo ?? []).map((linha, i) => (
+      <polyline key={`gc-${i}`} points={pontos(linha)} fill="none" stroke="var(--tinta)" strokeWidth={40} strokeLinecap="butt" pointerEvents="none" />
+    ));
+
   /** Pilar, viga, laje ou escada na planta (com a aba Estruturas: clique, arrasto, laje). */
   const desenharEstrutura = (e: EstruturaTela) => {
     if (e.tipo === "escada_abaixo") {
@@ -195,6 +201,7 @@ export function Planta({
           <text x={(a + b) / 2} y={-(c + d) / 2} fontSize={150} textAnchor="middle" dominantBaseline="middle" fill="var(--tinta-suave)">
             DESCE
           </text>
+          {guardaCorpo(e)}
         </g>
       );
     }
@@ -292,6 +299,7 @@ export function Planta({
               vectorEffect="non-scaling-stroke"
             />
           ))}
+          {guardaCorpo(e)}
           <polyline points={pontos(cam)} fill="none" stroke="var(--tinta)" strokeWidth={1.2} vectorEffect="non-scaling-stroke" pointerEvents="none" />
           <polygon points={pontos([[xb, yb], ...seta])} fill="var(--tinta)" pointerEvents="none" />
           <circle cx={cam[0][0]} cy={-cam[0][1]} r={45} fill="var(--tinta)" pointerEvents="none" />

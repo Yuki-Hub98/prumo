@@ -1618,6 +1618,12 @@ export interface components {
             desnivel?: components["schemas"]["Medida"] | null;
             /** @description Profundidade do degrau; sem valor: pela fórmula de Blondel. */
             piso?: components["schemas"]["Medida"] | null;
+            /**
+             * Guarda Corpo
+             * @description Guarda-corpo nos lados da escada sem parede e em volta do vão no andar de cima (menos onde se chega).
+             * @default true
+             */
+            guarda_corpo?: boolean;
         };
         /**
          * EscadaTela
@@ -1703,6 +1709,14 @@ export interface components {
              */
             estimada?: boolean;
             escada?: components["schemas"]["EscadaTela"] | null;
+            /**
+             * Guarda Corpo
+             * @default []
+             */
+            guarda_corpo?: [
+                number,
+                number
+            ][][];
         };
         /** FaceTela */
         FaceTela: {

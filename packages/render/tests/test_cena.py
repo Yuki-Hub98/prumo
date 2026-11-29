@@ -741,3 +741,30 @@ def test_pivotante_guarnicao_e_veneziana(copia: Path) -> None:
     dentro = geometria.poligono_util(pav, pav.comodo("quarto"))  # type: ignore[arg-type]
     p0 = caixas[palhetas[0]]["centro"]
     assert dentro is not None and not dentro.contains(Point(p0[0], p0[1]))
+
+
+def test_guarda_corpo_na_escada_e_no_vao(copia: Path) -> None:
+    """Escada: painéis de 1,10 m em cima de cada degrau nos lados abertos; no andar de cima,
+    em volta do vão, do piso a 1,10 m."""
+    c = carregar(_dois_andares(copia))
+    terreo = montar_cena_pavimento(c, "terreo")["prismas"]
+    vidros = [
+        p
+        for p in terreo
+        if p["nome"].startswith("guarda-corpo-esc-") and p["nome"].endswith("-vidro")
+    ]
+    corrimaos = [
+        p
+        for p in terreo
+        if p["nome"].startswith("guarda-corpo-esc-") and p["nome"].endswith("-corrimao")
+    ]
+    degraus = {round(p["z1"]) for p in terreo if p["nome"].startswith("degrau-esc-")}
+    assert vidros and len(vidros) == len(corrimaos)
+    assert {round(p["z0"]) for p in vidros} <= degraus  # o vidro nasce no topo do degrau
+    assert all(p["material"] == "vidro" for p in vidros)
+    assert all(
+        c["z1"] - v["z0"] == pytest.approx(1100) for v, c in zip(vidros, corrimaos, strict=True)
+    )
+    cima = montar_cena_pavimento(c, "superior")["prismas"]
+    vao = [p for p in cima if p["nome"].startswith("guarda-corpo-vao-esc-")]
+    assert vao and min(p["z0"] for p in vao) == 0 and max(p["z1"] for p in vao) == 1100

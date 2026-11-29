@@ -376,6 +376,10 @@ O que não for medido entra como `estimada`, e os desenhos saem como preliminare
 - [x] **Estruturas pela tela**: viga desenhada com dois cliques na planta (gruda nos cantos e
       eixos das paredes), laje com contorno próprio desenhada canto a canto, pilar novo
       nascendo num canto de parede livre
+- [x] **Escadas: o que faltava**: guarda-corpo (vidro + corrimão, 1,10 m) nos lados abertos e
+      em volta do vão no andar de cima, na planta, no 3D e no DXF; móvel em cima de escada,
+      pilar ou vão vira erro (e entram na passagem livre); 3D da casa reenquadra só os andares
+      mostrados e o escondido não pega clique
 - [x] **Andares empilhados** (3ª parte das Estruturas): no 3D, "Casa toda (andares)" com cada
       andar na cota do piso, laje entre eles e o vão da escada no piso de cima; "Mostrar até"
       esconde os de cima; o andar de cima mostra a escada chegando ("DESCE") na tela e no DXF

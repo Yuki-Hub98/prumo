@@ -15,10 +15,10 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 
-from shapely import Polygon
+from shapely import LineString, Point, Polygon
 from shapely.affinity import rotate, translate
 from shapely.geometry.base import BaseGeometry
-from shapely.ops import unary_union
+from shapely.ops import linemerge, unary_union
 
 from interiores_core.modelo import Escada, Laje, Pavimento
 
@@ -39,6 +39,10 @@ NUCLEO = 100.0
 """Caracol: raio do núcleo (coluna central)."""
 ARCO = 6
 """Lados por degrau no desenho do caracol."""
+ALTURA_GUARDA_CORPO = 1100.0
+"""Guarda-corpo (mm): a NBR 14718 pede ao menos 1,10 m."""
+ENCOSTA = 60.0
+"""Lado a menos disso (mm) de uma parede encosta nela: não leva guarda-corpo."""
 
 
 @dataclass(frozen=True)
@@ -204,6 +208,81 @@ def furo(pav: Pavimento, e: Escada) -> Polygon | None:
     # fecha frestas estreitas (o vão entre os lances da U): ninguém deixa tira de laje ali
     juntos = unary_union(altos).buffer(FOLGA_U, join_style="mitre")
     return _juntar(juntos.buffer(-FOLGA_U, join_style="mitre"))
+
+
+@dataclass(frozen=True)
+class TrechoGuardaCorpo:
+    linha: LineString
+    """Na planta (coordenadas do pavimento)."""
+    z: float
+    """Base (mm do piso do pavimento): topo do degrau embaixo; 0 em volta do vão."""
+    subida: float = 0.0
+    """Escada: o espelho (o corrimão deste trecho desce até emendar no do degrau de baixo)."""
+
+
+def _linhas(g: BaseGeometry) -> list[LineString]:
+    if g.is_empty:
+        return []
+    soltas = [x for x in getattr(g, "geoms", [g]) if isinstance(x, LineString)]
+    junto = linemerge(soltas) if len(soltas) > 1 else (soltas[0] if soltas else g)
+    partes = [junto] if isinstance(junto, LineString) else list(getattr(junto, "geoms", []))
+    return [p for p in partes if isinstance(p, LineString) and p.length > 50]
+
+
+def _lado_perto(poligono: Polygon, ponto: tuple[float, float]) -> LineString:
+    """O lado do polígono mais perto do ponto (a borda do 1º degrau, a da chegada)."""
+    cs = list(poligono.exterior.coords)
+    lados = [LineString([cs[i], cs[i + 1]]) for i in range(len(cs) - 1)]
+    return min(lados, key=lambda s: s.distance(Point(ponto)))
+
+
+def _entradas(calc: EscadaCalculada) -> BaseGeometry:
+    """Por onde se entra e sai da escada: a frente do 1º degrau e a borda da chegada."""
+    primeiro, ultimo = calc.degraus[0].poligono, calc.degraus[-1].poligono
+    return unary_union(
+        [
+            _lado_perto(primeiro, calc.caminho[0]).buffer(5),
+            _lado_perto(ultimo, calc.caminho[-1]).buffer(5),
+        ]
+    )
+
+
+def _livre(calc: EscadaCalculada, paredes: BaseGeometry) -> BaseGeometry:
+    return calc.contorno.exterior.difference(
+        unary_union([paredes.buffer(ENCOSTA), _entradas(calc)])
+    )
+
+
+def linhas_guarda_corpo(pav: Pavimento, e: Escada, paredes: BaseGeometry) -> list[LineString]:
+    """O guarda-corpo da escada na planta, em linhas corridas."""
+    return _linhas(_livre(calcular(pav, e), paredes)) if e.guarda_corpo else []
+
+
+def guarda_corpo(pav: Pavimento, e: Escada, paredes: BaseGeometry) -> list[TrechoGuardaCorpo]:
+    """Guarda-corpo da escada: em volta dela, menos onde encosta em parede, a frente do 1º
+    degrau e a chegada; um trecho por degrau, com a base no topo dele."""
+    if not e.guarda_corpo:
+        return []
+    calc = calcular(pav, e)
+    livre = _livre(calc, paredes)
+    trechos: list[TrechoGuardaCorpo] = []
+    for d in calc.degraus:
+        for linha in _linhas(livre.intersection(d.poligono.buffer(2, join_style="mitre"))):
+            trechos.append(TrechoGuardaCorpo(linha, d.z, calc.espelho))
+    return trechos
+
+
+def guarda_corpo_do_vao(
+    abaixo: Pavimento, e: Escada, paredes: BaseGeometry
+) -> list[TrechoGuardaCorpo]:
+    """No andar de cima, em volta do vão da escada que sobe de ``abaixo``: menos onde se
+    chega e onde o vão encosta em parede (do andar de cima)."""
+    if not e.guarda_corpo or (vao := furo(abaixo, e)) is None:
+        return []
+    calc = calcular(abaixo, e)
+    chegada = _lado_perto(calc.degraus[-1].poligono, calc.caminho[-1]).buffer(5)
+    livre = vao.exterior.difference(unary_union([paredes.buffer(ENCOSTA), chegada]))
+    return [TrechoGuardaCorpo(linha, 0.0) for linha in _linhas(livre)]
 
 
 def _juntar(g: BaseGeometry) -> Polygon:

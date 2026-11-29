@@ -218,6 +218,8 @@ class EstruturaTela(_Tela):
     estimada: bool = False
     """Alguma medida (tamanho, espessura, altura) é chute."""
     escada: EscadaTela | None = None
+    guarda_corpo: list[list[Pt]] = []
+    """Escada: os lados abertos; ``escada_abaixo``: em volta do vão (menos a chegada)."""
 
 
 class CotaTela(_Tela):
@@ -383,6 +385,7 @@ def pavimento_para_tela(
         for i in pav.instalacoes
     ]
     estrutura = []
+    paredes_pav = geometria.corpos_paredes(pav)
     for e in pav.estrutura:
         g = geometria.poligono_estrutura(pav, e)
         if g is None:
@@ -395,6 +398,11 @@ def pavimento_para_tela(
                 furos=[_pts(f.coords[:-1]) for f in g.interiors],
                 estimada=bool(medidas_estimadas(e)),
                 escada=_escada_tela(pav, e) if isinstance(e, Escada) else None,
+                guarda_corpo=[
+                    _pts(linha.coords) for linha in escadas.linhas_guarda_corpo(pav, e, paredes_pav)
+                ]
+                if isinstance(e, Escada)
+                else [],
             )
         )
     if abaixo is not None:
@@ -407,6 +415,10 @@ def pavimento_para_tela(
                     tipo="escada_abaixo",
                     contorno=_pts(buraco.exterior.coords[:-1]),
                     escada=_escada_tela(abaixo, e),
+                    guarda_corpo=[
+                        _pts(t.linha.coords)
+                        for t in escadas.guarda_corpo_do_vao(abaixo, e, paredes_pav)
+                    ],
                 )
             )
     xs = [x for p in paredes for x, _ in p.corpo] + [x for m in moveis for x, _ in m.cantos]

@@ -5431,6 +5431,12 @@
               }
             ],
             "description": "Profundidade do degrau; sem valor: pela fórmula de Blondel."
+          },
+          "guarda_corpo": {
+            "type": "boolean",
+            "title": "Guarda Corpo",
+            "description": "Guarda-corpo nos lados da escada sem parede e em volta do vão no andar de cima (menos onde se chega).",
+            "default": true
           }
         },
         "additionalProperties": false,
@@ -5651,6 +5657,27 @@
                 "type": "null"
               }
             ]
+          },
+          "guarda_corpo": {
+            "items": {
+              "items": {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Guarda Corpo",
+            "default": []
           }
         },
         "type": "object",

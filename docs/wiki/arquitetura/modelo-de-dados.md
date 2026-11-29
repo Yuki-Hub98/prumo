@@ -28,7 +28,7 @@ Projeto (schema_version, projeto, imovel)
     ├── estrutura[]: pilar (centro, largura, profundidade) | viga (inicio, fim, largura,
     │                altura) | laje (espessura, sistema, contorno?, furos[]) | escada
     │                (forma reta|L|U|caracol, inicio, direcao, largura, gira,
-    │                degraus_primeiro_lance?, desnivel?, piso?)
+    │                degraus_primeiro_lance?, desnivel?, piso?, guarda_corpo)
     ├── instalacoes[]: ponto (tomada, interruptor, ponto_luz, agua_fria, agua_quente,
     │                  esgoto, ralo, gas; posicao, altura, parede?, comodo?) ou trecho
     └── comodos[]: id, nome, tipo, paredes[], pe_direito?
@@ -46,6 +46,8 @@ Projeto (schema_version, projeto, imovel)
   (`interiores_core.escadas`): espelho perto de 175 mm (no máximo 185), piso pela fórmula de
   Blondel (2 × espelho + piso ≈ 635 mm). Desnível sem valor = pé-direito + espessura da laje. A
   laje do pavimento ganha o furo sozinha onde sobram menos de 2,10 m até ela.
+  `guarda_corpo` (padrão `true`): guarda-corpo de 1,10 m calculado (`escadas.guarda_corpo`)
+  nos lados sem parede e em volta do vão no andar de cima, menos a chegada.
 
 ## `comodos/<cômodo>.json` (móveis)
 

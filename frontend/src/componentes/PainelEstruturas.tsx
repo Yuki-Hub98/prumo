@@ -142,6 +142,10 @@ function PainelEscada({ e, conta, unidade, ocupado, alterar }: {
           />
         </label>
       )}
+      <label className="flex items-center justify-between gap-2 py-1 text-sm" title="Nos lados sem parede e em volta do vão no andar de cima; 1,10 m">
+        <span className="text-tinta-suave">Guarda-corpo</span>
+        <input type="checkbox" checked={e.guarda_corpo ?? true} disabled={ocupado} onChange={(ev) => alterar({ guarda_corpo: ev.target.checked })} />
+      </label>
       <MedidaAuto rotulo="Piso do degrau" medida={e.piso} auto={conta ? `${cm(conta.piso)} (Blondel)` : "—"} unidade={unidade} ocupado={ocupado} aoSalvar={(m) => alterar({ piso: m })} />
       <MedidaAuto rotulo="Desnível" medida={e.desnivel} auto={conta ? `${cm(conta.desnivel)} (pé-direito + laje)` : "—"} unidade={unidade} ocupado={ocupado} aoSalvar={(m) => alterar({ desnivel: m })} />
       {conta && (

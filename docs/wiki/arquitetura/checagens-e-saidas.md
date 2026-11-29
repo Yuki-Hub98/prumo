@@ -25,6 +25,7 @@ são padrões configuráveis em `regras.toml`, não norma técnica.
 | Porta pivotante: pivô passando da metade da porta | — | aviso |
 | Tomada/interruptor atrás de móvel (na faixa de altura dele) | — | aviso |
 | Móvel entrando na parede | — | erro |
+| Móvel em cima de pilar, de escada ou do vão da escada que sobe do andar de baixo (pilar e escada também contam na passagem livre e nas folgas) | — | erro |
 | Móveis sobrepostos (planta e altura; o vão sob o tampo de mesa/escrivaninha é livre para o que couber nele, ex.: gabinete) | — | aviso |
 | TV perto de quem assiste | 1,5 × diagonal | aviso |
 | Quarto: lateral da cama (2 lados no casal, 1 no solteiro) | 600 mm | aviso |

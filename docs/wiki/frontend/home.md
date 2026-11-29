@@ -214,7 +214,9 @@ vivo; as vistas de lado cortam a parede externa do lado da câmera.
 laje entre eles e a escada passando pelo vão (o piso de cima tem o furo). **Mostrar até**
 esconde os andares acima do escolhido (começa no andar aberto na tela); só o teto/laje desse
 último andar segue a caixa **Teto** — os de baixo ficam à vista, porque são o piso do de cima.
-Nessa vista as cores são as padrão e o móvel não se arrasta (clique ainda seleciona).
+Trocar o **Mostrar até** reenquadra a câmera só nos andares mostrados, e o que está escondido
+não pega mais o clique. Nessa vista as cores são as padrão e o móvel não se arrasta (clique
+ainda seleciona).
 
 ### Pintar no 3D
 
@@ -250,6 +252,11 @@ A aba **Estruturas** lista a estrutura do andar (lajes, escadas, vigas e pilares
   do patamar (L e U), piso e desnível (vazios = automáticos). A conta aparece embaixo:
   espelhos, piso pela fórmula de Blondel, 2 × espelho + piso, lances e quanto o caracol gira.
   A **laje ganha o furo sozinha** onde a cabeça bateria (menos de 2,10 m do degrau à laje).
+  **Guarda-corpo** (ligado por padrão): de vidro com corrimão, 1,10 m, nos lados da escada
+  que não encostam em parede (sem a frente do 1º degrau e a chegada) e, no andar de cima, em
+  volta do vão (menos por onde se chega). Na planta é a linha escura grossa.
+- Móvel em cima da escada, de um pilar ou do vão da escada no andar de cima dá **erro**; a
+  escada e o pilar também contam na passagem livre e nas folgas (lateral da cama...).
 
 Tamanho novo entra como **chute** (pilar 20 × 20, viga da largura da parede × 30 cm, laje de
 12 cm, escada de 90 cm) e o desenho sai PRELIMINAR até medir. Na planta: pilar preenchido escuro, viga

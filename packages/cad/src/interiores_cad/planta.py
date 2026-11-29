@@ -56,7 +56,9 @@ from interiores_core.modelo import (
 )
 from interiores_core.regras import VERSAO_REGRAS, checar
 
-VERSAO_GERADOR = f"interiores-cad {__version__} · planta v10 · {VERSAO_REGRAS}"
+GUARDA_CORPO = 40
+"""Espessura do guarda-corpo desenhado na planta (mm)."""
+VERSAO_GERADOR = f"interiores-cad {__version__} · planta v11 · {VERSAO_REGRAS}"
 """Entra na chave de cache das saídas: mudou o desenho, suba o ``planta vN``.
 
 Inclui a versão das regras porque as checagens são desenhadas na planta.
@@ -324,11 +326,23 @@ class _Planta:
             self.msp.add_line((x0, y1), (x1, y0), dxfattribs=tracejado)
             c = vao.representative_point()
             self.texto("DESCE", (c.x, c.y), Texto.INSTALACAO, "TEXTO")
+            paredes = geometria.corpos_paredes(self.pavimento)
+            self.guarda_corpo([t.linha for t in escadas.guarda_corpo_do_vao(abaixo, e, paredes)])
+
+    def guarda_corpo(self, linhas: list[LineString]) -> None:
+        """Guarda-corpo em PAREDE: faixa fina (4 cm) ao longo da linha."""
+        for linha in linhas:
+            faixa = linha.buffer(GUARDA_CORPO / 2, cap_style="flat")
+            if isinstance(faixa, Polygon) and not faixa.is_empty:
+                pts = list(faixa.exterior.coords)[:-1]
+                self.msp.add_lwpolyline(pts, close=True, dxfattribs={"layer": "PAREDE"})
 
     def escada(self, e: Escada) -> None:
         """Cada degrau e o patamar em PAREDE; linha de subida com seta e "SOBE n × e" em
         TEXTO (do pé à chegada)."""
         calc = escadas.calcular(self.pavimento, e)
+        paredes = geometria.corpos_paredes(self.pavimento)
+        self.guarda_corpo(escadas.linhas_guarda_corpo(self.pavimento, e, paredes))
         for d in calc.degraus:
             pts = list(d.poligono.exterior.coords)[:-1]
             self.msp.add_lwpolyline(pts, close=True, dxfattribs={"layer": "PAREDE"})

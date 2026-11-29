@@ -11,15 +11,16 @@ from collections.abc import Mapping
 from shapely import Polygon
 from shapely.geometry.base import BaseGeometry
 
+from interiores_core import escadas as escadas_calc
 from interiores_core import geometria
-from interiores_core.modelo import DadosComodo, Projeto, TipoComodo
+from interiores_core.modelo import DadosComodo, Escada, Pavimento, Pilar, Projeto, TipoComodo
 from interiores_core.regras import escadas, gerais
 from interiores_core.regras.contexto import Contexto
 from interiores_core.tipos import modulo_do_tipo
 from interiores_core.validacao import ORDEM_SEVERIDADE, Problema, Severidade
 
 SECAO_GERAL = "geral"
-VERSAO_REGRAS = "regras v2"
+VERSAO_REGRAS = "regras v3"
 """Suba quando o resultado de alguma checagem mudar: invalida o cache das saídas."""
 
 
@@ -94,6 +95,35 @@ def _maior_poligono(geom: BaseGeometry) -> Polygon | None:
     return max(partes, key=lambda g: g.area, default=None)
 
 
+def _estrutura_no_piso(
+    projeto: Projeto, pav: Pavimento, util: Polygon
+) -> dict[str, tuple[str, Polygon]]:
+    """Pilares e escadas do andar e o vão da escada do andar de baixo, dentro do cômodo."""
+    achados: dict[str, tuple[str, Polygon]] = {}
+
+    def guardar(id_: str, nome: str, g: BaseGeometry | None) -> None:
+        dentro = _maior_poligono(g.intersection(util)) if g is not None else None
+        if dentro is not None and dentro.area > 1:
+            achados[id_] = (nome, dentro)
+
+    for e in pav.estrutura:
+        if isinstance(e, Pilar):
+            guardar(e.id, f"o pilar '{e.id}'", geometria.poligono_estrutura(pav, e))
+        elif isinstance(e, Escada):
+            guardar(e.id, f"a escada '{e.id}'", geometria.poligono_estrutura(pav, e))
+    abaixo = geometria.pavimento_abaixo(projeto, pav)
+    if abaixo is None:
+        return achados
+    for e in abaixo.estrutura:
+        if isinstance(e, Escada):
+            guardar(
+                f"vao-{e.id}",
+                f"o vão da escada '{e.id}' (que sobe do andar de baixo)",
+                escadas_calc.furo(abaixo, e),
+            )
+    return achados
+
+
 def checar(
     projeto: Projeto,
     dados_comodos: Mapping[str, DadosComodo] | None = None,
@@ -124,7 +154,14 @@ def checar(
                     vistos.add(p.mensagem)
                     problemas.append(p)
             moveis = dados_comodos[c.id].moveis if c.id in dados_comodos else []
-            ctx = Contexto(pav, c, alvo, list(moveis), limites)
+            ctx = Contexto(
+                pav,
+                c,
+                alvo,
+                list(moveis),
+                limites,
+                estrutura=_estrutura_no_piso(projeto, pav, alvo),
+            )
             modulo = modulo_do_tipo(c.tipo)
             for regra in [*gerais.REGRAS, *(modulo.REGRAS if modulo else [])]:
                 regra(ctx)

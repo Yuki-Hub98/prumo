@@ -143,3 +143,100 @@ def test_andar_de_cima_ve_a_escada_chegando(montar: Callable[[], Projeto]) -> No
     assert vao is not None and Polygon(chegando[0].contorno).area == pytest.approx(
         vao.area, rel=0.01
     )
+
+
+def _movel(id_: str, centro: tuple[float, float], larg: int = 400, prof: int = 300) -> Any:
+    return {
+        "id": id_, "tipo": "comoda", "centro": [round(centro[0]), round(centro[1])],
+        "largura": M(larg), "profundidade": M(prof), "altura": M(800),
+    }  # fmt: skip
+
+
+def test_movel_em_cima_da_escada_do_pilar_e_do_vao(casa_dict: dict[str, Any]) -> None:
+    import copy
+
+    from interiores_core.modelo import DadosComodo
+
+    u = {"id": "esc", "tipo": "escada", "forma": "U", "inicio": [400, 600], "largura": M(900)}
+    pilar = {"id": "pil", "tipo": "pilar", "centro": [3000, 2400], "largura": M(200),
+             "profundidade": M(200)}  # fmt: skip
+    pav(casa_dict)["estrutura"] = [u, pilar]
+    # andar de cima: as mesmas paredes, cômodos com outro nome
+    cima = copy.deepcopy(pav(casa_dict))
+    troca = {"quarto": "quarto2", "banheiro": "banheiro2"}
+    cima.update(id="cima", cota_piso=M(2720), estrutura=[], aberturas=[], instalacoes=[])
+    for w in cima["paredes"]:
+        w["lado_a"], w["lado_b"] = (
+            troca.get(w["lado_a"], w["lado_a"]),
+            troca.get(w["lado_b"], w["lado_b"]),
+        )
+    for c in cima["comodos"]:
+        c["id"] = troca[c["id"]]
+    casa_dict["pavimentos"].append(cima)
+    p = Projeto.model_validate(casa_dict)
+    terreo = p.pavimentos[0]
+    vao = escadas.furo(terreo, terreo.estrutura[0])  # type: ignore[arg-type]
+    assert vao is not None
+    no_vao = vao.representative_point()
+
+    def dados(comodo: str, *moveis: Any) -> DadosComodo:
+        return DadosComodo.model_validate(
+            {"schema_version": 1, "comodo": comodo, "moveis": list(moveis)}
+        )
+
+    problemas = checar(
+        p,
+        {
+            "quarto": dados("quarto", _movel("na-escada", (1000, 1000)),
+                            _movel("no-pilar", (3000, 2300)), _movel("livre", (1500, 2300))),
+            "quarto2": dados("quarto2", _movel("no-vao", (no_vao.x, no_vao.y), 200, 200)),
+        },
+    )  # fmt: skip
+    achados = {(x.elemento, x.mensagem) for x in problemas if x.codigo == "movel_na_estrutura"}
+    assert {e for e, _ in achados} == {"na-escada", "no-pilar", "no-vao"}
+    msgs = " | ".join(m for _, m in achados)
+    assert "em cima da escada 'esc'" in msgs and "em cima do pilar 'pil'" in msgs
+    assert "do vão da escada 'esc'" in msgs
+    assert all(x.severidade.value == "erro" for x in problemas if x.codigo == "movel_na_estrutura")
+
+
+def test_guarda_corpo() -> None:
+    from shapely import box
+
+    # reta solta: os dois lados, sem a frente do 1º degrau nem a chegada
+    linhas = escadas.linhas_guarda_corpo(PAV, escada(), Polygon())
+    assert sorted(round(x.length, -1) for x in linhas) == [4190, 4190]
+    assert {round(x.bounds[1]) for x in linhas} == {-450, 450}
+    # encostada numa parede (lado de baixo): só o lado aberto
+    parede = box(-100, -600, 5000, -450)
+    linhas = escadas.linhas_guarda_corpo(PAV, escada(), parede)
+    assert len(linhas) == 1 and round(linhas[0].bounds[1]) == 450
+    # um trecho por degrau de cada lado, com a base no topo do degrau
+    trechos = escadas.guarda_corpo(PAV, escada(), Polygon())
+    calc = escadas.calcular(PAV, escada())
+    assert len(trechos) == 30 and {round(t.z) for t in trechos} == {
+        round(d.z) for d in calc.degraus
+    }
+    # vão no andar de cima: em volta, menos a chegada; no piso (z = 0)
+    vao = escadas.guarda_corpo_do_vao(PAV, escada(), Polygon())
+    furo = escadas.furo(PAV, escada())
+    assert furo is not None and all(t.z == 0 for t in vao)
+    assert sum(t.linha.length for t in vao) == pytest.approx(furo.length - 900, abs=30)
+    # desligado
+    assert escadas.guarda_corpo(PAV, escada(guarda_corpo=False), Polygon()) == []
+    assert escadas.guarda_corpo_do_vao(PAV, escada(guarda_corpo=False), Polygon()) == []
+
+
+def test_guarda_corpo_na_tela(montar: Callable[[], Projeto]) -> None:
+    from interiores_core.tela import pavimento_para_tela
+
+    p = edicao.adicionar_estrutura(
+        montar(), "terreo",
+        {"id": "esc", "tipo": "escada", "forma": "U", "inicio": [400, 600], "largura": M(900)},
+    ).projeto  # fmt: skip
+    terreo = p.pavimentos[0]
+    tela = pavimento_para_tela(terreo)
+    assert next(e for e in tela.estrutura if e.id == "esc").guarda_corpo
+    cima = Pavimento.model_validate({"id": "cima", "cota_piso": M(2720), "pe_direito": M(2600)})
+    chegando = pavimento_para_tela(cima, abaixo=terreo).estrutura
+    assert chegando[0].tipo == "escada_abaixo" and chegando[0].guarda_corpo
