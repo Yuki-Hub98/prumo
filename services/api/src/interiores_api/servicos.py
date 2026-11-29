@@ -44,6 +44,7 @@ from interiores_api.esquemas import (
     Preferencias,
     ProjetoCompleto,
     ReferenciaResumo,
+    RendersApagados,
     ResultadoEdicao,
     ResumoProjeto,
     ResumoVersao,
@@ -775,6 +776,19 @@ class Servico:
 
     def render(self, id_: int) -> InfoRender:
         return _info(renders.obter(self.sessao, id_))
+
+    def apagar_renders_comodo(self, codigo: str, comodo: str) -> RendersApagados:
+        """Apaga todos os renders do cômodo (todas as variações); os que estão na fila
+        ou rodando ficam."""
+        self._id(codigo)
+        apagados = em_andamento = 0
+        for r in renders.do_comodo(self.sessao, codigo, comodo):
+            if r.status in renders.ATIVOS:
+                em_andamento += 1
+                continue
+            self.apagar_render(r.id)
+            apagados += 1
+        return RendersApagados(apagados=apagados, em_andamento=em_andamento)
 
     def apagar_render(self, id_: int) -> None:
         """Tira o render da lista e apaga do disco os arquivos que só ele mostrava.
