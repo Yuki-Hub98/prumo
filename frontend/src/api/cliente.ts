@@ -75,3 +75,21 @@ export async function ou<T>(
   if (error !== undefined || data === undefined) throw mensagemDe(error, response.status);
   return data;
 }
+
+export type Referencia = Esquemas["ReferenciaResumo"];
+
+/** Sobe uma foto de referência do cômodo (o corpo é a própria imagem). */
+export async function enviarFoto(codigo: string, comodo: string, arquivo: File): Promise<Referencia> {
+  const caminho = `/projetos/${encodeURIComponent(codigo)}/comodos/${encodeURIComponent(comodo)}/referencias`;
+  const r = await fetch(`${URL_API}${caminho}?nome=${encodeURIComponent(arquivo.name)}`, {
+    method: "POST",
+    headers: { "Content-Type": arquivo.type || "application/octet-stream" },
+    body: arquivo,
+  });
+  const corpo = await r.json().catch(() => undefined);
+  if (!r.ok) throw mensagemDe(corpo, r.status);
+  return corpo as Referencia;
+}
+
+/** Endereço da imagem da foto de referência. */
+export const urlFoto = (codigo: string, id: number) => `${URL_API}/projetos/${encodeURIComponent(codigo)}/referencias/${id}/arquivo`;

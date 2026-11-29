@@ -1068,6 +1068,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ia": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Estado Ia
+         * @description Se a análise de foto por IA está ligada, e com que modelo.
+         */
+        get: operations["estado_ia_ia_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/preferencias": {
         parameters: {
             query?: never;
@@ -1211,6 +1231,87 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/projetos/{codigo}/comodos/{comodo}/referencias": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar Referencias
+         * @description Fotos de referência do cômodo, com a paleta, a variação parecida e (se analisada pela
+         *     IA) a análise e as sugestões para os móveis.
+         */
+        get: operations["listar_referencias_projetos__codigo__comodos__comodo__referencias_get"];
+        put?: never;
+        /**
+         * Subir Referencia
+         * @description Sobe uma foto (o corpo é a própria imagem: JPEG, PNG ou WebP, até 15 MB). A mesma foto
+         *     de novo não duplica.
+         */
+        post: operations["subir_referencia_projetos__codigo__comodos__comodo__referencias_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projetos/{codigo}/referencias/{id_}/arquivo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Arquivo Referencia */
+        get: operations["arquivo_referencia_projetos__codigo__referencias__id___arquivo_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projetos/{codigo}/referencias/{id_}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Apagar Referencia */
+        delete: operations["apagar_referencia_projetos__codigo__referencias__id___delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projetos/{codigo}/referencias/{id_}/analisar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Analisar Referencia
+         * @description Manda a foto para a IA de visão (API da Claude: serviço externo, custa por foto) e
+         *     guarda a análise. 503 se a IA estiver desligada (sem ``ANTHROPIC_API_KEY``).
+         */
+        post: operations["analisar_referencia_projetos__codigo__referencias__id___analisar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/saude": {
         parameters: {
             query?: never;
@@ -1337,6 +1438,30 @@ export interface components {
              * @default true
              */
             arrastar_vizinhas?: boolean;
+        };
+        /**
+         * AnaliseFoto
+         * @description O que a IA de visão leu da foto de referência.
+         */
+        AnaliseFoto: {
+            /**
+             * Estilo
+             * @description Estilo em poucas palavras (ex.: escandinavo, industrial).
+             */
+            estilo: string;
+            /**
+             * Descricao
+             * @description Uma ou duas frases sobre o ambiente da foto.
+             */
+            descricao: string;
+            cores: components["schemas"]["CoresDaFoto"];
+            /**
+             * Materiais
+             * @description Materiais e acabamentos que aparecem.
+             */
+            materiais: string[];
+            /** Moveis */
+            moveis: components["schemas"]["MovelDaFoto"][];
         };
         /** Apagado */
         Apagado: {
@@ -1549,6 +1674,31 @@ export interface components {
              * @description Da esquerda para a direita (de frente).
              */
             vaos: components["schemas"]["Vao"][];
+        };
+        /**
+         * CorDaFoto
+         * @description Uma cor da paleta e quanto da foto ela ocupa.
+         */
+        CorDaFoto: {
+            /**
+             * Cor
+             * @description Cor em hexadecimal: #RRGGBB.
+             */
+            cor: string;
+            /** Fracao */
+            fracao: number;
+        };
+        /**
+         * CoresDaFoto
+         * @description Cores das superfícies como a IA as vê na foto (sem valor = não dá para dizer).
+         */
+        CoresDaFoto: {
+            /** Parede */
+            parede?: string | null;
+            /** Piso */
+            piso?: string | null;
+            /** Teto */
+            teto?: string | null;
         };
         /**
          * CoresVariacao
@@ -1774,6 +1924,13 @@ export interface components {
              */
             tipo: "gaveta" | "nicho" | "cabideiro";
             altura?: components["schemas"]["Medida"] | null;
+        };
+        /** EstadoIa */
+        EstadoIa: {
+            /** Visao */
+            visao: boolean;
+            /** Modelo */
+            modelo: string;
         };
         /**
          * EstruturaTela
@@ -2393,6 +2550,30 @@ export interface components {
              * @description Lado do braço que vem para a frente, olhando de frente (padrão: esquerda).
              */
             lado_l?: ("esquerda" | "direita") | null;
+        };
+        /**
+         * MovelDaFoto
+         * @description Um móvel reconhecido na foto, nos termos do catálogo do projeto.
+         */
+        MovelDaFoto: {
+            /**
+             * Tipo
+             * @description Tipo do catálogo de móveis (ou 'outro').
+             */
+            tipo: string;
+            /**
+             * Descricao
+             * @description Como ele é, em poucas palavras.
+             */
+            descricao: string;
+            /** Cor */
+            cor?: string | null;
+            /** Acabamento */
+            acabamento?: ("madeira_clara" | "madeira_escura" | "amadeirado" | "branco_fosco" | "laca_brilho" | "preto_fosco") | null;
+            /** Puxador */
+            puxador?: ("barra" | "botao" | "perfil" | "cava") | null;
+            /** Pes */
+            pes?: ("quadrado" | "palito" | "metalico" | "rodape") | null;
         };
         /** MovelTela */
         MovelTela: {
@@ -3111,6 +3292,30 @@ export interface components {
              */
             tamanho: number;
         };
+        /**
+         * ReferenciaResumo
+         * @description Foto de referência do cômodo, com o que o sistema tirou dela.
+         */
+        ReferenciaResumo: {
+            /** Id */
+            id: number;
+            /** Comodo */
+            comodo: string;
+            /** Nome */
+            nome: string;
+            /** Tipo */
+            tipo: string;
+            /** Tamanho */
+            tamanho: number;
+            /** Paleta */
+            paleta: components["schemas"]["CorDaFoto"][];
+            analise?: components["schemas"]["AnaliseFoto"] | null;
+            /** Analisada Em */
+            analisada_em?: string | null;
+            variacao: components["schemas"]["Variacao"];
+            /** Sugestoes */
+            sugestoes?: components["schemas"]["Sugestao"][];
+        };
         /** Renomear */
         Renomear: {
             /** Codigo */
@@ -3200,6 +3405,27 @@ export interface components {
          * @enum {string}
          */
         Severidade: "erro" | "aviso" | "info";
+        /**
+         * Sugestao
+         * @description Trocar um campo de um móvel do cômodo para ficar como na foto.
+         */
+        Sugestao: {
+            /** Movel */
+            movel: string;
+            /** Nome Movel */
+            nome_movel: string;
+            /**
+             * Campo
+             * @enum {string}
+             */
+            campo: "acabamento" | "puxador" | "pes";
+            /** Valor */
+            valor: string;
+            /** Nome Valor */
+            nome_valor: string;
+            /** Motivo */
+            motivo: string;
+        };
         /** SuperficieTinta */
         SuperficieTinta: {
             /** Comodo */
@@ -5687,6 +5913,26 @@ export interface operations {
             };
         };
     };
+    estado_ia_ia_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstadoIa"];
+                };
+            };
+        };
+    };
     ver_preferencias_preferencias_get: {
         parameters: {
             query?: never;
@@ -5942,6 +6188,171 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CatalogoAberturas"];
+                };
+            };
+        };
+    };
+    listar_referencias_projetos__codigo__comodos__comodo__referencias_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                codigo: string;
+                comodo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferenciaResumo"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    subir_referencia_projetos__codigo__comodos__comodo__referencias_post: {
+        parameters: {
+            query: {
+                /** @description Nome do arquivo. */
+                nome: string;
+            };
+            header?: never;
+            path: {
+                codigo: string;
+                comodo: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "image/jpeg": string;
+                "image/png": string;
+                "image/webp": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferenciaResumo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    arquivo_referencia_projetos__codigo__referencias__id___arquivo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                codigo: string;
+                id_: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apagar_referencia_projetos__codigo__referencias__id___delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                codigo: string;
+                id_: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    analisar_referencia_projetos__codigo__referencias__id___analisar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                codigo: string;
+                id_: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferenciaResumo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

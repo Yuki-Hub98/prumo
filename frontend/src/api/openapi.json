@@ -4191,6 +4191,29 @@
         }
       }
     },
+    "/ia": {
+      "get": {
+        "tags": [
+          "catálogo",
+          "referências"
+        ],
+        "summary": "Estado Ia",
+        "description": "Se a análise de foto por IA está ligada, e com que modelo.",
+        "operationId": "estado_ia_ia_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstadoIa"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/preferencias": {
       "get": {
         "tags": [
@@ -4502,6 +4525,288 @@
         }
       }
     },
+    "/projetos/{codigo}/comodos/{comodo}/referencias": {
+      "get": {
+        "tags": [
+          "referências"
+        ],
+        "summary": "Listar Referencias",
+        "description": "Fotos de referência do cômodo, com a paleta, a variação parecida e (se analisada pela\nIA) a análise e as sugestões para os móveis.",
+        "operationId": "listar_referencias_projetos__codigo__comodos__comodo__referencias_get",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Codigo"
+            }
+          },
+          {
+            "name": "comodo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Comodo"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReferenciaResumo"
+                  },
+                  "title": "Response Listar Referencias Projetos  Codigo  Comodos  Comodo  Referencias Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "referências"
+        ],
+        "summary": "Subir Referencia",
+        "description": "Sobe uma foto (o corpo é a própria imagem: JPEG, PNG ou WebP, até 15 MB). A mesma foto\nde novo não duplica.",
+        "operationId": "subir_referencia_projetos__codigo__comodos__comodo__referencias_post",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Codigo"
+            }
+          },
+          {
+            "name": "comodo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Comodo"
+            }
+          },
+          {
+            "name": "nome",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "Nome do arquivo.",
+              "title": "Nome"
+            },
+            "description": "Nome do arquivo."
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferenciaResumo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/png": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/webp": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/projetos/{codigo}/referencias/{id_}/arquivo": {
+      "get": {
+        "tags": [
+          "referências"
+        ],
+        "summary": "Arquivo Referencia",
+        "operationId": "arquivo_referencia_projetos__codigo__referencias__id___arquivo_get",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Codigo"
+            }
+          },
+          {
+            "name": "id_",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id "
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/projetos/{codigo}/referencias/{id_}": {
+      "delete": {
+        "tags": [
+          "referências"
+        ],
+        "summary": "Apagar Referencia",
+        "operationId": "apagar_referencia_projetos__codigo__referencias__id___delete",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Codigo"
+            }
+          },
+          {
+            "name": "id_",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id "
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/projetos/{codigo}/referencias/{id_}/analisar": {
+      "post": {
+        "tags": [
+          "referências"
+        ],
+        "summary": "Analisar Referencia",
+        "description": "Manda a foto para a IA de visão (API da Claude: serviço externo, custa por foto) e\nguarda a análise. 503 se a IA estiver desligada (sem ``ANTHROPIC_API_KEY``).",
+        "operationId": "analisar_referencia_projetos__codigo__referencias__id___analisar_post",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Codigo"
+            }
+          },
+          {
+            "name": "id_",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id "
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferenciaResumo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/saude": {
       "get": {
         "tags": [
@@ -4799,6 +5104,49 @@
           "campos"
         ],
         "title": "AlterarParede"
+      },
+      "AnaliseFoto": {
+        "properties": {
+          "estilo": {
+            "type": "string",
+            "title": "Estilo",
+            "description": "Estilo em poucas palavras (ex.: escandinavo, industrial)."
+          },
+          "descricao": {
+            "type": "string",
+            "title": "Descricao",
+            "description": "Uma ou duas frases sobre o ambiente da foto."
+          },
+          "cores": {
+            "$ref": "#/components/schemas/CoresDaFoto"
+          },
+          "materiais": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Materiais",
+            "description": "Materiais e acabamentos que aparecem."
+          },
+          "moveis": {
+            "items": {
+              "$ref": "#/components/schemas/MovelDaFoto"
+            },
+            "type": "array",
+            "title": "Moveis"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "estilo",
+          "descricao",
+          "cores",
+          "materiais",
+          "moveis"
+        ],
+        "title": "AnaliseFoto",
+        "description": "O que a IA de visão leu da foto de referência."
       },
       "Apagado": {
         "properties": {
@@ -5307,6 +5655,77 @@
         ],
         "title": "Construcao",
         "description": "Como o móvel planejado é construído por dentro (marcenaria em chapa).\n\nCaixa com laterais inteiras, base e tampo entre as laterais, divisórias entre a\nbase e o tampo, fundo sobreposto, portas sobrepostas (de abrir, por vão) ou de\ncorrer (no móvel todo, conforme ``Movel.portas``) e gavetas com corrediça\ntelescópica."
+      },
+      "CorDaFoto": {
+        "properties": {
+          "cor": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "title": "Cor",
+            "description": "Cor em hexadecimal: #RRGGBB."
+          },
+          "fracao": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Fracao"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cor",
+          "fracao"
+        ],
+        "title": "CorDaFoto",
+        "description": "Uma cor da paleta e quanto da foto ela ocupa."
+      },
+      "CoresDaFoto": {
+        "properties": {
+          "parede": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "description": "Cor em hexadecimal: #RRGGBB."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parede"
+          },
+          "piso": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "description": "Cor em hexadecimal: #RRGGBB."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Piso"
+          },
+          "teto": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "description": "Cor em hexadecimal: #RRGGBB."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Teto"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CoresDaFoto",
+        "description": "Cores das superfícies como a IA as vê na foto (sem valor = não dá para dizer)."
       },
       "CoresVariacao": {
         "properties": {
@@ -5844,6 +6263,25 @@
         ],
         "title": "Espaco",
         "description": "Espaço dentro de um vão, de baixo para cima.\n\nEntre dois espaços seguidos entra uma prateleira, exceto entre duas gavetas\n(que ficam empilhadas). ``altura`` é a altura livre do espaço (na gaveta, a\naltura da frente); se faltar, divide igualmente o que sobra no vão."
+      },
+      "EstadoIa": {
+        "properties": {
+          "visao": {
+            "type": "boolean",
+            "title": "Visao"
+          },
+          "modelo": {
+            "type": "string",
+            "title": "Modelo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "visao",
+          "modelo"
+        ],
+        "title": "EstadoIa"
       },
       "EstruturaTela": {
         "properties": {
@@ -7457,6 +7895,94 @@
         ],
         "title": "Movel",
         "description": "Móvel posicionado pelo centro, com rotação em graus (sentido anti-horário).\n\nConvenção de orientação: com ``rotacao: 0`` o móvel tem as **costas para -y**\n(para baixo na planta) e a **frente para +y**. A largura corre em x e a\nprofundidade em y. A rotação gira o móvel em torno do centro, então a frente\naponta para: 0 → +y, 90 → -x, 180 → -y, 270 → +x.\n\n\"Costas\" é o lado que encosta na parede: cabeceira da cama, fundo do\nguarda-roupa. \"Frente\" é o lado de uso: pés da cama, portas do guarda-roupa."
+      },
+      "MovelDaFoto": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "title": "Tipo",
+            "description": "Tipo do catálogo de móveis (ou 'outro')."
+          },
+          "descricao": {
+            "type": "string",
+            "title": "Descricao",
+            "description": "Como ele é, em poucas palavras."
+          },
+          "cor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "description": "Cor em hexadecimal: #RRGGBB."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cor"
+          },
+          "acabamento": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "madeira_clara",
+                  "madeira_escura",
+                  "amadeirado",
+                  "branco_fosco",
+                  "laca_brilho",
+                  "preto_fosco"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acabamento"
+          },
+          "puxador": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "barra",
+                  "botao",
+                  "perfil",
+                  "cava"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Puxador"
+          },
+          "pes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "quadrado",
+                  "palito",
+                  "metalico",
+                  "rodape"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tipo",
+          "descricao"
+        ],
+        "title": "MovelDaFoto",
+        "description": "Um móvel reconhecido na foto, nos termos do catálogo do projeto."
       },
       "MovelTela": {
         "properties": {
@@ -9290,6 +9816,82 @@
         "title": "RedimensionarMovel",
         "description": "Arrastar um lado do móvel: o lado oposto fica parado; a medida vira \"Quero assim\"."
       },
+      "ReferenciaResumo": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "comodo": {
+            "type": "string",
+            "title": "Comodo"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "tipo": {
+            "type": "string",
+            "title": "Tipo"
+          },
+          "tamanho": {
+            "type": "integer",
+            "title": "Tamanho"
+          },
+          "paleta": {
+            "items": {
+              "$ref": "#/components/schemas/CorDaFoto"
+            },
+            "type": "array",
+            "title": "Paleta"
+          },
+          "analise": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnaliseFoto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "analisada_em": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Analisada Em"
+          },
+          "variacao": {
+            "$ref": "#/components/schemas/Variacao"
+          },
+          "sugestoes": {
+            "items": {
+              "$ref": "#/components/schemas/Sugestao"
+            },
+            "type": "array",
+            "title": "Sugestoes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "comodo",
+          "nome",
+          "tipo",
+          "tamanho",
+          "paleta",
+          "variacao"
+        ],
+        "title": "ReferenciaResumo",
+        "description": "Foto de referência do cômodo, com o que o sistema tirou dela."
+      },
       "Renomear": {
         "properties": {
           "codigo": {
@@ -9518,6 +10120,51 @@
           "info"
         ],
         "title": "Severidade"
+      },
+      "Sugestao": {
+        "properties": {
+          "movel": {
+            "type": "string",
+            "title": "Movel"
+          },
+          "nome_movel": {
+            "type": "string",
+            "title": "Nome Movel"
+          },
+          "campo": {
+            "type": "string",
+            "enum": [
+              "acabamento",
+              "puxador",
+              "pes"
+            ],
+            "title": "Campo"
+          },
+          "valor": {
+            "type": "string",
+            "title": "Valor"
+          },
+          "nome_valor": {
+            "type": "string",
+            "title": "Nome Valor"
+          },
+          "motivo": {
+            "type": "string",
+            "title": "Motivo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "movel",
+          "nome_movel",
+          "campo",
+          "valor",
+          "nome_valor",
+          "motivo"
+        ],
+        "title": "Sugestao",
+        "description": "Trocar um campo de um móvel do cômodo para ficar como na foto."
       },
       "SuperficieTinta": {
         "properties": {

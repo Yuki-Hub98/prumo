@@ -74,6 +74,20 @@ export function useModelosProprios() {
   });
 }
 
+/** Fotos de referência do cômodo (paleta, variação parecida, análise da IA). Fica sob a
+ * chave do projeto: as sugestões mudam quando os móveis mudam. */
+export function useReferencias(codigo: string, comodo: string) {
+  return useQuery({
+    queryKey: [...chaves.projeto(codigo), "referencias", comodo],
+    queryFn: () => ou(api.GET("/projetos/{codigo}/comodos/{comodo}/referencias", { params: { path: { codigo, comodo } } })),
+  });
+}
+
+/** Se a análise de foto por IA está ligada (chave da API no servidor). */
+export function useEstadoIa() {
+  return useQuery({ queryKey: ["ia"], queryFn: () => ou(api.GET("/ia")), staleTime: 60_000 });
+}
+
 /** Portas e janelas guardadas como modelo próprio (valem para todos os projetos). */
 export function useModelosAberturas() {
   return useQuery({
