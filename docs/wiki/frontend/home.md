@@ -252,7 +252,8 @@ A aba **Estruturas** lista a estrutura do andar (lajes, escadas, vigas e pilares
   do patamar (L e U), piso e desnível (vazios = automáticos). A conta aparece embaixo:
   espelhos, piso pela fórmula de Blondel, 2 × espelho + piso, lances e quanto o caracol gira.
   A **laje ganha o furo sozinha** onde a cabeça bateria (menos de 2,10 m do degrau à laje).
-  **Guarda-corpo** (ligado por padrão): de vidro com corrimão, 1,10 m, nos lados da escada
+  **Guarda-corpo** (ligado por padrão): de vidro com corrimão **inclinado** (acompanha a
+  linha dos bocéis; o vidro nasce em cima de cada degrau), 1,10 m, nos lados da escada
   que não encostam em parede (sem a frente do 1º degrau e a chegada) e, no andar de cima, em
   volta do vão (menos por onde se chega). Na planta é a linha escura grossa.
 - Móvel em cima da escada, de um pilar ou do vão da escada no andar de cima dá **erro**; a
