@@ -336,8 +336,26 @@ def _checar_construcao(
         )
 
 
+def movel_na_estrutura(ctx: Contexto) -> None:
+    """Móvel em cima de pilar, de escada (de alvenaria: maciça, nada cabe embaixo) ou do vão
+    da escada que vem do andar de baixo (ali não tem piso)."""
+    for movel in ctx.moveis:
+        for nome, poligono in ctx.estrutura.values():
+            junto = ctx.poligonos[movel.id].intersection(poligono)
+            if junto.area > SOBRA:
+                ctx.add(
+                    Severidade.ERRO,
+                    "movel_na_estrutura",
+                    # nome = "o pilar 'p1'" / "a escada 'e1'": "em cima do pilar..."
+                    f"'{movel.nome or movel.id}' fica em cima d{nome}",
+                    elemento=movel.id,
+                    regiao=junto,
+                )
+
+
 REGRAS: list[Regra] = [
     moveis_no_lugar,
+    movel_na_estrutura,
     planejados,
     passagem_livre,
     porta_colide_movel,

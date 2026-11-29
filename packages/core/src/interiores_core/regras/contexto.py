@@ -39,6 +39,9 @@ class Contexto:
     moveis: list[Movel]
     limites: Mapping[str, int]
     problemas: list[Problema] = field(default_factory=list)
+    estrutura: dict[str, tuple[str, Polygon]] = field(default_factory=dict)
+    """O que ocupa o piso do cômodo sem ser parede: pilares, escadas e o vão da escada que
+    sobe do andar de baixo. ``id → (nome para a mensagem, polígono já dentro do cômodo)``."""
 
     # ---------------------------------------------------------------- geometria
 
@@ -61,7 +64,8 @@ class Contexto:
     @cached_property
     def livre(self) -> BaseGeometry:
         """Piso livre: área útil menos a projeção dos móveis."""
-        return self.util.difference(unary_union(list(self.no_piso.values())))
+        fixos = [p for _, p in self.estrutura.values()]
+        return self.util.difference(unary_union([*self.no_piso.values(), *fixos]))
 
     @cached_property
     def portas(self) -> list[Porta]:
@@ -86,9 +90,10 @@ class Contexto:
         return achados
 
     def obstaculos(self, exceto: str | None = None) -> BaseGeometry:
-        """Paredes/exterior e os móveis apoiados no piso, menos o indicado."""
+        """Paredes/exterior, pilares/escadas e os móveis apoiados no piso, menos o indicado."""
         outros = [p for mid, p in self.no_piso.items() if mid != exceto]
-        return unary_union([self.fora, *outros])
+        fixos = [p for _, p in self.estrutura.values()]
+        return unary_union([self.fora, *fixos, *outros])
 
     def folga(self, lado: Lado, direcao: Ponto, exceto: str | None = None) -> float:
         """Distância livre (mm) à frente de ``lado`` na ``direcao``, em toda a largura do lado.

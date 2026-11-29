@@ -434,7 +434,7 @@ CAMPOS_ESTRUTURA = {
     "laje": {"espessura", "sistema", "contorno", "furos"},
     "escada": {
         "forma", "inicio", "direcao", "largura", "gira", "degraus_primeiro_lance", "desnivel",
-        "piso",
+        "piso", "guarda_corpo",
     },
 }  # fmt: skip
 

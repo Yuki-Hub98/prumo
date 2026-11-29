@@ -191,6 +191,11 @@ class Escada(_Modelo):
     piso: Medida | None = Field(
         None, description="Profundidade do degrau; sem valor: pela fórmula de Blondel."
     )
+    guarda_corpo: bool = Field(
+        True,
+        description="Guarda-corpo nos lados da escada sem parede e em volta do vão no andar "
+        "de cima (menos onde se chega).",
+    )
 
 
 ElementoEstrutural = Annotated[Pilar | Viga | Laje | Escada, Field(discriminator="tipo")]
