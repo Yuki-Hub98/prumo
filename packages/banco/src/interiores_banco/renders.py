@@ -24,6 +24,8 @@ CUSTO_PADRAO = (119.0 - PARTIDA_S) / (1600 * 1000 * 96 * 2)
 HISTORICO = 20
 
 ATIVOS = ("na_fila", "rodando")
+APAGADO = "apagado"
+"""Pedido apagado pela tela: some da lista, mas a duração continua na estimativa."""
 
 
 def _agora() -> datetime:
@@ -40,7 +42,7 @@ def estimar_s(sessao: Session, largura: int, altura: int, amostras: int, imagens
     """
     prontos = sessao.scalars(
         select(t.Render)
-        .where(t.Render.status == "pronto", t.Render.duracao_s.is_not(None))
+        .where(t.Render.status.in_(("pronto", APAGADO)), t.Render.duracao_s.is_not(None))
         .order_by(t.Render.fim.desc())
         .limit(HISTORICO * 3)
     ).all()
@@ -121,7 +123,7 @@ def pedir(
 
 def obter(sessao: Session, id_: int) -> t.Render:
     r = sessao.get(t.Render, id_)
-    if r is None:
+    if r is None or r.status == APAGADO:
         raise KeyError(f"render {id_} não existe")
     return r
 
@@ -134,6 +136,7 @@ def listar(
         select(t.Render)
         .join(t.Projeto)
         .where(t.Projeto.codigo == codigo)
+        .where(t.Render.status != APAGADO)
         .order_by(t.Render.criado_em.desc(), t.Render.id.desc())
         .limit(50)
     )
@@ -142,6 +145,40 @@ def listar(
     if pavimento is not None:
         consulta = consulta.where(t.Render.escopo == "pavimento", t.Render.comodo == pavimento)
     return list(sessao.scalars(consulta))
+
+
+def apagar(sessao: Session, r: t.Render) -> list[str]:
+    """Tira o pedido da lista (status ``apagado``; a linha fica para a estimativa).
+
+    Devolve os arquivos dele que nenhum outro pedido da mesma pasta ainda mostra:
+    os renders da mesma variação gravam na mesma pasta e se sobrescrevem, então um
+    arquivo só pode sair do disco quando nenhum pedido vivo aponta para ele. Apagar
+    do disco fica com quem chama.
+    """
+    if r.status in ATIVOS:
+        raise ValueError("o render ainda está na fila ou rodando: espere terminar para apagar")
+    usados: set[str] = set()
+    if r.pasta is not None:
+        for outro in sessao.scalars(
+            select(t.Render).where(
+                t.Render.pasta == r.pasta, t.Render.id != r.id, t.Render.status == "pronto"
+            )
+        ):
+            usados.update(outro.arquivos or [])
+    livres = [n for n in (r.arquivos or []) if n not in usados]
+    r.status = APAGADO
+    sessao.flush()
+    return livres
+
+
+def pasta_em_uso(sessao: Session, pasta: str) -> bool:
+    """Algum pedido pronto ainda mostra arquivos desta pasta?"""
+    return (
+        sessao.scalars(
+            select(t.Render.id).where(t.Render.pasta == pasta, t.Render.status == "pronto")
+        ).first()
+        is not None
+    )
 
 
 def codigo_do_projeto(sessao: Session, render: t.Render) -> str:

@@ -136,3 +136,37 @@ def test_cena_3d_ao_vivo(api: TestClient) -> None:
     assert {"piso-quarto", "piso-banheiro"} <= {p["nome"] for p in pav["prismas"]}
     assert api.get("/projetos/casa/comodos/cozinha/cena").status_code == 404
     assert api.get("/projetos/casa/pavimentos/superior/cena").status_code == 404
+
+
+def test_apagar_render(api: TestClient, fila: Any, engine: Any, tmp_path: Path) -> None:
+    """Some da lista; o arquivo que outro render da mesma pasta mostra fica no disco."""
+    pasta = tmp_path / "base" / "rascunho"
+    pasta.mkdir(parents=True)
+    ids = []
+    for vistas in (["perspectiva"], ["perspectiva", "superior"]):
+        rid = api.post(URL, json={"qualidade": "rascunho", "vistas": vistas}).json()["id"]
+        ids.append(rid)
+        assert api.delete(f"/renders/{rid}").status_code == 422  # na fila: espere terminar
+        nomes = [*(f"render-{v}.png" for v in vistas), "quarto.glb"]
+        for n in [*nomes, "render.json", "cena.json"]:
+            (pasta / n).write_bytes(b"x")
+        with sessao(engine) as s:
+            r = renders.obter(s, rid)
+            renders.comecar(s, r)
+            renders.concluir(s, r, str(pasta), nomes, 9.5, False)
+    antigo, novo = ids
+
+    assert api.delete(f"/renders/{novo}").status_code == 204
+    assert [x["id"] for x in api.get("/projetos/casa/renders").json()] == [antigo]
+    assert api.get(f"/renders/{novo}").status_code == 404
+    assert api.delete(f"/renders/{novo}").status_code == 404
+    # o antigo ainda mostra a perspectiva e o modelo; a superior era só do novo
+    assert sorted(p.name for p in pasta.iterdir()) == [
+        "cena.json", "quarto.glb", "render-perspectiva.png", "render.json"
+    ]  # fmt: skip
+    assert api.get(f"/renders/{antigo}/imagens/render-perspectiva.png").status_code == 200
+
+    assert api.delete(f"/renders/{antigo}").status_code == 204
+    assert not pasta.exists()  # nada mais aponta para a pasta: cache e pasta vazia saem
+    assert api.get("/projetos/casa/renders").json() == []
+    assert api.get("/renders/estimativas").json()["rascunho"] == 9.5  # histórico mantido

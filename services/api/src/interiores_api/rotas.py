@@ -791,6 +791,14 @@ def ver_render(svc: Svc, id_: int) -> InfoRender:
     return svc.render(id_)
 
 
+@render.delete("/renders/{id_}", status_code=status.HTTP_204_NO_CONTENT)
+def apagar_render(svc: Svc, id_: int) -> None:
+    """Tira o render da lista e apaga as imagens do disco (as que só ele mostrava).
+
+    Render na fila ou rodando não pode ser apagado (422)."""
+    svc.apagar_render(id_)
+
+
 @render.get("/renders/{id_}/imagens/{nome}", response_class=FileResponse)
 def imagem_render(svc: Svc, id_: int, nome: str) -> FileResponse:
     return FileResponse(svc.imagem_render(id_, nome), media_type="image/png")

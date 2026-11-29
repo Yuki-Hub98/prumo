@@ -776,6 +776,29 @@ class Servico:
     def render(self, id_: int) -> InfoRender:
         return _info(renders.obter(self.sessao, id_))
 
+    def apagar_render(self, id_: int) -> None:
+        """Tira o render da lista e apaga do disco os arquivos que só ele mostrava.
+
+        Renders da mesma variação dividem a pasta: o que outro render pronto ainda
+        mostra fica. Sem nenhum render na pasta, saem também os arquivos de cache
+        (``render.json``, ``cena.json``) e a pasta, se ficar vazia.
+        """
+        r = renders.obter(self.sessao, id_)
+        livres = renders.apagar(self.sessao, r)
+        if r.pasta is None:
+            return
+        pasta = Path(r.pasta)
+        nomes = list(livres)
+        if not renders.pasta_em_uso(self.sessao, r.pasta):
+            nomes += ["render.json", "cena.json"]
+        for nome in nomes:
+            if Path(nome).name != nome:  # só arquivos da própria pasta
+                continue
+            (pasta / nome).unlink(missing_ok=True)
+        if pasta.is_dir() and not any(pasta.iterdir()):
+            pasta.rmdir()
+        log.info("render apagado", render=id_, arquivos=nomes)
+
     def imagem_render(self, id_: int, nome: str) -> Path:
         """Arquivo de imagem de um render pronto (só os nomes conhecidos)."""
         r = renders.obter(self.sessao, id_)
