@@ -25,6 +25,9 @@ LIMITES = {
     "escada_blondel_max": 650,
     "escada_largura_min": 800,
     "escada_altura_livre": 2100,
+    "porta_largura_min": 700,
+    "porta_banheiro_largura_min": 600,
+    "porta_entrada_largura_min": 800,
 }
 """Padrões; o ``regras.toml`` do projeto pode sobrescrever.
 
@@ -37,6 +40,7 @@ LIMITES = {
   (cabide ~450 + folga) e largura mínima de vão com gaveta.
 - escadas (mm): espelho confortável, piso mínimo, faixa da fórmula de Blondel
   (2 × espelho + piso), largura mínima de residência e altura livre (cabeça).
+- portas (mm): vão mínimo em geral, de banheiro/lavabo e de entrada (a que dá para fora).
 """
 
 TOLERANCIA = 10.0

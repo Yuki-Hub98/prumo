@@ -14,13 +14,13 @@ from shapely.geometry.base import BaseGeometry
 from interiores_core import escadas as escadas_calc
 from interiores_core import geometria
 from interiores_core.modelo import DadosComodo, Escada, Pavimento, Pilar, Projeto, TipoComodo
-from interiores_core.regras import escadas, gerais
+from interiores_core.regras import escadas, gerais, portas
 from interiores_core.regras.contexto import Contexto
 from interiores_core.tipos import modulo_do_tipo
 from interiores_core.validacao import ORDEM_SEVERIDADE, Problema, Severidade
 
 SECAO_GERAL = "geral"
-VERSAO_REGRAS = "regras v3"
+VERSAO_REGRAS = "regras v4"
 """Suba quando o resultado de alguma checagem mudar: invalida o cache das saídas."""
 
 
@@ -169,4 +169,5 @@ def checar(
         if comodo is None:  # escadas: do pavimento, não de um cômodo
             limites, _ = limites_do_tipo("geral", regras)
             problemas += escadas.checar(projeto, pav, limites)
+            problemas += portas.checar(pav, limites)
     return sorted(problemas, key=lambda p: ORDEM_SEVERIDADE[p.severidade])
