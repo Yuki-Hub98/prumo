@@ -1,0 +1,240 @@
+{
+  "schema_version": 1,
+  "comodo": "jantar",
+  "moveis": [
+    {
+      "id": "mesa-jantar",
+      "tipo": "mesa",
+      "modelo": "6_lugares",
+      "nome": "Mesa de jantar (8 lugares)",
+      "centro": [
+        7000,
+        2360
+      ],
+      "rotacao": 0,
+      "largura": {
+        "valor": 2400,
+        "origem": "estimada",
+        "obs": "estimada: mesa de 8 lugares do desenho, ~2,40 × 1,00"
+      },
+      "profundidade": {
+        "valor": 1000,
+        "origem": "estimada",
+        "obs": "estimada: mesa de 8 lugares do desenho"
+      },
+      "altura": {
+        "valor": 750,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (mesa Jantar 6 lugares)"
+      }
+    },
+    {
+      "id": "cadeira-jantar-1",
+      "tipo": "cadeira",
+      "modelo": "padrao",
+      "nome": "Cadeira",
+      "centro": [
+        6200,
+        3160
+      ],
+      "rotacao": 180,
+      "largura": {
+        "valor": 450,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      },
+      "profundidade": {
+        "valor": 500,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      },
+      "altura": {
+        "valor": 900,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      }
+    },
+    {
+      "id": "cadeira-jantar-2",
+      "tipo": "cadeira",
+      "modelo": "padrao",
+      "nome": "Cadeira",
+      "centro": [
+        6200,
+        1560
+      ],
+      "rotacao": 0,
+      "largura": {
+        "valor": 450,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      },
+      "profundidade": {
+        "valor": 500,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      },
+      "altura": {
+        "valor": 900,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      }
+    },
+    {
+      "id": "cadeira-jantar-3",
+      "tipo": "cadeira",
+      "modelo": "padrao",
+      "nome": "Cadeira",
+      "centro": [
+        7000,
+        3160
+      ],
+      "rotacao": 180,
+      "largura": {
+        "valor": 450,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      },
+      "profundidade": {
+        "valor": 500,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      },
+      "altura": {
+        "valor": 900,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      }
+    },
+    {
+      "id": "cadeira-jantar-4",
+      "tipo": "cadeira",
+      "modelo": "padrao",
+      "nome": "Cadeira",
+      "centro": [
+        7000,
+        1560
+      ],
+      "rotacao": 0,
+      "largura": {
+        "valor": 450,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      },
+      "profundidade": {
+        "valor": 500,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      },
+      "altura": {
+        "valor": 900,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      }
+    },
+    {
+      "id": "cadeira-jantar-5",
+      "tipo": "cadeira",
+      "modelo": "padrao",
+      "nome": "Cadeira",
+      "centro": [
+        7800,
+        3160
+      ],
+      "rotacao": 180,
+      "largura": {
+        "valor": 450,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      },
+      "profundidade": {
+        "valor": 500,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      },
+      "altura": {
+        "valor": 900,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      }
+    },
+    {
+      "id": "cadeira-jantar-6",
+      "tipo": "cadeira",
+      "modelo": "padrao",
+      "nome": "Cadeira",
+      "centro": [
+        7800,
+        1560
+      ],
+      "rotacao": 0,
+      "largura": {
+        "valor": 450,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      },
+      "profundidade": {
+        "valor": 500,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      },
+      "altura": {
+        "valor": 900,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      }
+    },
+    {
+      "id": "cadeira-jantar-7",
+      "tipo": "cadeira",
+      "modelo": "padrao",
+      "nome": "Cadeira",
+      "centro": [
+        5500,
+        2360
+      ],
+      "rotacao": 270,
+      "largura": {
+        "valor": 450,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      },
+      "profundidade": {
+        "valor": 500,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      },
+      "altura": {
+        "valor": 900,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      }
+    },
+    {
+      "id": "cadeira-jantar-8",
+      "tipo": "cadeira",
+      "modelo": "padrao",
+      "nome": "Cadeira",
+      "centro": [
+        8500,
+        2360
+      ],
+      "rotacao": 90,
+      "largura": {
+        "valor": 450,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      },
+      "profundidade": {
+        "valor": 500,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      },
+      "altura": {
+        "valor": 900,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      }
+    }
+  ]
+}

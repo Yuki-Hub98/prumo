@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "comodo": "lavanderia",
+  "moveis": [
+    {
+      "id": "tanque",
+      "tipo": "tanque",
+      "modelo": "louca",
+      "nome": "Tanque",
+      "centro": [
+        7300,
+        12255
+      ],
+      "rotacao": 270,
+      "largura": {
+        "valor": 550,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (tanque Tanque de louça com coluna (55 × 45))"
+      },
+      "profundidade": {
+        "valor": 450,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (tanque Tanque de louça com coluna (55 × 45))"
+      },
+      "altura": {
+        "valor": 850,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (tanque Tanque de louça com coluna (55 × 45))"
+      }
+    },
+    {
+      "id": "estante",
+      "tipo": "estante",
+      "modelo": "baixa",
+      "nome": "Estante",
+      "centro": [
+        7250,
+        10830
+      ],
+      "rotacao": 270,
+      "largura": {
+        "valor": 900,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (estante Baixa (90 × 35))"
+      },
+      "profundidade": {
+        "valor": 350,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (estante Baixa (90 × 35))"
+      },
+      "altura": {
+        "valor": 900,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (estante Baixa (90 × 35))"
+      }
+    }
+  ]
+}

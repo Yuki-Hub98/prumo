@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "comodo": "escritorio",
+  "moveis": [
+    {
+      "id": "cama-solteiro",
+      "tipo": "cama",
+      "modelo": "solteiro",
+      "nome": "Cama de solteiro",
+      "centro": [
+        4015,
+        11250
+      ],
+      "rotacao": 180,
+      "largura": {
+        "valor": 880,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cama Solteiro (88 × 188))"
+      },
+      "profundidade": {
+        "valor": 1880,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cama Solteiro (88 × 188))"
+      },
+      "altura": {
+        "valor": 550,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cama Solteiro (88 × 188))"
+      }
+    },
+    {
+      "id": "mesa-1",
+      "tipo": "escrivaninha",
+      "modelo": "escritorio_160",
+      "nome": "Mesa 1",
+      "centro": [
+        6525,
+        12780
+      ],
+      "rotacao": 90,
+      "largura": {
+        "valor": 1600,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (escrivaninha / mesa de escritório Escritório 160 × 80)"
+      },
+      "profundidade": {
+        "valor": 800,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (escrivaninha / mesa de escritório Escritório 160 × 80)"
+      },
+      "altura": {
+        "valor": 750,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (escrivaninha / mesa de escritório Escritório 160 × 80)"
+      }
+    },
+    {
+      "id": "mesa-2",
+      "tipo": "escrivaninha",
+      "modelo": "escritorio_160",
+      "nome": "Mesa 2",
+      "centro": [
+        6525,
+        10030
+      ],
+      "rotacao": 90,
+      "largura": {
+        "valor": 1600,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (escrivaninha / mesa de escritório Escritório 160 × 80)"
+      },
+      "profundidade": {
+        "valor": 800,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (escrivaninha / mesa de escritório Escritório 160 × 80)"
+      },
+      "altura": {
+        "valor": 750,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (escrivaninha / mesa de escritório Escritório 160 × 80)"
+      }
+    },
+    {
+      "id": "cadeira-1",
+      "tipo": "cadeira_escritorio",
+      "modelo": "padrao",
+      "nome": "Cadeira 1",
+      "centro": [
+        5775,
+        12780
+      ],
+      "rotacao": 270,
+      "largura": {
+        "valor": 620,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira de escritório Giratória com rodízios)"
+      },
+      "profundidade": {
+        "valor": 620,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira de escritório Giratória com rodízios)"
+      },
+      "altura": {
+        "valor": 1050,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira de escritório Giratória com rodízios)"
+      }
+    },
+    {
+      "id": "cadeira-2",
+      "tipo": "cadeira_escritorio",
+      "modelo": "padrao",
+      "nome": "Cadeira 2",
+      "centro": [
+        5775,
+        10030
+      ],
+      "rotacao": 270,
+      "largura": {
+        "valor": 620,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira de escritório Giratória com rodízios)"
+      },
+      "profundidade": {
+        "valor": 620,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira de escritório Giratória com rodízios)"
+      },
+      "altura": {
+        "valor": 1050,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira de escritório Giratória com rodízios)"
+      }
+    }
+  ]
+}

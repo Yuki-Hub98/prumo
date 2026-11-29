@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "comodo": "sala",
+  "moveis": [
+    {
+      "id": "sofa",
+      "tipo": "sofa",
+      "modelo": "canto",
+      "nome": "Sofá de canto",
+      "centro": [
+        875,
+        2200
+      ],
+      "rotacao": 270,
+      "largura": {
+        "valor": 2600,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (sofá De canto em L (260 × 160))"
+      },
+      "profundidade": {
+        "valor": 1600,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (sofá De canto em L (260 × 160))"
+      },
+      "altura": {
+        "valor": 850,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (sofá De canto em L (260 × 160))"
+      },
+      "forma": "L"
+    },
+    {
+      "id": "tv",
+      "tipo": "tv",
+      "modelo": "55pol",
+      "nome": "TV",
+      "centro": [
+        4525,
+        2415
+      ],
+      "rotacao": 90,
+      "largura": {
+        "valor": 1230,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (tv 55\")"
+      },
+      "profundidade": {
+        "valor": 80,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (tv 55\")"
+      },
+      "altura": {
+        "valor": 710,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (tv 55\")"
+      },
+      "elevacao": {
+        "valor": 1000,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (tv 55\")"
+      },
+      "polegadas": 55
+    }
+  ]
+}
