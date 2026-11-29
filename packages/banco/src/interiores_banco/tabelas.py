@@ -356,6 +356,24 @@ class ModeloProprio(Base):
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class ModeloAbertura(Base):
+    """Porta ou janela editada guardada para reaproveitar (vale para todos os projetos).
+
+    Como :class:`ModeloProprio`: sem dono por ora; com login, ganha ``dono`` por migração.
+    """
+
+    __tablename__ = "modelo_abertura"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    codigo: Mapped[str] = mapped_column(Codigo, unique=True)
+    nome: Mapped[str] = mapped_column(String(120))
+    tipo: Mapped[str] = mapped_column(String(10), comment="porta ou janela")
+    dados: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, comment="a porta/janela sem o lugar (interiores_core.modelos_proprios)"
+    )
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class Preferencia(Base):
     """Preferências do usuário (por ora um só: CLAUDE.md §13)."""
 
