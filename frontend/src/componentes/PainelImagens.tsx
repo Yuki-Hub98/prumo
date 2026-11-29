@@ -2,7 +2,8 @@ import { maiuscula } from "../texto";
 import { useEffect, useState } from "react";
 import { URL_API, type InfoRender } from "../api/cliente";
 import { ultimasImagens } from "../comparar";
-import { useEstimativas, usePedirRender, useRenders, useVariacoes, useVistas } from "../dados";
+import { btn } from "../estilo";
+import { useApagarRender, useEstimativas, usePedirRender, useRenders, useVariacoes, useVistas } from "../dados";
 import { Comparador } from "./Comparador";
 import { formatarTempo } from "../tempo";
 import { alternar, guardar, lembrar, vistaDaImagem, vistasValidas } from "../vistas";
@@ -14,8 +15,11 @@ const ROTULO: Record<string, string> = {
   erro: "Erro",
 };
 
-function Item({ r, titulos }: { r: InfoRender; titulos: Record<string, string> }) {
+function Item({ r, titulos, codigo }: { r: InfoRender; titulos: Record<string, string>; codigo: string }) {
   const pct = Math.round(r.progresso * 100);
+  const apagar = useApagarRender(codigo);
+  const [confirmando, setConfirmando] = useState(false);
+  const podeApagar = r.status === "pronto" || r.status === "erro";
   return (
     <li className="rounded-md border border-linha bg-superficie p-2 text-sm">
       <div className="flex justify-between">
@@ -57,6 +61,28 @@ function Item({ r, titulos }: { r: InfoRender; titulos: Record<string, string> }
         </>
       )}
       {r.status === "erro" && <p className="text-xs text-erro">{r.erro?.split("\n")[0]}</p>}
+      {podeApagar && (
+        <div className="mt-1 flex items-center justify-end gap-1 text-xs">
+          {confirmando ? (
+            <>
+              <span className="mr-auto text-tinta-suave">
+                {r.status === "pronto" ? "Apagar estas imagens?" : "Tirar da lista?"}
+              </span>
+              <button className={btn("perigo", "xs")} disabled={apagar.isPending} onClick={() => apagar.mutate(r.id)}>
+                Apagar
+              </button>
+              <button className={btn("secundario", "xs")} disabled={apagar.isPending} onClick={() => setConfirmando(false)}>
+                Cancelar
+              </button>
+            </>
+          ) : (
+            <button className={btn("fantasma", "xs")} onClick={() => setConfirmando(true)}>
+              Apagar
+            </button>
+          )}
+        </div>
+      )}
+      {apagar.error && <p className="text-xs text-erro">{apagar.error.message}</p>}
     </li>
   );
 }
@@ -132,7 +158,7 @@ export function PainelImagens({ codigo, comodo, variacao }: { codigo: string; co
       )}
       <ul className="space-y-2">
         {lista.slice(0, 6).map((r) => (
-          <Item key={r.id} r={r} titulos={titulos} />
+          <Item key={r.id} r={r} titulos={titulos} codigo={codigo} />
         ))}
       </ul>
       {lista.length === 0 && <p className="text-sm text-tinta-suave">Nenhuma imagem ainda.</p>}

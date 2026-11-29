@@ -168,6 +168,19 @@ export function useRenders(codigo: string, comodo: string) {
   });
 }
 
+/** Apaga um render pronto (ou com erro): some da lista e as imagens saem do disco. */
+export function useApagarRender(codigo: string) {
+  const qc = useQueryClient();
+  return useMutation<unknown, ErroApi, number>({
+    mutationFn: (id_) => ou(api.DELETE("/renders/{id_}", { params: { path: { id_ } } })),
+    onSettled: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: [...chaves.projeto(codigo), "renders"] }),
+        qc.invalidateQueries({ queryKey: [...chaves.projeto(codigo), "renders-pavimento"] }),
+      ]),
+  });
+}
+
 /** Renders do pavimento inteiro (modelo 3D da casa com o teto cortado). */
 export function useRendersPavimento(codigo: string, pavimento: string, ativo = true) {
   return useQuery({
