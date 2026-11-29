@@ -24,6 +24,7 @@ make api                # http://localhost:8010/docs (documentação interativa)
 | Situação | O que fazer |
 |---|---|
 | Editou o JSON à mão, pela CLI ou pelo Claude | `make importar P=<projeto>` |
+| Pôs uma foto em `projetos/<p>/referencias/<cômodo>/` | `make importar P=<projeto>` (a foto entra como referência do cômodo) |
 | Editou pela API | nada: a API já exporta |
 | Mudou nos dois lados | importar/exportar recusam; `F=1` escolhe um lado |
 
@@ -114,6 +115,11 @@ O esquema completo (para gerar os tipos do frontend) está em `/openapi.json`.
 | GET | `/renders/{id}/imagens/{nome}` | PNG pronto (`render-<vista>.png`) |
 | GET | `/projetos/{p}/comodos/{c}/cena` | cena 3D ao vivo do cômodo (prismas, caixas, malhas livres — vértices e faces —, materiais em mm; cores padrão), para o visor |
 | GET | `/projetos/{p}/pavimentos/{a}/cena` | cena 3D ao vivo do pavimento inteiro |
+| GET | `/projetos/{p}/comodos/{c}/referencias` | fotos de referência do cômodo: paleta, variação parecida (`variacao`), análise da IA e sugestões |
+| POST | `/projetos/{p}/comodos/{c}/referencias?nome=` | sobe uma foto (o corpo é a imagem: JPEG, PNG ou WebP, até 15 MB); a mesma foto não duplica; copia para `referencias/<cômodo>/` |
+| GET/DELETE | `/projetos/{p}/referencias/{id}` (`/arquivo` devolve a imagem) | ver / tirar a foto |
+| POST | `/projetos/{p}/referencias/{id}/analisar` | manda a foto para a IA de visão (API da Claude); 503 sem `ANTHROPIC_API_KEY`, 502 se a IA falhar ou recusar |
+| GET | `/ia` | se a análise por IA está ligada e com que modelo |
 | GET | `/projetos/{p}/pavimentos/{a}/tinta?variacao=quarto:escura` | tinta do pavimento: grupos por tinta e cor (área, litros, latas), superfícies por cômodo, parâmetros |
 | GET | `/projetos/{p}/pavimentos/{a}/tinta.xlsx?variacao=...` | a planilha de tinta para baixar |
 | GET | `/renders/{id}/modelo` | modelo 3D do cômodo ou do pavimento (`.glb`), para o visor; `modelo_url` no render |

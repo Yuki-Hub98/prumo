@@ -186,6 +186,23 @@ e latas). Parede de destaque conta à parte. **Baixar planilha (.xlsx)** traz a 
 `make tinta`. Na aba **Imagens**, **comparar variações lado a lado** abre em tela cheia a imagem
 pronta mais recente de cada variação, na vista escolhida (marque quais comparar; Esc fecha).
 
+## Fotos de referência
+
+Na aba **Imagens**, com um cômodo escolhido, **Subir foto** guarda fotos de referência do
+cômodo (JPEG, PNG ou WebP: um quarto do Pinterest, uma revista). Ficam no projeto (banco e
+`projetos/<p>/referencias/<cômodo>/`); foto posta direto nessa pasta entra no `importar`.
+Cada foto mostra a **paleta** (largura = quanto a cor aparece) e as cores que a variação vai
+usar (parede, piso, teto: um chute de bom senso pela paleta). **Criar variação parecida**
+grava a variação `foto-<n>` e passa a usá-la no 3D e nas imagens — peça um render e compare
+com a foto.
+
+**Analisar com IA** (precisa de `ANTHROPIC_API_KEY` na API; a foto vai para a API da Claude,
+serviço externo, e custa por foto) lê o estilo, as cores das superfícies, os materiais e os
+móveis, nos termos do catálogo do projeto. A variação passa a usar as cores que a IA viu (e a
+cor dos móveis do mesmo tipo), e aparecem sugestões para os móveis do cômodo (acabamento,
+puxador, pés) com **Aplicar** — nada muda sozinho. Sem a chave, o botão fica desligado e o
+resto funciona.
+
 ## Imagens 3D
 
 Com um cômodo selecionado, o painel "Imagens 3D" mostra as **vistas** que fazem sentido no

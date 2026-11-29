@@ -51,3 +51,5 @@ Redis, MinIO e a wiki).
 | `WIKI_PORT` | porta da wiki (padrão 3000) |
 | `INTERIORES_BLENDER` | executável do Blender local (opcional) |
 | `INTERIORES_BLENDER_IMAGEM` | imagem Docker do Blender (padrão `interiores-blender:4.5.16`) |
+| `ANTHROPIC_API_KEY` | liga a análise de foto de referência por IA (API da Claude: serviço externo, custa por foto, ~US$ 0,03–0,06); sem ela, só a paleta |
+| `INTERIORES_IA_MODELO` | modelo da IA de visão (padrão `claude-opus-5-5`) |
