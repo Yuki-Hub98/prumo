@@ -42,14 +42,14 @@ def _nome(base: str, tipo: str) -> str:
     return s[:80] + EXTENSAO[tipo]
 
 
-def listar(sessao: Session, codigo: str, comodo: str) -> list[t.Referencia]:
+def listar(sessao: Session, codigo: str, comodo: str | None = None) -> list[t.Referencia]:
+    """Fotos do cômodo (sem ``comodo``: do projeto todo, por cômodo), na ordem em que entraram."""
     p = _projeto(sessao, codigo)
+    q = select(t.Referencia).where(t.Referencia.projeto_id == p.id)
+    if comodo is not None:
+        q = q.where(t.Referencia.comodo == comodo)
     return list(
-        sessao.scalars(
-            select(t.Referencia)
-            .where(t.Referencia.projeto_id == p.id, t.Referencia.comodo == comodo)
-            .order_by(t.Referencia.criado_em, t.Referencia.id)
-        )
+        sessao.scalars(q.order_by(t.Referencia.comodo, t.Referencia.criado_em, t.Referencia.id))
     )
 
 

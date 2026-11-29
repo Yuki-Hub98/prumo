@@ -248,6 +248,21 @@ Sai com "PRELIMINAR" se houver medida estimada: confira as áreas antes de compr
 
 ---
 
+## 6.1 Fotos de referência
+
+```bash
+uv run interiores referencia listar casa                 # id, cômodo/arquivo, se já foi analisada
+uv run interiores referencia baixar casa quarto/foto.jpg # grava em out/_referencias/casa/quarto/
+uv run interiores referencia analise casa 12 analise.json
+```
+
+A foto se escolhe pelo id ou por `<cômodo>/<arquivo>`. `analise` grava a leitura da foto
+feita fora da tela — por exemplo pelo Claude na conversa, sem chave da API — no mesmo formato
+da IA de visão (`AnaliseFoto`: `estilo`, `descricao`, `cores` {parede, piso, teto},
+`materiais`, `moveis` [{tipo, descricao, cor, acabamento, puxador, pes}]) e mostra as
+sugestões; a tela (aba Imagens) passa a mostrar a análise, a variação parecida e o "Aplicar".
+Fotos postas em `projetos/<p>/referencias/<cômodo>/` entram no banco no `importar`.
+
 ## 7. Configurar os limites das checagens
 
 Crie `projetos/casa/regras.toml` (opcional; os valores abaixo são os padrões):
