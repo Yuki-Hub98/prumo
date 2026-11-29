@@ -326,7 +326,7 @@ export function TelaProjeto({
             <Planta
               geometria={geometria.data}
               unidade={unidade}
-              problemas={problemas}
+              problemas={problemas.filter((p) => !p.pavimento || p.pavimento === pavimento)} // os de outro andar ficam na lista
               selecionado={selecionado}
               aoSelecionar={selecionar}
               aoMover={mover}

@@ -5,8 +5,9 @@ import { Canvas, type ThreeEvent, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Box3, Color, Mesh, MeshStandardMaterial, Plane, Vector3, type Object3D } from "three";
 import type { Cores } from "../api/cliente";
-import { arestas, type Caixa, ehPiso, ehTeto, enquadrar, VISTAS_3D, type Vista3D } from "./enquadrar";
+import { arestas, ehTeto, enquadrar, VISTAS_3D, type Vista3D } from "./enquadrar";
 import { type Cena3D, descartar, montarCena } from "./montarCena";
+import { acimaDoMostrado, caixasMostradas, mostrar } from "./mostrados";
 import { type Contexto, corDo, movelDaPeca, papel } from "./pintar";
 
 /** Cores do painel aplicadas ao vivo (``cores`` nulo = as cores com que o modelo saiu). */
@@ -94,8 +95,6 @@ function pecasDo(scene: Object3D, id: string): Object3D[] {
   return pecas;
 }
 
-const caixa = (b: Box3): Caixa => ({ min: b.min.toArray(), max: b.max.toArray() });
-
 function Modelo({
   cena,
   chave,
@@ -131,17 +130,9 @@ function Modelo({
   const gl = useThree((s) => s.gl);
   const controles = useThree((s) => s.controls) as unknown as Controles | null;
 
-  const [todo, piso] = useMemo(() => {
-    const t = new Box3().setFromObject(scene);
-    // no pavimento são vários pisos (um por cômodo): a caixa junta todos
-    const pisos: Object3D[] = [];
-    scene.traverse((o) => {
-      if (ehPiso(o.name)) pisos.push(o);
-    });
-    const p = new Box3();
-    for (const o of pisos) p.expandByObject(o);
-    return [caixa(t), pisos.length ? caixa(p) : caixa(t)];
-  }, [scene]);
+  // no pavimento são vários pisos (um por cômodo): a caixa junta todos; na casa toda, só
+  // os andares mostrados
+  const [todo, piso] = useMemo(() => caixasMostradas(scene, andares, ate), [scene, andares, ate]);
 
   useEffect(() => {
     prepararPintura(scene);
@@ -156,9 +147,9 @@ function Modelo({
     scene.traverse((o) => {
       const pav = o.userData.pavimento as string | undefined;
       const i = pav ? andares.indexOf(pav) : -1;
-      if (topo >= 0 && i > topo) o.visible = false;
-      else if (ehTeto(o.name, o.userData)) o.visible = teto || (topo >= 0 && i < topo);
-      else if (o.userData.pavimento) o.visible = true;
+      if (acimaDoMostrado(o, andares, ate)) mostrar(o, false);
+      else if (ehTeto(o.name, o.userData)) mostrar(o, teto || (topo >= 0 && i < topo));
+      else if (o.userData.pavimento) mostrar(o, true);
     });
   }, [scene, teto, ate, andares]);
 
@@ -174,7 +165,7 @@ function Modelo({
       controles.target.set(...e.alvo);
       controles.update();
     }
-  }, [vista, chave, camera, controles]);
+  }, [vista, chave, ate, camera, controles]); // trocar o "mostrar até" reenquadra
   useEffect(() => {
     const e = enquadrar(vista, todo, piso);
     gl.clippingPlanes = e.corte ? [new Plane(new Vector3(...e.corte.normal), e.corte.constante)] : [];
