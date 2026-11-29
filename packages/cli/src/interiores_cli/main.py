@@ -707,6 +707,111 @@ def cmd_importar(
         print(f"  foto de referência nova: {f.comodo}/{f.nome}")
 
 
+referencia_app = typer.Typer(
+    help="Fotos de referência dos cômodos: listar, baixar e gravar a análise feita na conversa."
+)
+app.add_typer(referencia_app, name="referencia")
+
+
+def _foto(s: Any, projeto: str, foto: str) -> Any:
+    """A foto pelo id (``12``) ou por ``<cômodo>/<arquivo>`` (``quarto/foto.jpg``)."""
+    from interiores_banco import referencias
+
+    if foto.isdigit():
+        return referencias.obter(s, projeto, int(foto))
+    comodo, _, nome = foto.partition("/")
+    achada = next((r for r in referencias.listar(s, projeto, comodo) if r.nome == nome), None)
+    if achada is None:
+        raise KeyError(f"foto '{foto}' não existe (use o id ou <cômodo>/<arquivo>)")
+    return achada
+
+
+def _com_banco(acao: Any) -> Any:
+    from interiores_banco.conexao import sessao
+
+    try:
+        with sessao(_engine()) as s:
+            return acao(s)
+    except KeyError as e:
+        print(f"erro: {e.args[0] if e.args else e}")
+        raise typer.Exit(2) from e
+
+
+@referencia_app.command("listar")
+def cmd_referencia_listar(
+    projeto: Annotated[str, typer.Argument(help="Código do projeto no banco.")],
+    comodo: Annotated[str | None, typer.Option("--comodo", "-c", help="Só deste cômodo.")] = None,
+) -> None:
+    """Fotos de referência do projeto: id, cômodo, arquivo e se já foi analisada."""
+    from interiores_banco import referencias
+
+    def listar(s: Any) -> None:
+        linhas = referencias.listar(s, projeto, comodo)
+        if not linhas:
+            print("nenhuma foto de referência")
+        for r in linhas:
+            analise = f"analisada: {r.analise['estilo']}" if r.analise else "sem análise"
+            print(f"{r.id:>4}  {r.comodo}/{r.nome}  {r.tamanho // 1024} KB  {analise}")
+
+    _com_banco(listar)
+
+
+@referencia_app.command("baixar")
+def cmd_referencia_baixar(
+    projeto: Annotated[str, typer.Argument(help="Código do projeto no banco.")],
+    foto: Annotated[str, typer.Argument(help="Id da foto ou <cômodo>/<arquivo>.")],
+    saida: Annotated[Path, typer.Option("--saida", help="Pasta onde gravar.")] = Path(
+        "out/_referencias"
+    ),
+) -> None:
+    """Grava a foto num arquivo (para abrir e analisar)."""
+
+    def baixar(s: Any) -> None:
+        r = _foto(s, projeto, foto)
+        destino = saida / projeto / r.comodo / r.nome
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        destino.write_bytes(r.dados)
+        print(destino)
+
+    _com_banco(baixar)
+
+
+@referencia_app.command("analise")
+def cmd_referencia_analise(
+    projeto: Annotated[str, typer.Argument(help="Código do projeto no banco.")],
+    foto: Annotated[str, typer.Argument(help="Id da foto ou <cômodo>/<arquivo>.")],
+    arquivo: Annotated[Path, typer.Argument(help="JSON da análise (formato AnaliseFoto).")],
+) -> None:
+    """Grava a análise da foto feita fora da tela (ex.: pelo Claude na conversa), no mesmo
+    formato da IA de visão; a tela mostra a variação parecida e as sugestões dela."""
+    import json
+
+    from pydantic import ValidationError
+
+    from interiores_banco import referencias, repositorio
+    from interiores_core.referencias import AnaliseFoto, sugestoes
+
+    try:
+        analise = AnaliseFoto.model_validate(json.loads(arquivo.read_text(encoding="utf-8")))
+    except (OSError, json.JSONDecodeError) as e:
+        print(f"erro: não deu para ler {arquivo}: {e}")
+        raise typer.Exit(2) from e
+    except ValidationError as e:
+        print(f"erro: a análise não está no formato esperado:\n{e}")
+        raise typer.Exit(2) from e
+
+    def gravar(s: Any) -> None:
+        r = _foto(s, projeto, foto)
+        referencias.salvar_analise(s, r, analise.model_dump(mode="json"))
+        conteudo, _ = repositorio.ler(s, projeto)
+        dados = conteudo.comodos.get(r.comodo)
+        print(f"análise gravada em {r.comodo}/{r.nome}: {analise.estilo}")
+        for x in sugestoes(dados.moveis if dados else [], analise):
+            print(f"  sugestão: {x.nome_movel}: {x.campo} → {x.nome_valor}")
+
+    _com_banco(gravar)
+
+
 @app.command("exportar")
 def cmd_exportar(
     projeto: Annotated[str, typer.Argument(help="Código do projeto no banco.")],
