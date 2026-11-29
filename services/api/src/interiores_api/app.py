@@ -18,7 +18,8 @@ from sqlalchemy import Engine
 from interiores_api import __version__
 from interiores_api.config import Config
 from interiores_api.fila import Fila, FilaArq
-from interiores_api.rotas import geral, moveis, planta, projetos, render, variacoes
+from interiores_api.rotas import geral, moveis, planta, projetos, referencias, render, variacoes
+from interiores_api.visao import IaFalhouError, IaIndisponivelError
 from interiores_banco.arquivos import ConflitoDeSincronizacaoError
 from interiores_banco.conexao import criar_engine
 from interiores_banco.repositorio import ConflitoDeVersaoError, ProjetoInexistenteError
@@ -64,6 +65,7 @@ def criar_app(
     app.include_router(variacoes)
     app.include_router(render)
     app.include_router(geral)
+    app.include_router(referencias)
 
     @app.get("/saude", tags=["infra"])
     def saude() -> dict[str, str]:
@@ -82,6 +84,14 @@ def criar_app(
     @app.exception_handler(ConflitoDeSincronizacaoError)
     async def conflito_arquivos(_: Request, e: ConflitoDeSincronizacaoError) -> JSONResponse:
         return _erro(status.HTTP_409_CONFLICT, "arquivos", str(e))
+
+    @app.exception_handler(IaIndisponivelError)
+    async def ia_desligada(_: Request, e: IaIndisponivelError) -> JSONResponse:
+        return _erro(status.HTTP_503_SERVICE_UNAVAILABLE, "ia_desligada", str(e))
+
+    @app.exception_handler(IaFalhouError)
+    async def ia_falhou(_: Request, e: IaFalhouError) -> JSONResponse:
+        return _erro(status.HTTP_502_BAD_GATEWAY, "ia_falhou", str(e))
 
     @app.exception_handler(EdicaoInvalidaError)
     @app.exception_handler(ValueError)

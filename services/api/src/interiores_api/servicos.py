@@ -22,9 +22,11 @@ import structlog
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from interiores_api import visao
 from interiores_api.config import Config
 from interiores_api.esquemas import (
     Cena3D,
+    EstadoIa,
     GrupoTinta,
     InfoRascunho,
     InfoRender,
@@ -41,6 +43,7 @@ from interiores_api.esquemas import (
     PedidoRenderPavimento,
     Preferencias,
     ProjetoCompleto,
+    ReferenciaResumo,
     ResultadoEdicao,
     ResumoProjeto,
     ResumoVersao,
@@ -50,7 +53,7 @@ from interiores_api.esquemas import (
     Vista,
 )
 from interiores_api.fila import Fila
-from interiores_banco import arquivos, rascunho, renders, repositorio
+from interiores_banco import arquivos, rascunho, referencias, renders, repositorio
 from interiores_banco import tabelas as t
 from interiores_banco import versoes as volta
 from interiores_banco.mapear import Conteudo
@@ -66,6 +69,13 @@ from interiores_core.geometria import pavimento_abaixo
 from interiores_core.medidas import medidas_estimadas
 from interiores_core.modelo import DadosComodo, Janela, Movel, Porta, Projeto, Variacao
 from interiores_core.modelos_proprios import abertura_do_modelo, modelo_da_abertura, modelo_do_movel
+from interiores_core.referencias import (
+    AnaliseFoto,
+    CorDaFoto,
+    cores_da_paleta,
+    sugestoes,
+    variacao_da_foto,
+)
 from interiores_core.regras import checar
 from interiores_core.tela import (
     PavimentoTela,
@@ -74,6 +84,8 @@ from interiores_core.tela import (
     planejado_para_tela,
 )
 from interiores_core.validacao import ORDEM_SEVERIDADE, Problema, validar
+from interiores_relatorios.foto import paleta as paleta_da_foto
+from interiores_relatorios.foto import tipo_da_foto
 from interiores_relatorios.lista_corte import montar_planilha as planilha_corte
 from interiores_relatorios.tinta import cores_das_variacoes
 from interiores_relatorios.tinta import montar_planilha as planilha_tinta
@@ -468,6 +480,77 @@ class Servico:
     def abertura_de_modelo(self, codigo: str, **lugar: Any) -> dict[str, Any]:
         """A porta/janela nova (dict), igual ao modelo, no lugar pedido."""
         return abertura_do_modelo(self.modelo_abertura(codigo).dados, **lugar)
+
+    # ------------------------------------------------------------ fotos de referência
+
+    def _comodo(self, codigo: str, comodo: str) -> tuple[Conteudo, str]:
+        """O conteúdo do projeto e o tipo do cômodo (erro se o cômodo não existe)."""
+        c, _ = repositorio.ler(self.sessao, codigo)
+        pav = c.projeto.pavimento_do_comodo(comodo)
+        if pav is None:
+            raise KeyError(f"cômodo '{comodo}' não existe no projeto")
+        com = pav.comodo(comodo)
+        assert com is not None
+        return c, com.tipo
+
+    def _resumo_referencia(self, r: t.Referencia, c: Conteudo) -> ReferenciaResumo:
+        paleta = [CorDaFoto.model_validate(x) for x in r.paleta]
+        analise = AnaliseFoto.model_validate(r.analise) if r.analise else None
+        dados = c.comodos.get(r.comodo)
+        moveis = dados.moveis if dados else []
+        cores = analise.cores if analise else cores_da_paleta(paleta)
+        nome = Path(r.nome).stem
+        variacao = variacao_da_foto(
+            r.comodo, f"Como a foto {nome}", cores, analise.moveis if analise else (), moveis,
+            descricao=(f"{analise.estilo}: {analise.descricao}" if analise
+                       else f"Cores tiradas da foto {r.nome}"),
+        )  # fmt: skip
+        return ReferenciaResumo(
+            id=r.id, comodo=r.comodo, nome=r.nome, tipo=r.tipo, tamanho=r.tamanho,
+            paleta=paleta, analise=analise, analisada_em=r.analisada_em, variacao=variacao,
+            sugestoes=sugestoes(moveis, analise) if analise else [],
+        )  # fmt: skip
+
+    def referencias(self, codigo: str, comodo: str) -> list[ReferenciaResumo]:
+        c, _ = self._comodo(codigo, comodo)
+        return [
+            self._resumo_referencia(r, c) for r in referencias.listar(self.sessao, codigo, comodo)
+        ]
+
+    def subir_referencia(
+        self, codigo: str, comodo: str, nome: str, dados: bytes
+    ) -> ReferenciaResumo:
+        """Guarda a foto (a mesma foto de novo não duplica) e copia para ``referencias/``."""
+        c, _ = self._comodo(codigo, comodo)
+        tipo = tipo_da_foto(dados)  # erro (422) se não for JPEG/PNG/WebP
+        paleta = [x.model_dump() for x in paleta_da_foto(dados)]
+        r, nova = referencias.guardar(self.sessao, codigo, comodo, nome, dados, tipo, paleta)
+        if nova and self.config.exportar:
+            referencias.gravar_arquivo(self.config.pasta_projetos / codigo, r)
+        log.info("foto de referência", projeto=codigo, comodo=comodo, nome=r.nome, nova=nova)
+        return self._resumo_referencia(r, c)
+
+    def referencia(self, codigo: str, id_: int) -> t.Referencia:
+        return referencias.obter(self.sessao, codigo, id_)
+
+    def apagar_referencia(self, codigo: str, id_: int) -> None:
+        r = referencias.obter(self.sessao, codigo, id_)
+        if self.config.exportar:
+            referencias.apagar_arquivo(self.config.pasta_projetos / codigo, r)
+        referencias.apagar(self.sessao, r)
+
+    def analisar_referencia(self, codigo: str, id_: int, cliente: Any = None) -> ReferenciaResumo:
+        """Pede a análise à IA de visão (serviço externo, custa por foto) e guarda."""
+        r = referencias.obter(self.sessao, codigo, id_)
+        c, tipo = self._comodo(codigo, r.comodo)
+        analise = visao.analisar(
+            r.dados, tipo, self.config.ia_chave, self.config.ia_modelo, cliente=cliente
+        )
+        referencias.salvar_analise(self.sessao, r, analise.model_dump(mode="json"))
+        return self._resumo_referencia(r, c)
+
+    def estado_ia(self) -> EstadoIa:
+        return EstadoIa(visao=bool(self.config.ia_chave), modelo=self.config.ia_modelo)
 
     # ------------------------------------------------------------ variações
 

@@ -24,6 +24,7 @@ from interiores_api.esquemas import (
     DefinirBancada,
     DefinirConstrucao,
     DividirParede,
+    EstadoIa,
     InfoRender,
     ItemHistorico,
     MedidaEstimada,
@@ -45,6 +46,7 @@ from interiores_api.esquemas import (
     Preferencias,
     ProjetoCompleto,
     RedimensionarMovel,
+    ReferenciaResumo,
     Renomear,
     ResultadoEdicao,
     ResumoProjeto,
@@ -74,7 +76,67 @@ projetos = APIRouter(prefix="/projetos", tags=["projetos"])
 planta = APIRouter(prefix="/projetos/{codigo}/pavimentos/{pavimento}", tags=["planta"])
 moveis = APIRouter(prefix="/projetos/{codigo}/comodos/{comodo}/moveis", tags=["móveis"])
 variacoes = APIRouter(prefix="/projetos/{codigo}/comodos/{comodo}/variacoes", tags=["cores"])
+referencias = APIRouter(prefix="/projetos/{codigo}", tags=["referências"])
 geral = APIRouter(tags=["catálogo"])
+
+
+# ---------------------------------------------------------------- fotos de referência
+
+
+@referencias.get("/comodos/{comodo}/referencias")
+def listar_referencias(svc: Svc, codigo: str, comodo: str) -> list[ReferenciaResumo]:
+    """Fotos de referência do cômodo, com a paleta, a variação parecida e (se analisada pela
+    IA) a análise e as sugestões para os móveis."""
+    return svc.referencias(codigo, comodo)
+
+
+@referencias.post(
+    "/comodos/{comodo}/referencias",
+    status_code=201,
+    openapi_extra={
+        "requestBody": {
+            "required": True,
+            "content": {
+                t: {"schema": {"type": "string", "format": "binary"}}
+                for t in ("image/jpeg", "image/png", "image/webp")
+            },
+        }
+    },
+)
+async def subir_referencia(
+    request: Request,
+    svc: Svc,
+    codigo: str,
+    comodo: str,
+    nome: Annotated[str, Query(min_length=1, max_length=200, description="Nome do arquivo.")],
+) -> ReferenciaResumo:
+    """Sobe uma foto (o corpo é a própria imagem: JPEG, PNG ou WebP, até 15 MB). A mesma foto
+    de novo não duplica."""
+    return svc.subir_referencia(codigo, comodo, nome, await request.body())
+
+
+@referencias.get("/referencias/{id_}/arquivo", response_class=Response)
+def arquivo_referencia(svc: Svc, codigo: str, id_: int) -> Response:
+    r = svc.referencia(codigo, id_)
+    return Response(r.dados, media_type=r.tipo, headers={"Cache-Control": "private, max-age=86400"})
+
+
+@referencias.delete("/referencias/{id_}", status_code=204)
+def apagar_referencia(svc: Svc, codigo: str, id_: int) -> None:
+    svc.apagar_referencia(codigo, id_)
+
+
+@referencias.post("/referencias/{id_}/analisar")
+def analisar_referencia(svc: Svc, codigo: str, id_: int) -> ReferenciaResumo:
+    """Manda a foto para a IA de visão (API da Claude: serviço externo, custa por foto) e
+    guarda a análise. 503 se a IA estiver desligada (sem ``ANTHROPIC_API_KEY``)."""
+    return svc.analisar_referencia(codigo, id_)
+
+
+@geral.get("/ia", tags=["referências"])
+def estado_ia(svc: Svc) -> EstadoIa:
+    """Se a análise de foto por IA está ligada, e com que modelo."""
+    return svc.estado_ia()
 
 
 @geral.get("/preferencias", tags=["preferências"])
