@@ -65,15 +65,7 @@ export function ListaProjetos({ aoAbrir }: { aoAbrir: (codigo: string) => void }
       <ul className="mb-8 grid gap-3 sm:grid-cols-2">
         {projetos.data?.map((p) => (
           <li key={p.codigo}>
-            <button
-              className="w-full rounded-lg border border-linha bg-superficie p-4 text-left shadow-sm hover:border-linha-forte"
-              onClick={() => aoAbrir(p.codigo)}
-            >
-              <div className="font-medium">{p.apelido ?? p.codigo}</div>
-              <div className="text-xs text-tinta-suave">
-                {p.codigo} · {p.imovel} · versão {p.versao}
-              </div>
-            </button>
+            <CartaoProjeto projeto={p} aoAbrir={aoAbrir} />
           </li>
         ))}
       </ul>
@@ -106,6 +98,194 @@ export function ListaProjetos({ aoAbrir }: { aoAbrir: (codigo: string) => void }
         </div>
         {erro && <p className="mt-2 text-sm text-erro">{erro}</p>}
       </form>
+    </div>
+  );
+}
+
+type Resumo = { codigo: string; versao: number; imovel: string; apelido?: string | null; rascunho?: boolean };
+
+const CODIGO_VALIDO = /^[a-z0-9][a-z0-9_-]*$/;
+
+/** Cartão de um projeto na lista: abrir, editar (nome e código) e excluir. */
+function CartaoProjeto({ projeto: p, aoAbrir }: { projeto: Resumo; aoAbrir: (codigo: string) => void }) {
+  const qc = useQueryClient();
+  const [modo, setModo] = useState<"ver" | "editar" | "excluir">("ver");
+  const [apelido, setApelido] = useState(p.apelido ?? "");
+  const [codigo, setCodigo] = useState(p.codigo);
+  const [confirmar, setConfirmar] = useState("");
+  const [ocupado, setOcupado] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+
+  function abrirModo(m: typeof modo) {
+    setApelido(p.apelido ?? "");
+    setCodigo(p.codigo);
+    setConfirmar("");
+    setErro(null);
+    setModo(m);
+  }
+
+  async function executar(acao: () => Promise<void>) {
+    setOcupado(true);
+    setErro(null);
+    try {
+      await acao();
+      await qc.invalidateQueries({ queryKey: ["projetos"] });
+      setModo("ver");
+    } catch (x) {
+      setErro((x as Error).message);
+      await qc.invalidateQueries({ queryKey: ["projetos"] });
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  const novoApelido = apelido.trim();
+  const mudouApelido = novoApelido !== (p.apelido ?? "");
+  const mudouCodigo = codigo !== p.codigo;
+  const codigoOk = CODIGO_VALIDO.test(codigo) && codigo.length <= 64;
+  /** Com rascunho aberto, salvar aqui levaria junto as mudanças do editor: não deixa. */
+  const bloqueado = !!p.rascunho;
+
+  function salvar(e: React.FormEvent) {
+    e.preventDefault();
+    void executar(async () => {
+      let versao = p.versao;
+      if (mudouApelido) {
+        // pela API toda edição vira rascunho; aqui não há rascunho aberto (ver ``bloqueado``),
+        // então salvar grava só a troca do nome
+        const r = await ou(
+          api.PATCH("/projetos/{codigo}/imovel", {
+            params: { path: { codigo: p.codigo }, query: { versao } },
+            body: { endereco_apelido: novoApelido || null },
+          }),
+        );
+        const s = await ou(
+          api.POST("/projetos/{codigo}/rascunho/salvar", {
+            params: { path: { codigo: p.codigo }, query: { versao: r.versao } },
+          }),
+        );
+        versao = s.versao;
+      }
+      if (mudouCodigo) {
+        await ou(
+          api.POST("/projetos/{codigo}/renomear", {
+            params: { path: { codigo: p.codigo }, query: { versao } },
+            body: { codigo },
+          }),
+        );
+      }
+    });
+  }
+
+  function excluir(e: React.FormEvent) {
+    e.preventDefault();
+    void executar(async () => {
+      await ou(
+        api.DELETE("/projetos/{codigo}", {
+          params: { path: { codigo: p.codigo }, query: { versao: p.versao, confirmar } },
+        }),
+      );
+    });
+  }
+
+  return (
+    <div className="rounded-lg border border-linha bg-superficie shadow-sm hover:border-linha-forte">
+      <div className="flex items-start gap-2 p-4">
+        <button className="min-w-0 flex-1 text-left" onClick={() => aoAbrir(p.codigo)}>
+          <div className="truncate font-medium">{p.apelido ?? p.codigo}</div>
+          <div className="text-xs text-tinta-suave">
+            {p.codigo} · {p.imovel} · versão {p.versao}
+            {p.rascunho && <span className="ml-1 font-semibold text-aviso">· mudanças não salvas</span>}
+          </div>
+        </button>
+        {modo === "ver" && (
+          <button className={btn("fantasma", "xs")} onClick={() => abrirModo("editar")} title="Editar nome e código">
+            Editar
+          </button>
+        )}
+      </div>
+
+      {modo === "editar" && (
+        <form onSubmit={salvar} className="flex flex-col gap-2 border-t border-linha p-4 text-sm">
+          {bloqueado && (
+            <p className="rounded-md bg-aviso-fundo p-2 text-aviso">
+              Este projeto tem mudanças não salvas. Abra o projeto e salve ou descarte antes de trocar o nome ou o
+              código.
+            </p>
+          )}
+          <label className="flex flex-col">
+            Nome
+            <input
+              className="rounded-md border px-1"
+              placeholder={p.codigo}
+              value={apelido}
+              onChange={(e) => setApelido(e.target.value)}
+              disabled={bloqueado}
+              autoFocus
+            />
+          </label>
+          <label className="flex flex-col">
+            Código
+            <input
+              className="rounded-md border px-1 font-mono"
+              value={codigo}
+              onChange={(e) => setCodigo(e.target.value.toLowerCase())}
+              disabled={bloqueado}
+            />
+            <span className="text-xs text-tinta-suave">
+              {codigoOk
+                ? "Letras minúsculas, números, - e _. Trocar o código renomeia a pasta do projeto."
+                : "Use só letras minúsculas, números, - e _ (começando por letra ou número)."}
+            </span>
+          </label>
+          <div className="flex flex-wrap items-center gap-2">
+            <button className={btn("primario", "sm")} disabled={ocupado || bloqueado || !codigoOk || (!mudouApelido && !mudouCodigo)}>
+              Salvar
+            </button>
+            <button type="button" className={btn("secundario", "sm")} onClick={() => setModo("ver")} disabled={ocupado}>
+              Cancelar
+            </button>
+            <button
+              type="button"
+              className={`${btn("fantasma", "sm")} ml-auto text-erro`}
+              onClick={() => abrirModo("excluir")}
+              disabled={ocupado}
+            >
+              Excluir projeto…
+            </button>
+          </div>
+          {erro && <p className="text-erro">{erro}</p>}
+        </form>
+      )}
+
+      {modo === "excluir" && (
+        <form onSubmit={excluir} className="flex flex-col gap-2 border-t border-linha bg-erro-fundo p-4 text-sm">
+          <p>
+            Isso apaga o projeto <strong>{p.apelido ?? p.codigo}</strong> do banco, com todo o histórico. A pasta com fotos e
+            croquis não é apagada: vai para <code>projetos/_apagados/</code>.
+          </p>
+          <label className="flex flex-col">
+            <span>
+              Para confirmar, digite <code className="font-semibold">{p.codigo}</code>
+            </span>
+            <input
+              className="rounded-md border px-1 font-mono"
+              value={confirmar}
+              onChange={(e) => setConfirmar(e.target.value)}
+              autoFocus
+            />
+          </label>
+          <div className="flex items-center gap-2">
+            <button className={btn("perigo", "sm")} disabled={ocupado || confirmar !== p.codigo}>
+              Excluir
+            </button>
+            <button type="button" className={btn("secundario", "sm")} onClick={() => setModo("ver")} disabled={ocupado}>
+              Cancelar
+            </button>
+          </div>
+          {erro && <p className="text-erro">{erro}</p>}
+        </form>
+      )}
     </div>
   );
 }

@@ -9972,6 +9972,12 @@
               }
             ],
             "title": "Apelido"
+          },
+          "rascunho": {
+            "type": "boolean",
+            "title": "Rascunho",
+            "description": "Há mudanças não salvas: salve ou descarte antes de renomear.",
+            "default": false
           }
         },
         "additionalProperties": false,

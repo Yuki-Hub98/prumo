@@ -3348,6 +3348,12 @@ export interface components {
             imovel: string;
             /** Apelido */
             apelido?: string | null;
+            /**
+             * Rascunho
+             * @description Há mudanças não salvas: salve ou descarte antes de renomear.
+             * @default false
+             */
+            rascunho?: boolean;
         };
         /** ResumoVersao */
         ResumoVersao: {

@@ -9,7 +9,10 @@ def test_imovel(api: TestClient) -> None:
     r = api.patch("/projetos/casa/imovel", params={"versao": 1},
                   json={"endereco_apelido": "casa da praia"})  # fmt: skip
     assert r.status_code == 200, r.text
-    assert api.get("/projetos").json()[0]["apelido"] == "casa da praia"
+    resumo = api.get("/projetos").json()[0]
+    assert resumo["apelido"] == "casa da praia" and resumo["rascunho"]  # edição da tela
+    api.post("/projetos/casa/rascunho/salvar", params={"versao": 2})
+    assert not api.get("/projetos").json()[0]["rascunho"]
 
 
 def test_pavimentos(api: TestClient, projetos: Path) -> None:

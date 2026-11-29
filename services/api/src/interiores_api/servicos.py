@@ -174,7 +174,11 @@ class Servico:
         linhas = self.sessao.scalars(select(t.Projeto).order_by(t.Projeto.codigo))
         return [
             ResumoProjeto(
-                codigo=p.codigo, versao=p.versao, imovel=p.imovel_tipo, apelido=p.endereco_apelido
+                codigo=p.codigo,
+                versao=p.versao,
+                imovel=p.imovel_tipo,
+                apelido=p.endereco_apelido,
+                rascunho=p.rascunho_desde is not None,
             )
             for p in linhas
         ]
