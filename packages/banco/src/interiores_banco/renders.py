@@ -72,6 +72,7 @@ def pedir(
     tamanho: tuple[int, int, int],
     vistas: list[str],
     escopo: str = "comodo",
+    decorar: bool = True,
 ) -> tuple[t.Render, bool]:
     """Cria o pedido (``na_fila``) ou devolve o que já está na fila/rodando igual.
 
@@ -93,6 +94,7 @@ def pedir(
             t.Render.versao_projeto == projeto.versao,
             t.Render.status.in_(ATIVOS),
             t.Render.vistas == vistas,
+            t.Render.decorar == decorar,
         )
     ).first()
     if igual is not None:
@@ -110,6 +112,7 @@ def pedir(
         amostras=amostras,
         imagens=imagens,
         vistas=vistas,
+        decorar=decorar,
         status="na_fila",
         versao_projeto=projeto.versao,
         estimativa_s=estimar_s(sessao, largura, altura, amostras, imagens),

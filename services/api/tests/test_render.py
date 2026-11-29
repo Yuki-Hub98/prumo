@@ -195,3 +195,11 @@ def test_apagar_todas_do_comodo(api: TestClient, fila: Any, engine: Any, tmp_pat
     assert [x["id"] for x in api.get("/projetos/casa/renders").json()] == [na_fila]
     assert not any(p.exists() for p in feitos)
     assert api.delete("/projetos/nao-existe/comodos/quarto/renders").status_code == 404
+
+
+def test_decorar(api: TestClient, fila: Any) -> None:
+    """Decoração ligada por padrão; com e sem são pedidos diferentes na fila."""
+    com = api.post(URL, json={"qualidade": "rascunho"}).json()
+    sem = api.post(URL, json={"qualidade": "rascunho", "decorar": False}).json()
+    assert com["decorar"] is True and sem["decorar"] is False
+    assert com["id"] != sem["id"] and fila.ids == [com["id"], sem["id"]]

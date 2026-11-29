@@ -320,6 +320,11 @@ class Render(Base):
         server_default=text("""'["perspectiva", "superior"]'::jsonb"""),
         comment="câmeras pedidas (perspectiva, porta, cama, canto-N, superior)",
     )
+    decorar: Mapped[bool] = mapped_column(
+        Boolean,
+        server_default=text("true"),
+        comment="cortina, tapete, quadros, planta e abajur só na foto",
+    )
     status: Mapped[str] = mapped_column(
         String(12), index=True, comment="na_fila | rodando | pronto | erro"
     )

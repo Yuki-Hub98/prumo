@@ -110,6 +110,13 @@ class PedidoRender(_Esquema):
         min_length=1,
         description="Câmeras (ver GET .../vistas): perspectiva, porta, cama, canto-N, superior.",
     )
+    decorar: bool = Field(
+        True,
+        description=(
+            "Cortina, tapete, quadros, planta, abajur e manta só na foto (não entram no "
+            "projeto). Um móvel do mesmo tipo no cômodo toma o lugar da peça automática."
+        ),
+    )
 
 
 class Prisma3D(_Esquema):
@@ -241,6 +248,7 @@ class InfoRender(_Esquema):
     variacao: str
     qualidade: str
     vistas: list[str]
+    decorar: bool
     status: Literal["na_fila", "rodando", "pronto", "erro"]
     progresso: float = Field(description="0 a 1")
     imagem_atual: int | None

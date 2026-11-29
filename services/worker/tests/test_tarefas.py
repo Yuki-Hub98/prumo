@@ -25,7 +25,7 @@ def test_render_pronto_com_progresso(banco: Engine, tmp_path: Path, monkeypatch:
 
     def falso(carregado: Any, saida: Path, comodo: str, variacao: str, **kw: Any) -> Any:
         assert carregado.projeto.projeto == "casa" and kw["largura"] == 800
-        assert kw["subpasta"] == "rascunho"
+        assert kw["subpasta"] == "rascunho" and kw["decorar"] is True  # padrão do pedido
         for i in (1, 2):
             kw["progresso"](gerar.Progresso(i, 2, 8, 16, 1.5))
             with sessao(banco) as s:

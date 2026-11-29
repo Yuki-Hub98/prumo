@@ -139,6 +139,7 @@ def _info(r: t.Render) -> InfoRender:
         variacao=r.variacao,
         qualidade=r.qualidade,
         vistas=list(r.vistas),
+        decorar=r.decorar,
         status=r.status,
         progresso=r.progresso,
         imagem_atual=r.imagem_atual,
@@ -614,7 +615,7 @@ class Servico:
         vistas = list(dict.fromkeys(pedido.vistas))  # sem repetidas, na ordem pedida
         r, novo = renders.pedir(
             self.sessao, codigo, comodo, pedido.variacao, pedido.qualidade,
-            QUALIDADES[pedido.qualidade], vistas,
+            QUALIDADES[pedido.qualidade], vistas, decorar=pedido.decorar,
         )  # fmt: skip
         if novo:
             self.sessao.commit()  # o worker precisa enxergar o pedido
