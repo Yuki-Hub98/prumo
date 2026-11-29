@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING, Annotated
+from typing import TYPE_CHECKING, Annotated, Any
 
 import typer
 from pydantic import ValidationError
@@ -685,18 +685,26 @@ def cmd_importar(
         bool, typer.Option("--forcar", help="Fica com os arquivos mesmo se o banco mudou.")
     ] = False,
 ) -> None:
-    """Traz para o banco o que foi editado direto nos arquivos de projetos/."""
-    from interiores_banco import arquivos
+    """Traz para o banco o que foi editado direto nos arquivos de projetos/ (e as fotos
+    postas em referencias/<cômodo>/)."""
+    from interiores_banco import arquivos, referencias
     from interiores_banco.conexao import sessao
+    from interiores_relatorios.foto import paleta, tipo_da_foto
+
+    def ler_foto(dados: bytes) -> tuple[str, list[dict[str, Any]]]:
+        return tipo_da_foto(dados), [c.model_dump() for c in paleta(dados)]
 
     _carregar(projetos / projeto)  # mensagens de erro de formato iguais às do validar
     try:
         with sessao(_engine()) as s:
             r = arquivos.importar(s, projetos / projeto, forcar)
+            fotos = referencias.importar_pasta(s, r.codigo, projetos / projeto, ler_foto)
     except arquivos.ConflitoDeSincronizacaoError as e:
         print(f"erro: {e}")
         raise typer.Exit(1) from e
     print(f"{r.codigo}: versão {r.versao}" + ("" if r.mudou else " (nada mudou)"))
+    for f in fotos:
+        print(f"  foto de referência nova: {f.comodo}/{f.nome}")
 
 
 @app.command("exportar")
