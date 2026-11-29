@@ -2,6 +2,7 @@
 
 import math
 from collections.abc import Callable
+from itertools import pairwise
 from typing import Any
 
 import pytest
@@ -211,19 +212,30 @@ def test_guarda_corpo() -> None:
     parede = box(-100, -600, 5000, -450)
     linhas = escadas.linhas_guarda_corpo(PAV, escada(), parede)
     assert len(linhas) == 1 and round(linhas[0].bounds[1]) == 450
-    # um trecho por degrau de cada lado, com a base no topo do degrau
-    trechos = escadas.guarda_corpo(PAV, escada(), Polygon())
+    # perfil: o piso sobe em degrau (ponto repetido); a linha dos bocéis sobe lisa, do 1º
+    # espelho na frente ao desnível na chegada
+    perfis = escadas.perfil_guarda_corpo(PAV, escada(), Polygon())
     calc = escadas.calcular(PAV, escada())
-    assert len(trechos) == 30 and {round(t.z) for t in trechos} == {
-        round(d.z) for d in calc.degraus
-    }
+    assert len(perfis) == 2
+    for perfil in perfis:
+        assert {round(q.piso) for q in perfil} == {round(d.z) for d in calc.degraus}
+        pontos = sorted(perfil, key=lambda q: q.x)
+        assert pontos[0].linha == pytest.approx(calc.espelho, abs=5)
+        assert pontos[-1].linha == pytest.approx(calc.desnivel, abs=5)
+        linha = sorted({(round(q.x), round(q.linha)) for q in perfil})
+        assert all(b[1] >= a[1] for a, b in pairwise(linha))  # nunca desce
+        mesmo_lugar = {(round(q.x), round(q.y)) for q in perfil}
+        assert len(perfil) == 2 * len(mesmo_lugar) - 2  # cada borda interna aparece 2 vezes
     # vão no andar de cima: em volta, menos a chegada; no piso (z = 0)
     vao = escadas.guarda_corpo_do_vao(PAV, escada(), Polygon())
     furo = escadas.furo(PAV, escada())
     assert furo is not None and all(t.z == 0 for t in vao)
     assert sum(t.linha.length for t in vao) == pytest.approx(furo.length - 900, abs=30)
     # desligado
-    assert escadas.guarda_corpo(PAV, escada(guarda_corpo=False), Polygon()) == []
+    assert escadas.perfil_guarda_corpo(PAV, escada(guarda_corpo=False), Polygon()) == []
+    # U e caracol também saem (patamar e degrau em leque)
+    for forma in ("U", "caracol"):
+        assert escadas.perfil_guarda_corpo(PAV, escada(forma=forma), Polygon())
     assert escadas.guarda_corpo_do_vao(PAV, escada(guarda_corpo=False), Polygon()) == []
 
 
