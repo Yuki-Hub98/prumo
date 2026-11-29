@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "comodo": "lavanderia",
+  "moveis": [
+    {
+      "id": "maquina",
+      "tipo": "maquina_lavar",
+      "modelo": "frontal",
+      "nome": "Máquina de lavar",
+      "centro": [
+        7600,
+        11200
+      ],
+      "rotacao": 90,
+      "largura": {
+        "valor": 600,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (máquina de lavar Frontal 11 kg (60 × 65))"
+      },
+      "profundidade": {
+        "valor": 650,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (máquina de lavar Frontal 11 kg (60 × 65))"
+      },
+      "altura": {
+        "valor": 850,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (máquina de lavar Frontal 11 kg (60 × 65))"
+      }
+    },
+    {
+      "id": "tanque",
+      "tipo": "tanque",
+      "modelo": "louca",
+      "nome": "Tanque",
+      "centro": [
+        7700,
+        10175
+      ],
+      "rotacao": 90,
+      "largura": {
+        "valor": 550,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (tanque Tanque de louça com coluna (55 × 45))"
+      },
+      "profundidade": {
+        "valor": 450,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (tanque Tanque de louça com coluna (55 × 45))"
+      },
+      "altura": {
+        "valor": 850,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (tanque Tanque de louça com coluna (55 × 45))"
+      }
+    }
+  ]
+}

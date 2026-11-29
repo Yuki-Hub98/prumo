@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "comodo": "varanda",
+  "moveis": [
+    {
+      "id": "mesa-varanda",
+      "tipo": "mesa",
+      "modelo": "4_lugares",
+      "nome": "Mesa da varanda",
+      "centro": [
+        1000,
+        1000
+      ],
+      "rotacao": 0,
+      "largura": {
+        "valor": 1200,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (mesa Jantar 4 lugares)"
+      },
+      "profundidade": {
+        "valor": 800,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (mesa Jantar 4 lugares)"
+      },
+      "altura": {
+        "valor": 750,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (mesa Jantar 4 lugares)"
+      }
+    },
+    {
+      "id": "pia-gourmet",
+      "tipo": "pia",
+      "modelo": "180",
+      "nome": "Bancada gourmet",
+      "centro": [
+        6150,
+        375
+      ],
+      "rotacao": 0,
+      "largura": {
+        "valor": 1800,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (pia (gabinete com bancada e cuba) Bancada 180 × 60)"
+      },
+      "profundidade": {
+        "valor": 600,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (pia (gabinete com bancada e cuba) Bancada 180 × 60)"
+      },
+      "altura": {
+        "valor": 900,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (pia (gabinete com bancada e cuba) Bancada 180 × 60)"
+      }
+    },
+    {
+      "id": "churrasqueira",
+      "tipo": "sob_medida",
+      "modelo": "padrao",
+      "nome": "Churrasqueira",
+      "centro": [
+        7450,
+        375
+      ],
+      "rotacao": 0,
+      "largura": {
+        "valor": 800,
+        "origem": "estimada",
+        "obs": "estimada: churrasqueira do desenho"
+      },
+      "profundidade": {
+        "valor": 600,
+        "origem": "estimada",
+        "obs": "estimada: churrasqueira do desenho"
+      },
+      "altura": {
+        "valor": 2000,
+        "origem": "estimada",
+        "obs": "estimada: churrasqueira com coifa"
+      }
+    },
+    {
+      "id": "cadeira-varanda-1",
+      "tipo": "cadeira",
+      "modelo": "padrao",
+      "nome": "Cadeira",
+      "centro": [
+        700,
+        1650
+      ],
+      "rotacao": 180,
+      "largura": {
+        "valor": 450,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      },
+      "profundidade": {
+        "valor": 500,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      },
+      "altura": {
+        "valor": 900,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      }
+    },
+    {
+      "id": "cadeira-varanda-2",
+      "tipo": "cadeira",
+      "modelo": "padrao",
+      "nome": "Cadeira",
+      "centro": [
+        700,
+        350
+      ],
+      "rotacao": 0,
+      "largura": {
+        "valor": 450,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      },
+      "profundidade": {
+        "valor": 500,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      },
+      "altura": {
+        "valor": 900,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      }
+    },
+    {
+      "id": "cadeira-varanda-3",
+      "tipo": "cadeira",
+      "modelo": "padrao",
+      "nome": "Cadeira",
+      "centro": [
+        1300,
+        1650
+      ],
+      "rotacao": 180,
+      "largura": {
+        "valor": 450,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      },
+      "profundidade": {
+        "valor": 500,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      },
+      "altura": {
+        "valor": 900,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      }
+    },
+    {
+      "id": "cadeira-varanda-4",
+      "tipo": "cadeira",
+      "modelo": "padrao",
+      "nome": "Cadeira",
+      "centro": [
+        1300,
+        350
+      ],
+      "rotacao": 0,
+      "largura": {
+        "valor": 450,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      },
+      "profundidade": {
+        "valor": 500,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      },
+      "altura": {
+        "valor": 900,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      }
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "comodo": "escritorio",
+  "moveis": [
+    {
+      "id": "mesa-1",
+      "tipo": "escrivaninha",
+      "modelo": "escritorio_140",
+      "nome": "Mesa 1",
+      "centro": [
+        3775,
+        9200
+      ],
+      "rotacao": 270,
+      "largura": {
+        "valor": 1400,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (escrivaninha / mesa de escritório Escritório 140 × 70)"
+      },
+      "profundidade": {
+        "valor": 700,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (escrivaninha / mesa de escritório Escritório 140 × 70)"
+      },
+      "altura": {
+        "valor": 750,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (escrivaninha / mesa de escritório Escritório 140 × 70)"
+      }
+    },
+    {
+      "id": "mesa-2",
+      "tipo": "escrivaninha",
+      "modelo": "escritorio_140",
+      "nome": "Mesa 2",
+      "centro": [
+        6275,
+        9900
+      ],
+      "rotacao": 90,
+      "largura": {
+        "valor": 1400,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (escrivaninha / mesa de escritório Escritório 140 × 70)"
+      },
+      "profundidade": {
+        "valor": 700,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (escrivaninha / mesa de escritório Escritório 140 × 70)"
+      },
+      "altura": {
+        "valor": 750,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (escrivaninha / mesa de escritório Escritório 140 × 70)"
+      }
+    },
+    {
+      "id": "poltrona",
+      "tipo": "poltrona",
+      "modelo": "padrao",
+      "nome": "Poltrona",
+      "centro": [
+        5450,
+        7700
+      ],
+      "rotacao": 0,
+      "largura": {
+        "valor": 800,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (poltrona Padrão (80 × 80))"
+      },
+      "profundidade": {
+        "valor": 800,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (poltrona Padrão (80 × 80))"
+      },
+      "altura": {
+        "valor": 900,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (poltrona Padrão (80 × 80))"
+      }
+    },
+    {
+      "id": "cadeira-1",
+      "tipo": "cadeira_escritorio",
+      "modelo": "padrao",
+      "nome": "Cadeira 1",
+      "centro": [
+        4475,
+        9200
+      ],
+      "rotacao": 90,
+      "largura": {
+        "valor": 620,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira de escritório Giratória com rodízios)"
+      },
+      "profundidade": {
+        "valor": 620,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira de escritório Giratória com rodízios)"
+      },
+      "altura": {
+        "valor": 1050,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira de escritório Giratória com rodízios)"
+      }
+    },
+    {
+      "id": "cadeira-2",
+      "tipo": "cadeira_escritorio",
+      "modelo": "padrao",
+      "nome": "Cadeira 2",
+      "centro": [
+        5575,
+        9900
+      ],
+      "rotacao": 270,
+      "largura": {
+        "valor": 620,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira de escritório Giratória com rodízios)"
+      },
+      "profundidade": {
+        "valor": 620,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira de escritório Giratória com rodízios)"
+      },
+      "altura": {
+        "valor": 1050,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cadeira de escritório Giratória com rodízios)"
+      }
+    }
+  ]
+}
