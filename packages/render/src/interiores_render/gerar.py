@@ -211,6 +211,7 @@ def renderizar(
     progresso: Callable[[Progresso], None] | None = None,
     subpasta: str | None = None,
     vistas: tuple[str, ...] = VISTAS_PADRAO,
+    decorar: bool = True,
 ) -> ResultadoRender:
     """Renderiza uma variação do cômodo (pula se a entrada e o gerador não mudaram).
 
@@ -229,6 +230,7 @@ def renderizar(
         altura,
         amostras,
         tuple(vistas),
+        decorar,
     )
     pasta = saida / carregado.projeto.projeto / pav.id / comodo / variacao
     if subpasta:

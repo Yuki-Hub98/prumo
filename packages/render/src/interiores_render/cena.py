@@ -46,8 +46,9 @@ from interiores_core.modelo import (
     Variacao,
 )
 from interiores_core.partes import ALTURA_MIN_CAIXA, CORPO, eh_cooktop, parte_da_peca
+from interiores_render import arredores, decoracao
 
-VERSAO_CENA = 23
+VERSAO_CENA = 24
 GUARDA_CORPO = 40
 """Largura do corrimão do guarda-corpo (mm)."""
 CORRIMAO = 50
@@ -56,7 +57,7 @@ AVISO_OBRA = "PRELIMINAR — NÃO USAR PARA OBRA"
 
 CORES_PADRAO = {
     "parede": "#EEEAE3",
-    "piso": "#A67C52",
+    "piso": "#B0906F",
     "teto": "#FAFAFA",
     "rodape": "#FFFFFF",
     "vidro": "#CFE6F2",
@@ -152,9 +153,24 @@ def textura_piso(comodo: Comodo) -> str:
     return "porcelanato" if comodo.tipo in PISO_FRIO else "madeira"
 
 
-LUZ_W_M2 = 3.0
-"""Luz de área no teto, por m² do cômodo (com ``view_transform`` Standard)."""
-ALTURA_OLHO = 1600
+LUZ_W_M2 = 2.5
+"""Luz de área no teto, por m² do cômodo (preenchimento; a luz do dia vem da janela)."""
+LUZ_FRACAO = 0.25
+"""Tamanho da luz do teto (fração do cômodo): menor = mais sombra e profundidade."""
+SOL_W_M2 = 4.0
+"""Sol (luz do dia) entrando pela janela; com o AgX os claros não estouram."""
+CEU = {"tipo": "ceu", "cor": "#E4EAF0", "alto": "#9DBBDB", "energia": 1.0}
+"""Céu de dia: claro no horizonte, azul no alto; é a luz suave que entra pela janela."""
+ALTURA_CAMERA = 1300
+"""Câmera de fotógrafo de imóvel: na altura do peito e nivelada (verticais retas)."""
+DESLOCAMENTO = -0.12
+SENSOR_MM = 36.0
+"""Largura do sensor da câmera do Blender (lente em mm sobre ela dá o ângulo de visão)."""
+PERTO = 1500
+"""Móvel alto a menos disto (mm) na frente da câmera tapa a foto."""
+PERTO_BAIXO = 800
+"""Móvel baixo (cama, sofá, mesa) a menos disto na maior parte do quadro: foto só de colchão."""
+"""Deslocamento vertical da lente (fração do quadro): mais piso na foto sem inclinar."""
 FOLGA_CAMERA = 400
 """Distância mínima (mm) da câmera da perspectiva até paredes, móveis e giro de porta."""
 
@@ -247,6 +263,7 @@ class _Cena:
         comodo: Comodo,
         variacao: Variacao | None,
         no_pavimento: bool = False,
+        decorar: bool = False,
     ) -> None:
         """``no_pavimento``: o cômodo é parte da cena do pavimento inteiro — nomes de
         piso, teto, rodapé e móveis levam o id do cômodo (não colidem com os vizinhos)."""
@@ -254,6 +271,12 @@ class _Cena:
         self.projeto = carregado.projeto
         self.comodo = comodo
         self.no_pavimento = no_pavimento
+        self.decorar = decorar
+        """Decoração automática só na foto (cortina, tapete, quadros...): ver ``decoracao``."""
+        self.decoracao: list[Polygon] = []
+        """Pegada no piso das peças da decoração (a câmera não fica dentro delas)."""
+        self._cache_altos: BaseGeometry | None = None
+        self._cache_baixos: BaseGeometry | None = None
         self.pe = (comodo.pe_direito or pav.pe_direito).valor
         util = geometria.poligono_util(pav, comodo)
         alvo = max(_poligonos(util), key=lambda g: g.area) if util is not None else None
@@ -1128,13 +1151,76 @@ class _Cena:
                 for ab in self.pav.aberturas
                 if isinstance(ab, Porta) and (g := geometria.giro_porta(self.pav, ab)) is not None
             ]
+            + [g.buffer(folga) for g in self.decoracao]
         )
         return self.util.buffer(-folga).difference(bloqueios)
 
+    @property
+    def _altos(self) -> BaseGeometry:
+        """Planta do que tapa a foto: móveis no piso mais altos que a câmera e o giro das
+        portas que abrem para dentro (guardada: a busca testa muitos pontos)."""
+        if self._cache_altos is None:
+            self._cache_altos = unary_union(
+                [
+                    geometria.poligono_movel(m)
+                    for m in self.moveis
+                    if m.ocupa_piso and m.altura.valor >= ALTURA_CAMERA
+                ]
+                # a folha aberta das portas que abrem para dentro (fica em algum ponto do giro)
+                + [
+                    g
+                    for ab in self.pav.aberturas
+                    if isinstance(ab, Porta)
+                    and ab.abre_para == self.comodo.id
+                    and (g := geometria.giro_porta(self.pav, ab)) is not None
+                ]
+            )
+        return self._cache_altos
+
+    @property
+    def _baixos(self) -> BaseGeometry:
+        """Planta dos móveis no piso de 30 cm até a altura da câmera (cama, sofá, mesa)."""
+        if self._cache_baixos is None:
+            self._cache_baixos = unary_union(
+                [
+                    geometria.poligono_movel(m)
+                    for m in self.moveis
+                    if m.ocupa_piso and 300 <= m.altura.valor < ALTURA_CAMERA
+                ]
+            )
+        return self._cache_baixos
+
+    def _visao_livre(
+        self, pos: tuple[float, float], alvo: tuple[float, float], lente: float,
+        baixos: bool = True,
+    ) -> bool:  # fmt: skip
+        """Nada tapando o quadro logo na frente da câmera: raios no ângulo de visão da lente;
+        no máximo 1 de 11 bate num móvel alto (ou folha de porta) a menos de ``PERTO``, e
+        no máximo metade num móvel baixo a menos de ``PERTO_BAIXO``."""
+        altos = self._altos
+        rasos = self._baixos if baixos else Polygon()
+        meia = math.atan(SENSOR_MM / 2 / lente) * 0.9
+        base = math.atan2(alvo[1] - pos[1], alvo[0] - pos[0])
+        n = 11
+        tapados = rentes = 0
+        for i in range(n):
+            a = base - meia + 2 * meia * i / (n - 1)
+            dx, dy = math.cos(a), math.sin(a)
+            if not altos.is_empty:
+                tapados += LineString([pos, (pos[0] + dx * PERTO, pos[1] + dy * PERTO)]).intersects(
+                    altos
+                )
+            if not rasos.is_empty:
+                perto = (pos[0] + dx * PERTO_BAIXO, pos[1] + dy * PERTO_BAIXO)
+                rentes += LineString([pos, perto]).intersects(rasos)
+        return tapados <= 1 and rentes <= n // 2
+
     def _ponto_livre(
-        self, desejado: tuple[float, float], alvo: tuple[float, float]
-    ) -> tuple[float, float] | None:
-        """O ponto livre mais perto de ``desejado`` no caminho até ``alvo`` (ou ``None``)."""
+        self, desejado: tuple[float, float], alvo: tuple[float, float], lente: float = 17,
+        baixos: bool = True,
+    ) -> tuple[float, float] | None:  # fmt: skip
+        """O ponto livre mais perto de ``desejado`` no caminho até ``alvo``, de onde a foto
+        não sai tapada por um móvel alto (ou ``None``)."""
         for folga in (250.0, 150.0):
             livre = self._livre(folga)
             for k in range(0, 21):  # anda de ``desejado`` em direção ao alvo
@@ -1142,19 +1228,29 @@ class _Cena:
                 y = desejado[1] + (alvo[1] - desejado[1]) * k / 20
                 if math.dist((x, y), alvo) < 900:
                     break
-                if livre.contains(Point(x, y)):
+                if livre.contains(Point(x, y)) and self._visao_livre((x, y), alvo, lente, baixos):
                     return (x, y)
         return None
 
-    def _olhando(self, nome: str, titulo: str, pos: tuple[float, float], alvo: tuple[float, float],
-                 lente: float = 14, z_alvo: float = 1000) -> dict[str, Any]:  # fmt: skip
+    def _olhando(
+        self,
+        nome: str,
+        titulo: str,
+        pos: tuple[float, float],
+        alvo: tuple[float, float],
+        lente: float = 17,
+        deslocamento: float = DESLOCAMENTO,
+    ) -> dict[str, Any]:
+        """Câmera nivelada (alvo na mesma altura): as paredes saem retas, como numa foto de
+        imóvel; o deslocamento da lente põe mais piso no quadro sem inclinar a câmera."""
         return {
             "nome": nome,
             "titulo": titulo,
             "tipo": "perspectiva",
-            "posicao": [round(pos[0], 1), round(pos[1], 1), ALTURA_OLHO],
-            "alvo": [round(alvo[0], 1), round(alvo[1], 1), z_alvo],
+            "posicao": [round(pos[0], 1), round(pos[1], 1), ALTURA_CAMERA],
+            "alvo": [round(alvo[0], 1), round(alvo[1], 1), ALTURA_CAMERA],
             "lente": lente,
+            "deslocamento": deslocamento,
         }
 
     def cameras_disponiveis(self) -> dict[str, dict[str, Any]]:
@@ -1180,8 +1276,12 @@ class _Cena:
                 for j in range(int((y1 - y0) / 100) + 1)
             ]
             longe = [g for g in grade if livre.contains(Point(g)) and math.dist(g, centro) >= 1500]
-            if longe:
-                pos = max(longe, key=lambda g: math.dist(g, centro))
+            longe.sort(key=lambda g: math.dist(g, centro), reverse=True)
+            achado = next((g for g in longe if self._visao_livre(g, centro, 17)), None)
+            if achado is None and longe:  # tudo tapado: fica o mais longe, como antes
+                achado = longe[0]
+            if achado is not None:
+                pos = achado
                 break
         vistas["perspectiva"] = self._olhando("perspectiva", "Perspectiva", pos, centro)
 
@@ -1195,7 +1295,11 @@ class _Cena:
             px = parede.inicio[0] + u[0] * meio + n[0] * s * 450
             py = parede.inicio[1] + u[1] * meio + n[1] * s * 450
             alvo = (c.x + (c.x - px) * 0.4, c.y + (c.y - py) * 0.4)
-            vistas["porta"] = self._olhando("porta", "Da porta", (px, py), alvo, lente=16)
+            # de quem entra; se um móvel alto tapa a foto, uns passos para dentro
+            onde = (px, py) if self._visao_livre((px, py), alvo, 18) else None
+            onde = onde or self._ponto_livre((px, py), alvo, lente=18)
+            if onde is not None:
+                vistas["porta"] = self._olhando("porta", "Da porta", onde, alvo, lente=18)
             break
 
         cama = next((m for m in self.moveis if m.tipo == "cama"), None)
@@ -1204,10 +1308,11 @@ class _Cena:
             d = cama.profundidade.valor / 2
             pe = (cama.centro[0] + fx * (d + 1300), cama.centro[1] + fy * (d + 1300))
             cabeceira = (cama.centro[0] - fx * d, cama.centro[1] - fy * d)
-            onde = self._ponto_livre(pe, cabeceira)
+            # a cama é o assunto: ela na frente não conta como foto tapada
+            onde = self._ponto_livre(pe, cabeceira, lente=22, baixos=False)
             if onde is not None:
                 vistas["cama"] = self._olhando("cama", "De frente para a cama", onde, cabeceira,
-                                               lente=18, z_alvo=700)  # fmt: skip
+                                               lente=22, deslocamento=-0.18)  # fmt: skip
 
         anel = list(orient(_maior_poligono(self.util) or Polygon(), 1.0).exterior.coords)[:-1]
         n_canto = 0
@@ -1258,12 +1363,13 @@ class _Cena:
             {
                 "tipo": "area",
                 "posicao": [c.x, c.y, self.pe - 30],
-                "tamanho": [(x1 - x0) * 0.6, (y1 - y0) * 0.6],
-                # calibrado para a cor escolhida aparecer na imagem (piso #9a7451 sai
-                # ~7% mais claro); 30 W/m² "lavava" tudo para tons pastel
+                "tamanho": [(x1 - x0) * LUZ_FRACAO, (y1 - y0) * LUZ_FRACAO],
+                # luz de teto menor que o cômodo: as paredes escurecem para os cantos e os
+                # móveis ganham volume (a do tamanho do cômodo deixava tudo chapado)
                 "energia": LUZ_W_M2 * area_m2,
             },
-            {"tipo": "sol", "direcao": self.direcao_sol(), "energia": 2.5},
+            {"tipo": "sol", "direcao": self.direcao_sol(), "energia": SOL_W_M2, "abertura": 2.0},
+            CEU,
         ]
 
     def direcao_sol(self) -> list[float]:
@@ -1446,6 +1552,13 @@ class _Feitio:
         inicio = -d + 75 + (2 * d) * 0.32  # o edredom cobre os 2/3 do pé, caindo pelos lados
         self.p("edredom", -w - 25, inicio, topo - 200, w + 25, d + 25, topo, edredom, 60)
         self.p("dobra", -w - 15, inicio, topo, w + 15, inicio + 200, topo + 35, edredom, 30)
+        if getattr(
+            self.cena, "decorar", False
+        ):  # manta no pé da cama, caindo pelos lados (só na foto)
+            manta = self.cena.material("deco-manta", decoracao.CORES_DECORACAO["manta"],
+                                       rugosidade=1.0, textura="tecido")  # fmt: skip
+            self.p("manta", -w - 45, d - 480, topo - 260, w + 45, d + 45, topo + 22, manta, 15,
+                   extras={"decoracao": "manta"})  # fmt: skip
         altura_cab = max(topo + 450, 1000.0)
         self.p("cabeceira", -w - 20, -d, base, w + 20, -d + 80, altura_cab, chanfro=35)
         n = 2 if self.m.largura.valor >= 1200 else 1
@@ -1954,11 +2067,13 @@ def montar_cena(
     altura: int = 1000,
     amostras: int = 96,
     vistas: tuple[str, ...] = ("perspectiva", "superior"),
+    decorar: bool = False,
 ) -> dict[str, Any]:
     """Cena do cômodo em JSON, pronta para o ``bpy_cena.py``.
 
     ``variacao``: nome de um arquivo em ``variacoes/<comodo>/``; ``None`` = cores padrão.
     ``vistas``: quais câmeras renderizar (ver :func:`vistas_do_comodo`).
+    ``decorar``: cortina, tapete, quadros, planta e abajur só na foto (ver ``decoracao``).
     """
     pav = carregado.projeto.pavimento_do_comodo(comodo)
     if pav is None:
@@ -1971,7 +2086,7 @@ def montar_cena(
         if var is None:
             disponiveis = ", ".join(sorted(carregado.variacoes.get(comodo, {}))) or "nenhuma"
             raise KeyError(f"variação '{variacao}' não existe para '{comodo}' ({disponiveis})")
-    cena = _Cena(carregado, pav, c, var)
+    cena = _Cena(carregado, pav, c, var, decorar=decorar)
     cena.piso_teto()
     cena.pilares()
     cena.paredes()
@@ -1980,6 +2095,12 @@ def montar_cena(
     cena.rodape()
     cena.moveis_()
     cena.luminarias()
+    if decorar:
+        cena.decoracao = decoracao.decorar(cena)
+    luzes_vizinhos: list[dict[str, Any]] = []
+    if vistas:  # foto (a cena da tela, sem vistas, fica só com o cômodo)
+        luzes_vizinhos = arredores.vizinhos(cena, carregado)
+        arredores.exterior(cena, casa=carregado.projeto.imovel.tipo == "casa")
     estimadas = carregado.estimadas(comodo)
     cameras = cena.cameras(vistas)
     for cam in cameras:
@@ -1996,7 +2117,7 @@ def montar_cena(
         "malhas": cena.malhas,
         "materiais": cena.materiais,
         "cameras": cameras,
-        "luzes": cena.luzes(),
+        "luzes": cena.luzes() + luzes_vizinhos,
         "aviso": f"{AVISO_OBRA} · {len(estimadas)} medida(s) estimada(s)" if estimadas else None,
         "saida": {"largura": largura, "altura": altura, "amostras": amostras},
     }
