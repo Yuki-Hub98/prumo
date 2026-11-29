@@ -74,6 +74,14 @@ export function useModelosProprios() {
   });
 }
 
+/** Portas e janelas guardadas como modelo próprio (valem para todos os projetos). */
+export function useModelosAberturas() {
+  return useQuery({
+    queryKey: ["modelos-aberturas"],
+    queryFn: () => ou(api.GET("/modelos-aberturas")),
+  });
+}
+
 /** Portas e janelas prontas (tipos e tamanhos comerciais). */
 export function useCatalogoAberturas() {
   return useQuery({

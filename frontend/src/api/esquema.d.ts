@@ -439,6 +439,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/projetos/{codigo}/pavimentos/{pavimento}/aberturas/de-modelo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Adicionar Abertura De Modelo
+         * @description Porta/janela igual a um modelo próprio, na parede e posição pedidas.
+         */
+        post: operations["adicionar_abertura_de_modelo_projetos__codigo__pavimentos__pavimento__aberturas_de_modelo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/projetos/{codigo}/pavimentos/{pavimento}/aberturas/{id_}": {
         parameters: {
             query?: never;
@@ -1130,6 +1150,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/modelos-aberturas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar Modelos Aberturas
+         * @description Portas e janelas guardadas como modelo próprio (valem para todos os projetos).
+         */
+        get: operations["listar_modelos_aberturas_modelos_aberturas_get"];
+        put?: never;
+        /**
+         * Criar Modelo Abertura
+         * @description Guarda uma porta/janela de um projeto (como está agora) como modelo próprio.
+         */
+        post: operations["criar_modelo_abertura_modelos_aberturas_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/modelos-aberturas/{codigo_modelo}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Apagar Modelo Abertura */
+        delete: operations["apagar_modelo_abertura_modelos_aberturas__codigo_modelo__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/catalogo/aberturas": {
         parameters: {
             query?: never;
@@ -1171,6 +1232,37 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AberturaDeModelo
+         * @description Porta/janela nova igual a um modelo próprio: só o lugar vem no pedido.
+         */
+        AberturaDeModelo: {
+            /**
+             * Modelo
+             * @description Código do modelo próprio de porta/janela.
+             */
+            modelo: string;
+            /** Id */
+            id: string;
+            /** Parede */
+            parede: string;
+            distancia_inicio: components["schemas"]["Medida"];
+            /**
+             * De
+             * @description Porta: cômodo de um lado (lado_a da parede).
+             */
+            de?: string | null;
+            /**
+             * Para
+             * @description Porta: cômodo do outro lado.
+             */
+            para?: string | null;
+            /**
+             * Abre Para
+             * @description Porta que gira: sem valor, para ``para``.
+             */
+            abre_para?: string | null;
+        };
         /** AberturaTela */
         AberturaTela: {
             /** Id */
@@ -2044,6 +2136,30 @@ export interface components {
             /** Obs */
             obs: string | null;
         };
+        /** ModeloAberturaResumo */
+        ModeloAberturaResumo: {
+            /** Codigo */
+            codigo: string;
+            /** Nome */
+            nome: string;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "porta" | "janela";
+            /** Largura */
+            largura: number;
+            /** Altura */
+            altura: number;
+            /** Peitoril */
+            peitoril?: number | null;
+            /** Folha */
+            folha?: string | null;
+            /** Descricao */
+            descricao: string;
+            /** Estimadas */
+            estimadas: number;
+        };
         /** ModeloJanela */
         ModeloJanela: {
             /** Id */
@@ -2405,6 +2521,20 @@ export interface components {
              * @default true
              */
             ajustar_lados?: boolean;
+        };
+        /**
+         * NovoModeloAbertura
+         * @description Guardar uma porta/janela de um projeto como modelo próprio.
+         */
+        NovoModeloAbertura: {
+            /** Projeto */
+            projeto: string;
+            /** Pavimento */
+            pavimento: string;
+            /** Abertura */
+            abertura: string;
+            /** Nome */
+            nome: string;
         };
         /**
          * NovoModeloProprio
@@ -4146,6 +4276,45 @@ export interface operations {
             };
         };
     };
+    adicionar_abertura_de_modelo_projetos__codigo__pavimentos__pavimento__aberturas_de_modelo_post: {
+        parameters: {
+            query: {
+                /** @description Versão do projeto que a tela estava vendo. */
+                versao: number;
+            };
+            header?: never;
+            path: {
+                codigo: string;
+                pavimento: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AberturaDeModelo"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoEdicao"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     remover_abertura_projetos__codigo__pavimentos__pavimento__aberturas__id___delete: {
         parameters: {
             query: {
@@ -5617,6 +5786,88 @@ export interface operations {
         };
     };
     apagar_modelo_proprio_modelos_proprios__codigo_modelo__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                codigo_modelo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_modelos_aberturas_modelos_aberturas_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModeloAberturaResumo"][];
+                };
+            };
+        };
+    };
+    criar_modelo_abertura_modelos_aberturas_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NovoModeloAbertura"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModeloAberturaResumo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apagar_modelo_abertura_modelos_aberturas__codigo_modelo__delete: {
         parameters: {
             query?: never;
             header?: never;
