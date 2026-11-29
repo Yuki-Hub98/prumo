@@ -451,7 +451,9 @@
       "categoria": "sentar",
       "simbolo": "cadeira",
       "lados_uso": [
-        "frente"
+        "costas",
+        "esquerda",
+        "direita"
       ],
       "assento": false,
       "modelos": [
