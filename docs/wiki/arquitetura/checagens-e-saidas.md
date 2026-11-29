@@ -49,7 +49,9 @@ são padrões configuráveis em `regras.toml`, não norma técnica.
 | Escada: espelho (`escada_espelho_min/max`) · piso (`escada_piso_min`) · 2 × espelho + piso (`escada_blondel_min/max`) · largura (`escada_largura_min`) | 160–190 · 250 · 600–650 · 800 mm | aviso |
 | Escada: fora do pavimento · desnível diferente da altura até o andar de cima · lance que não cabe · caracol com menos de `escada_altura_livre` entre uma volta e a de cima | 2100 mm | aviso |
 
-Os limites de escada ficam na seção `[geral]` do `regras.toml`.
+| Porta estreita: vão menor que o mínimo — geral (`porta_largura_min`), de banheiro/lavabo (`porta_banheiro_largura_min`) e de entrada, a que dá para fora (`porta_entrada_largura_min`) | 700 · 600 · 800 mm | aviso |
+
+Os limites de escada e de porta ficam na seção `[geral]` do `regras.toml`.
 
 ## Saídas
 

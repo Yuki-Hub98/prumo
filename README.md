@@ -389,6 +389,8 @@ O que não for medido entra como `estimada`, e os desenhos saem como preliminare
 - [x] **Andares empilhados** (3ª parte das Estruturas): no 3D, "Casa toda (andares)" com cada
       andar na cota do piso, laje entre eles e o vão da escada no piso de cima; "Mostrar até"
       esconde os de cima; o andar de cima mostra a escada chegando ("DESCE") na tela e no DXF
+- [x] **Largura mínima de porta**: aviso para vão menor que 70 cm (60 cm em banheiro/lavabo,
+      80 cm na porta de entrada), limites no `[geral]` do `regras.toml`
 - [ ] Render: fotos realistas do pavimento inteiro pela tela; variação de layout de móveis
 - [x] **Referência por foto** (pedido do usuário, 2026-11-19/20; IA decidida em 2026-11-28):
       subir fotos de referência do cômodo pela tela (ficam no banco e em
