@@ -132,6 +132,18 @@ class Caixa3D(_Esquema):
     extras: dict[str, str] = Field(default_factory=dict, description="movel e parte (pintura).")
 
 
+class Malha3D(_Esquema):
+    """Peça livre (corrimão inclinado): vértices em mm (z para cima) e faces com os índices
+    dos vértices em volta, vistas de fora."""
+
+    nome: str
+    vertices: list[tuple[float, float, float]]
+    faces: list[list[int]]
+    material: str
+    oculto_em: list[str] = Field(default_factory=list)
+    extras: dict[str, str] = Field(default_factory=dict, description="estrutura, pavimento...")
+
+
 class Material3D(_Esquema):
     cor: str
     rugosidade: float = 0.6
@@ -148,6 +160,7 @@ class Cena3D(_Esquema):
     versao: int = Field(description="Versão do projeto desta cena.")
     prismas: list[Prisma3D]
     caixas: list[Caixa3D]
+    malhas: list[Malha3D] = Field(default_factory=list)
     materiais: dict[str, Material3D]
     aviso: str | None = None
     andares: list[str] = Field(
