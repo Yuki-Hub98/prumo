@@ -1025,7 +1025,13 @@ export interface paths {
         get: operations["ver_render_renders__id___get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Apagar Render
+         * @description Tira o render da lista e apaga as imagens do disco (as que só ele mostrava).
+         *
+         *     Render na fila ou rodando não pode ser apagado (422).
+         */
+        delete: operations["apagar_render_renders__id___delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -5848,6 +5854,35 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["InfoRender"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apagar_render_renders__id___delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

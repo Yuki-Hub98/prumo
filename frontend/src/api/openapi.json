@@ -4109,6 +4109,40 @@
             }
           }
         }
+      },
+      "delete": {
+        "tags": [
+          "render"
+        ],
+        "summary": "Apagar Render",
+        "description": "Tira o render da lista e apaga as imagens do disco (as que só ele mostrava).\n\nRender na fila ou rodando não pode ser apagado (422).",
+        "operationId": "apagar_render_renders__id___delete",
+        "parameters": [
+          {
+            "name": "id_",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id "
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/renders/{id_}/imagens/{nome}": {
