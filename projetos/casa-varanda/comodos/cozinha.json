@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "comodo": "cozinha",
+  "moveis": [
+    {
+      "id": "geladeira",
+      "tipo": "geladeira",
+      "modelo": "duplex",
+      "nome": "Geladeira",
+      "centro": [
+        7565,
+        2650
+      ],
+      "rotacao": 90,
+      "largura": {
+        "valor": 700,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (geladeira Duplex (70 × 72 × 180))"
+      },
+      "profundidade": {
+        "valor": 720,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (geladeira Duplex (70 × 72 × 180))"
+      },
+      "altura": {
+        "valor": 1800,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (geladeira Duplex (70 × 72 × 180))"
+      }
+    },
+    {
+      "id": "fogao",
+      "tipo": "fogao",
+      "modelo": "cooktop",
+      "nome": "Cooktop",
+      "centro": [
+        7665,
+        4000
+      ],
+      "rotacao": 90,
+      "largura": {
+        "valor": 600,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (fogão / cooktop Cooktop de indução (60 × 52, na bancada))"
+      },
+      "profundidade": {
+        "valor": 520,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (fogão / cooktop Cooktop de indução (60 × 52, na bancada))"
+      },
+      "altura": {
+        "valor": 60,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (fogão / cooktop Cooktop de indução (60 × 52, na bancada))"
+      },
+      "elevacao": {
+        "valor": 900,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (fogão / cooktop Cooktop de indução (60 × 52, na bancada))"
+      }
+    },
+    {
+      "id": "pia",
+      "tipo": "pia",
+      "modelo": "150",
+      "nome": "Pia",
+      "centro": [
+        7650,
+        5450
+      ],
+      "rotacao": 90,
+      "largura": {
+        "valor": 1500,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (pia (gabinete com bancada e cuba) Gabinete 150 × 55)"
+      },
+      "profundidade": {
+        "valor": 550,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (pia (gabinete com bancada e cuba) Gabinete 150 × 55)"
+      },
+      "altura": {
+        "valor": 900,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (pia (gabinete com bancada e cuba) Gabinete 150 × 55)"
+      }
+    }
+  ]
+}

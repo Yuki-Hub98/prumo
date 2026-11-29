@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "comodo": "banho-1",
+  "moveis": [
+    {
+      "id": "box-banho-1",
+      "tipo": "box",
+      "modelo": "90x90",
+      "nome": "Box",
+      "centro": [
+        585,
+        12980
+      ],
+      "rotacao": 180,
+      "largura": {
+        "valor": 1020,
+        "origem": "projeto",
+        "obs": "cota da planta img_3 (usuário, 2026-11-29): box 1,02 × 1,05; antes: 900 mm (estimada)"
+      },
+      "profundidade": {
+        "valor": 1050,
+        "origem": "projeto",
+        "obs": "cota da planta img_3 (usuário, 2026-11-29): box 1,02 × 1,05; antes: 900 mm (estimada)"
+      },
+      "altura": {
+        "valor": 1900,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (box do chuveiro 90 × 90)"
+      }
+    },
+    {
+      "id": "vaso-banho-1",
+      "tipo": "vaso",
+      "modelo": "acoplada",
+      "nome": "Vaso",
+      "centro": [
+        1285,
+        13180
+      ],
+      "rotacao": 180,
+      "largura": {
+        "valor": 370,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (vaso sanitário Com caixa acoplada (37 × 65))"
+      },
+      "profundidade": {
+        "valor": 650,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (vaso sanitário Com caixa acoplada (37 × 65))"
+      },
+      "altura": {
+        "valor": 780,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (vaso sanitário Com caixa acoplada (37 × 65))"
+      }
+    },
+    {
+      "id": "lavatorio-banho-1",
+      "tipo": "lavatorio",
+      "modelo": "60",
+      "nome": "Lavatório",
+      "centro": [
+        1700,
+        11925
+      ],
+      "rotacao": 90,
+      "largura": {
+        "valor": 450,
+        "origem": "estimada",
+        "obs": "estimada: lavatório de 45 cm (banheiro de 1,85)"
+      },
+      "profundidade": {
+        "valor": 450,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (lavatório (gabinete com cuba) Gabinete 60 × 45)"
+      },
+      "altura": {
+        "valor": 850,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (lavatório (gabinete com cuba) Gabinete 60 × 45)"
+      }
+    }
+  ]
+}
