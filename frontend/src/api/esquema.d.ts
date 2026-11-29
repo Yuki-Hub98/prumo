@@ -828,7 +828,11 @@ export interface paths {
          * @description Põe o render na fila; acompanhe por ``GET /renders/{id}`` (progresso e tempo).
          */
         post: operations["pedir_render_projetos__codigo__comodos__comodo__renders_post"];
-        delete?: never;
+        /**
+         * Apagar Renders Comodo
+         * @description Apaga todas as imagens do cômodo (todas as variações). Na fila/rodando ficam.
+         */
+        delete: operations["apagar_renders_comodo_projetos__codigo__comodos__comodo__renders_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3322,6 +3326,19 @@ export interface components {
             /** Sugestoes */
             sugestoes?: components["schemas"]["Sugestao"][];
         };
+        /** RendersApagados */
+        RendersApagados: {
+            /**
+             * Apagados
+             * @description Renders tirados da lista (imagens apagadas do disco).
+             */
+            apagados: number;
+            /**
+             * Em Andamento
+             * @description Na fila ou rodando: ficaram (espere terminar).
+             */
+            em_andamento: number;
+        };
         /** Renomear */
         Renomear: {
             /** Codigo */
@@ -5521,6 +5538,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InfoRender"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apagar_renders_comodo_projetos__codigo__comodos__comodo__renders_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                codigo: string;
+                comodo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RendersApagados"];
                 };
             };
             /** @description Validation Error */

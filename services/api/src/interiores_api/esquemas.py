@@ -227,6 +227,11 @@ class Vista(_Esquema):
     titulo: str
 
 
+class RendersApagados(_Esquema):
+    apagados: int = Field(description="Renders tirados da lista (imagens apagadas do disco).")
+    em_andamento: int = Field(description="Na fila ou rodando: ficaram (espere terminar).")
+
+
 class InfoRender(_Esquema):
     id: int
     escopo: Literal["comodo", "pavimento"] = Field(

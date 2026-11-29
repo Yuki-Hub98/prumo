@@ -147,6 +147,23 @@ def listar(
     return list(sessao.scalars(consulta))
 
 
+def do_comodo(sessao: Session, codigo: str, comodo: str) -> list[t.Render]:
+    """Todos os pedidos (não apagados) do cômodo, sem o limite da lista."""
+    return list(
+        sessao.scalars(
+            select(t.Render)
+            .join(t.Projeto)
+            .where(
+                t.Projeto.codigo == codigo,
+                t.Render.escopo == "comodo",
+                t.Render.comodo == comodo,
+                t.Render.status != APAGADO,
+            )
+            .order_by(t.Render.id)
+        )
+    )
+
+
 def apagar(sessao: Session, r: t.Render) -> list[str]:
     """Tira o pedido da lista (status ``apagado``; a linha fica para a estimativa).
 

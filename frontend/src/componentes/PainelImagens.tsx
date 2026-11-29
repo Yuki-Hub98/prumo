@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { URL_API, type InfoRender } from "../api/cliente";
 import { ultimasImagens } from "../comparar";
 import { btn } from "../estilo";
-import { useApagarRender, useEstimativas, usePedirRender, useRenders, useVariacoes, useVistas } from "../dados";
+import { useApagarRender, useApagarRendersComodo, useEstimativas, usePedirRender, useRenders, useVariacoes, useVistas } from "../dados";
 import { Comparador } from "./Comparador";
 import { formatarTempo } from "../tempo";
 import { alternar, guardar, lembrar, vistaDaImagem, vistasValidas } from "../vistas";
@@ -108,6 +108,9 @@ export function PainelImagens({ codigo, comodo, variacao }: { codigo: string; co
   ]);
   const comImagem = Object.keys(ultimasImagens(lista)).length;
   const [comparando, setComparando] = useState(false);
+  const apagarTodas = useApagarRendersComodo(codigo, comodo);
+  const [confirmandoTodas, setConfirmandoTodas] = useState(false);
+  const apagaveis = lista.filter((r) => r.status === "pronto" || r.status === "erro").length;
   const botao = "flex-1 rounded-md border border-linha-forte bg-superficie px-2 py-1 text-sm hover:bg-superficie-2 disabled:cursor-not-allowed disabled:opacity-45";
   return (
     <section className="border-b border-linha p-3">
@@ -155,6 +158,42 @@ export function PainelImagens({ codigo, comodo, variacao }: { codigo: string; co
       </button>
       {comparando && (
         <Comparador renders={lista} nomes={nomesVariacoes} titulos={titulos} aoFechar={() => setComparando(false)} />
+      )}
+      {apagaveis > 0 && (
+        <div className="mb-2 flex items-center justify-end gap-1 text-xs">
+          {confirmandoTodas ? (
+            <>
+              <span className="mr-auto text-tinta-suave">Apagar todas as imagens deste cômodo (todas as variações)?</span>
+              <button
+                className={btn("perigo", "xs")}
+                disabled={apagarTodas.isPending}
+                onClick={() => apagarTodas.mutate(undefined, { onSuccess: () => setConfirmandoTodas(false) })}
+              >
+                Apagar todas
+              </button>
+              <button
+                className={btn("secundario", "xs")}
+                disabled={apagarTodas.isPending}
+                onClick={() => setConfirmandoTodas(false)}
+              >
+                Cancelar
+              </button>
+            </>
+          ) : (
+            <button className={btn("fantasma", "xs")} onClick={() => setConfirmandoTodas(true)}>
+              Apagar todas
+            </button>
+          )}
+        </div>
+      )}
+      {apagarTodas.error && <p className="mb-2 text-xs text-erro">{apagarTodas.error.message}</p>}
+      {apagarTodas.data && apagarTodas.data.em_andamento > 0 && (
+        <p className="mb-2 text-xs text-tinta-suave">
+          {apagarTodas.data.em_andamento === 1
+            ? "1 pedido ainda está na fila ou rodando e ficou"
+            : `${apagarTodas.data.em_andamento} pedidos ainda estão na fila ou rodando e ficaram`}{" "}
+          (espere terminar para apagar).
+        </p>
       )}
       <ul className="space-y-2">
         {lista.slice(0, 6).map((r) => (

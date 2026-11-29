@@ -170,3 +170,28 @@ def test_apagar_render(api: TestClient, fila: Any, engine: Any, tmp_path: Path) 
     assert not pasta.exists()  # nada mais aponta para a pasta: cache e pasta vazia saem
     assert api.get("/projetos/casa/renders").json() == []
     assert api.get("/renders/estimativas").json()["rascunho"] == 9.5  # histórico mantido
+
+
+def test_apagar_todas_do_comodo(api: TestClient, fila: Any, engine: Any, tmp_path: Path) -> None:
+    """Apaga as de todas as variações do cômodo; o que está na fila fica."""
+    feitos = []
+    for qualidade, vistas in (("rascunho", ["perspectiva"]), ("final", ["superior"])):
+        pasta = tmp_path / qualidade
+        pasta.mkdir()
+        rid = api.post(URL, json={"qualidade": qualidade, "vistas": vistas}).json()["id"]
+        nomes = [f"render-{v}.png" for v in vistas]
+        for n in [*nomes, "render.json"]:
+            (pasta / n).write_bytes(b"x")
+        with sessao(engine) as s:
+            r = renders.obter(s, rid)
+            renders.comecar(s, r)
+            renders.concluir(s, r, str(pasta), nomes, 9.5, False)
+        feitos.append(pasta)
+    na_fila = api.post(URL, json={"qualidade": "rascunho", "vistas": ["superior"]}).json()["id"]
+
+    r = api.delete(URL)
+    assert r.status_code == 200, r.text
+    assert r.json() == {"apagados": 2, "em_andamento": 1}
+    assert [x["id"] for x in api.get("/projetos/casa/renders").json()] == [na_fila]
+    assert not any(p.exists() for p in feitos)
+    assert api.delete("/projetos/nao-existe/comodos/quarto/renders").status_code == 404

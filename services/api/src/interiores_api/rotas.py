@@ -47,6 +47,7 @@ from interiores_api.esquemas import (
     ProjetoCompleto,
     RedimensionarMovel,
     ReferenciaResumo,
+    RendersApagados,
     Renomear,
     ResultadoEdicao,
     ResumoProjeto,
@@ -710,6 +711,12 @@ def pedir_render_pavimento(
 ) -> InfoRender:
     """Modelo 3D do pavimento inteiro (todos os cômodos, teto cortado) na fila."""
     return svc.pedir_render_pavimento(codigo, pavimento, pedido)
+
+
+@render.delete("/projetos/{codigo}/comodos/{comodo}/renders")
+def apagar_renders_comodo(svc: Svc, codigo: str, comodo: str) -> RendersApagados:
+    """Apaga todas as imagens do cômodo (todas as variações). Na fila/rodando ficam."""
+    return svc.apagar_renders_comodo(codigo, comodo)
 
 
 @render.get("/projetos/{codigo}/renders")
