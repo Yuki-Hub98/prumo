@@ -268,7 +268,8 @@ _ITENS = (
         nome="Cadeira",
         categoria=Categoria.SENTAR,
         simbolo=Simbolo.CADEIRA,
-        lados_uso=("frente",),
+        # como a de escritório: a frente fica virada para a mesa; puxa-se por trás ou pelo lado
+        lados_uso=("costas", "esquerda", "direita"),
         modelos=(
             _m("padrao", "Padrão (45 × 50)", 450, 500, 900),
             _m("escritorio", "Escritório (65 × 65)", 650, 650, 1100),
