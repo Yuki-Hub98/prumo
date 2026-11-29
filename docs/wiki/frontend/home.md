@@ -308,6 +308,13 @@ chute e entra em "Falta medir"). **Apagar modelo** tira da lista sem mexer nos m
 colocados. Os modelos ficam no banco (por enquanto valem para todos; com login, cada pessoa
 terá os seus).
 
+**Portas e janelas** também: no painel da porta/janela (Editar planta), **Salvar como modelo**
+guarda tudo menos o lugar (parede, posição e os cômodos dos lados) — medidas, folha, estilo,
+pivô, guarnição, tipo de janela, folhas e veneziana. Em **+ Porta** / **+ Janela**, o modelo
+aparece em "Modelo pronto → Meus modelos": só a distância do início é perguntada (e, na porta
+que gira, para onde abre); as medidas vêm com a origem que tinham. **Apagar este modelo** tira
+da lista sem mexer nas já colocadas.
+
 ## Andares
 
 No topo, a lista mostra o andar aberto; **+ Andar** cria um andar novo (sobrado, mezanino):
