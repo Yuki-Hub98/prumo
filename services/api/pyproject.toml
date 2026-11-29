@@ -13,6 +13,7 @@ dependencies = [
     "interiores-render",
     "interiores-relatorios",
     "interiores-cad",
+    "anthropic>=2.14.0",
 ]
 
 [build-system]
