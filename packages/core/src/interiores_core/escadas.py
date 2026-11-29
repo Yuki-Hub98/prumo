@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
+from itertools import pairwise
 
 from shapely import LineString, Point, Polygon
 from shapely.affinity import rotate, translate
@@ -215,9 +216,20 @@ class TrechoGuardaCorpo:
     linha: LineString
     """Na planta (coordenadas do pavimento)."""
     z: float
-    """Base (mm do piso do pavimento): topo do degrau embaixo; 0 em volta do vão."""
-    subida: float = 0.0
-    """Escada: o espelho (o corrimão deste trecho desce até emendar no do degrau de baixo)."""
+    """Base (mm do piso do pavimento): 0 em volta do vão."""
+
+
+@dataclass(frozen=True)
+class PontoPerfil:
+    """Um ponto do guarda-corpo ao longo do lado da escada."""
+
+    x: float
+    y: float
+    piso: float
+    """Topo do degrau embaixo (mm): o vidro nasce aqui (acompanha os degraus)."""
+    linha: float
+    """Linha dos bocéis (mm): sobe sem degrau de um bocel ao seguinte; o corrimão fica
+    ``ALTURA_GUARDA_CORPO`` acima dela."""
 
 
 def _linhas(g: BaseGeometry) -> list[LineString]:
@@ -258,18 +270,55 @@ def linhas_guarda_corpo(pav: Pavimento, e: Escada, paredes: BaseGeometry) -> lis
     return _linhas(_livre(calcular(pav, e), paredes)) if e.guarda_corpo else []
 
 
-def guarda_corpo(pav: Pavimento, e: Escada, paredes: BaseGeometry) -> list[TrechoGuardaCorpo]:
-    """Guarda-corpo da escada: em volta dela, menos onde encosta em parede, a frente do 1º
-    degrau e a chegada; um trecho por degrau, com a base no topo dele."""
+def perfil_guarda_corpo(
+    pav: Pavimento, e: Escada, paredes: BaseGeometry
+) -> list[list[PontoPerfil]]:
+    """Guarda-corpo da escada em perfil, um por lado aberto (o mesmo de
+    :func:`linhas_guarda_corpo`).
+
+    Em cada degrau, a linha dos bocéis vai do topo dele (na borda com o de baixo) ao topo do
+    seguinte (na borda com ele), proporcional à distância das duas bordas; no patamar, sobe um
+    espelho de ponta a ponta. Onde muda de degrau o perfil repete o ponto com o piso novo
+    (o vidro sobe em degrau; o corrimão segue liso).
+    """
     if not e.guarda_corpo:
         return []
     calc = calcular(pav, e)
-    livre = _livre(calc, paredes)
-    trechos: list[TrechoGuardaCorpo] = []
-    for d in calc.degraus:
-        for linha in _linhas(livre.intersection(d.poligono.buffer(2, join_style="mitre"))):
-            trechos.append(TrechoGuardaCorpo(linha, d.z, calc.espelho))
-    return trechos
+    ds = calc.degraus
+    antes: list[BaseGeometry] = [_lado_perto(ds[0].poligono, calc.caminho[0])]
+    antes += [d.poligono for d in ds[:-1]]
+    depois: list[BaseGeometry] = [d.poligono for d in ds[1:]]
+    depois.append(_lado_perto(ds[-1].poligono, calc.caminho[-1]))
+
+    def degrau_em(p: Point) -> int:
+        return min(range(len(ds)), key=lambda i: ds[i].poligono.distance(p))
+
+    def linha_em(p: Point, i: int) -> float:
+        a, b = antes[i].distance(p), depois[i].distance(p)
+        return ds[i].z + (a / (a + b) if a + b > 0 else 0.0) * calc.espelho
+
+    cantos = [Point(c) for d in ds for c in d.poligono.exterior.coords]
+    perfis: list[list[PontoPerfil]] = []
+    for linha in _linhas(_livre(calc, paredes)):
+        # pontos da linha + os cantos de degrau em cima dela (onde muda de degrau), em ordem
+        cortes = [Point(c) for c in linha.coords]
+        cortes += [c for c in cantos if linha.distance(c) < 2]
+        ss = sorted({round(linha.project(c), 1) for c in cortes})
+        perfil: list[PontoPerfil] = []
+        for s0, s1 in pairwise(ss):
+            if s1 - s0 < 1:
+                continue
+            i = degrau_em(linha.interpolate((s0 + s1) / 2))
+            for s in (s0, s1):
+                p = linha.interpolate(s)
+                ponto = PontoPerfil(p.x, p.y, ds[i].z, linha_em(p, i))
+                if not perfil or (perfil[-1].x, perfil[-1].y, perfil[-1].piso) != (
+                    ponto.x, ponto.y, ponto.piso
+                ):  # fmt: skip
+                    perfil.append(ponto)
+        if len(perfil) >= 2:
+            perfis.append(perfil)
+    return perfis
 
 
 def guarda_corpo_do_vao(

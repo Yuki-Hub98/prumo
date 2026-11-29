@@ -744,27 +744,63 @@ def test_pivotante_guarnicao_e_veneziana(copia: Path) -> None:
 
 
 def test_guarda_corpo_na_escada_e_no_vao(copia: Path) -> None:
-    """Escada: painéis de 1,10 m em cima de cada degrau nos lados abertos; no andar de cima,
-    em volta do vão, do piso a 1,10 m."""
+    """Escada: vidro nascendo no topo de cada degrau e corrimão inclinado a 1,10 m da linha
+    dos bocéis; no andar de cima, em volta do vão, do piso a 1,10 m."""
     c = carregar(_dois_andares(copia))
-    terreo = montar_cena_pavimento(c, "terreo")["prismas"]
+    terreo = montar_cena_pavimento(c, "terreo")
+    malhas = {m["nome"]: m for m in terreo["malhas"]}
     vidros = [
-        p
-        for p in terreo
-        if p["nome"].startswith("guarda-corpo-esc-") and p["nome"].endswith("-vidro")
+        m for n, m in malhas.items() if n.startswith("guarda-corpo-esc-") and n.endswith("-vidro")
     ]
-    corrimaos = [
-        p
-        for p in terreo
-        if p["nome"].startswith("guarda-corpo-esc-") and p["nome"].endswith("-corrimao")
+    barras = [
+        m
+        for n, m in malhas.items()
+        if n.startswith("guarda-corpo-esc-") and n.endswith("-corrimao")
     ]
-    degraus = {round(p["z1"]) for p in terreo if p["nome"].startswith("degrau-esc-")}
-    assert vidros and len(vidros) == len(corrimaos)
-    assert {round(p["z0"]) for p in vidros} <= degraus  # o vidro nasce no topo do degrau
-    assert all(p["material"] == "vidro" for p in vidros)
-    assert all(
-        c["z1"] - v["z0"] == pytest.approx(1100) for v, c in zip(vidros, corrimaos, strict=True)
-    )
-    cima = montar_cena_pavimento(c, "superior")["prismas"]
-    vao = [p for p in cima if p["nome"].startswith("guarda-corpo-vao-esc-")]
-    assert vao and min(p["z0"] for p in vao) == 0 and max(p["z1"] for p in vao) == 1100
+    assert vidros and len(vidros) == len(barras)
+    degraus = {round(p["z1"]) for p in terreo["prismas"] if p["nome"].startswith("degrau-esc-")}
+    # a base do vidro (vértices de baixo, de 4 em 4: os 2 primeiros) é o topo de um degrau
+    bases = {round(v[2]) for m in vidros for k, v in enumerate(m["vertices"]) if k % 4 < 2}
+    assert bases <= degraus
+    for b in barras:  # corrimão: 5 cm de altura e sobe ao longo do lance (inclinado)
+        vs = b["vertices"]
+        assert all(
+            vs[k + 2][2] - vs[k][2] == pytest.approx(50, abs=0.2) for k in range(0, len(vs), 4)
+        )
+        assert max(v[2] for v in vs) - min(v[2] for v in vs) > 1000
+    assert all(m["material"] == "vidro" for m in vidros)
+    cima = montar_cena_pavimento(c, "superior")["malhas"]
+    vao = [m for m in cima if m["nome"].startswith("guarda-corpo-vao-esc-")]
+    zs = {round(v[2]) for m in vao for v in m["vertices"]}
+    assert vao and zs == {0, 1050, 1100}
+    casa = montar_cena_casa(c)
+    assert any(m["extras"]["pavimento"] == "superior" and m["vertices"][0][2] >= 2720
+               for m in casa["malhas"] if m["nome"].startswith("guarda-corpo-vao"))  # fmt: skip
+
+
+def test_lamina_fechada_e_virada_para_fora() -> None:
+    from interiores_render.cena import _lamina
+
+    # sobe em degrau no meio (dois pontos no mesmo lugar) e dobra 90°
+    pts = [(0, 0, 0, 1000), (500, 0, 0, 1100), (500, 0, 200, 1100), (500, 500, 200, 1200)]
+    verts, faces = _lamina(pts, 40)
+    arestas: dict[tuple[int, int], int] = {}
+    for f in faces:
+        for a, b in zip(f, f[1:] + f[:1], strict=True):
+            arestas[(a, b)] = arestas.get((a, b), 0) + 1
+    # fechada e coerente: cada aresta aparece uma vez em cada sentido
+    assert all(arestas.get((b, a)) == n for (a, b), n in arestas.items())
+    # volume pelo teorema da divergência: positivo = faces viradas para fora
+    vol = 0.0
+    for f in faces:
+        p0 = verts[f[0]]
+        for k in range(1, len(f) - 1):
+            p1, p2 = verts[f[k]], verts[f[k + 1]]
+            cruz = (
+                p1[1] * p2[2] - p1[2] * p2[1],
+                p1[2] * p2[0] - p1[0] * p2[2],
+                p1[0] * p2[1] - p1[1] * p2[0],
+            )
+            vol += sum(a * b for a, b in zip(p0, cruz, strict=True)) / 6
+    assert vol > 0
+    assert _lamina([(0, 0, 0, 1)], 40) == ([], [])

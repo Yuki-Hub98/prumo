@@ -5011,6 +5011,13 @@
             "type": "array",
             "title": "Caixas"
           },
+          "malhas": {
+            "items": {
+              "$ref": "#/components/schemas/Malha3D"
+            },
+            "type": "array",
+            "title": "Malhas"
+          },
           "materiais": {
             "additionalProperties": {
               "$ref": "#/components/schemas/Material3D"
@@ -6610,6 +6617,73 @@
           "quantidade"
         ],
         "title": "Lata"
+      },
+      "Malha3D": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "vertices": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array",
+              "maxItems": 3,
+              "minItems": 3
+            },
+            "type": "array",
+            "title": "Vertices"
+          },
+          "faces": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Faces"
+          },
+          "material": {
+            "type": "string",
+            "title": "Material"
+          },
+          "oculto_em": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Oculto Em"
+          },
+          "extras": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Extras",
+            "description": "estrutura, pavimento..."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nome",
+          "vertices",
+          "faces",
+          "material"
+        ],
+        "title": "Malha3D",
+        "description": "Peça livre (corrimão inclinado): vértices em mm (z para cima) e faces com os índices\ndos vértices em volta, vistas de fora."
       },
       "Material3D": {
         "properties": {

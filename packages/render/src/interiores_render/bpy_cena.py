@@ -182,6 +182,12 @@ def caixa(c, mats):
     return obj
 
 
+def malha(m, mats):
+    verts = [(x * MM, y * MM, z * MM) for x, y, z in m["vertices"]]
+    obj = _objeto(m["nome"], verts, m["faces"], mats[m["material"]])
+    return obj
+
+
 def camera(d):
     cam = bpy.data.cameras.new(d["nome"])
     obj = bpy.data.objects.new(d["nome"], cam)
@@ -294,10 +300,12 @@ def main():
     mats = materiais(cena["materiais"])
     objetos = [(prisma(p, mats), p.get("oculto_em", [])) for p in cena["prismas"]]
     objetos += [(caixa(c, mats), c.get("oculto_em", [])) for c in cena["caixas"]]
+    objetos += [(malha(m, mats), m.get("oculto_em", [])) for m in cena.get("malhas", [])]
     for obj, oculto_em in objetos:
         if oculto_em:  # vai para o .glb (extras): o visor 3D esconde o teto na vista de cima
             obj["oculto_em"] = ",".join(oculto_em)
-    for (obj, _), c in zip(objetos, cena["prismas"] + cena["caixas"], strict=True):
+    pecas = cena["prismas"] + cena["caixas"] + cena.get("malhas", [])
+    for (obj, _), c in zip(objetos, pecas, strict=True):
         for chave, valor in c.get("extras", {}).items():  # móvel e parte: o visor pinta
             obj[chave] = valor
     cameras = [camera(c) for c in cena["cameras"]]

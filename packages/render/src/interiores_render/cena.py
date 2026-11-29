@@ -47,7 +47,7 @@ from interiores_core.modelo import (
 )
 from interiores_core.partes import ALTURA_MIN_CAIXA, CORPO, eh_cooktop, parte_da_peca
 
-VERSAO_CENA = 22
+VERSAO_CENA = 23
 GUARDA_CORPO = 40
 """Largura do corrimão do guarda-corpo (mm)."""
 CORRIMAO = 50
@@ -164,6 +164,43 @@ def _coords(pol: Polygon) -> list[list[float]]:
     return [[round(x, 1), round(y, 1)] for x, y in pts]
 
 
+def _lamina(
+    pontos: list[tuple[float, float, float, float]], espessura: float
+) -> tuple[list[tuple[float, float, float]], list[list[int]]]:
+    """Chapa em pé ao longo de uma linha da planta: cada ponto ``(x, y, z0, z1)`` com a base
+    e o topo dele (podem subir e descer: corrimão inclinado, vidro em degrau). Dois pontos
+    seguidos no mesmo lugar fazem o degrau da base. Volta vértices e faces (de fora)."""
+    h = espessura / 2
+    n = len(pontos)
+
+    def direcao(i: int, j: int) -> tuple[float, float] | None:
+        dx, dy = pontos[j][0] - pontos[i][0], pontos[j][1] - pontos[i][1]
+        d = math.hypot(dx, dy)
+        return (dx / d, dy / d) if d > 0.5 else None
+
+    verts: list[tuple[float, float, float]] = []
+    for i, (x, y, z0, z1) in enumerate(pontos):
+        antes = next((u for k in range(i, 0, -1) if (u := direcao(k - 1, k))), None)
+        depois = next((u for k in range(i, n - 1) if (u := direcao(k, k + 1))), None)
+        a, b = antes or depois, depois or antes
+        if a is None or b is None:
+            return [], []
+        tx, ty = a[0] + b[0], a[1] + b[1]
+        t = math.hypot(tx, ty) or 1.0
+        tx, ty = tx / t, ty / t
+        nx, ny = -ty, tx  # à esquerda de quem anda pela linha
+        k = h / max(0.5, nx * -a[1] + ny * a[0])  # meia-esquadria (limita na quina fechada)
+        verts += [(x + nx * k, y + ny * k, z0), (x - nx * k, y - ny * k, z0),
+                  (x + nx * k, y + ny * k, z1), (x - nx * k, y - ny * k, z1)]  # fmt: skip
+    faces: list[list[int]] = []
+    for i in range(n - 1):
+        e0, d0, e1, d1 = 4 * i, 4 * i + 1, 4 * i + 2, 4 * i + 3
+        f0, g0, f1, g1 = e0 + 4, d0 + 4, e1 + 4, d1 + 4
+        faces += [[e0, f0, f1, e1], [d0, d1, g1, g0], [e1, f1, g1, d1], [e0, d0, g0, f0]]
+    faces += [[0, 2, 3, 1], [4 * n - 4, 4 * n - 3, 4 * n - 1, 4 * n - 2]]
+    return verts, [f[::-1] for f in faces]  # montadas por dentro: vira para fora
+
+
 def _poligonos(geom: BaseGeometry) -> list[Polygon]:
     if geom.is_empty:
         return []
@@ -243,6 +280,8 @@ class _Cena:
             self.cores_pecas = {k: dict(v) for k, v in c.pecas.items()}
         self.prismas: list[dict[str, Any]] = []
         self.caixas: list[dict[str, Any]] = []
+        self.malhas: list[dict[str, Any]] = []
+        """Peças que não são extrusão vertical nem caixa (o corrimão inclinado)."""
         self.materiais: dict[str, dict[str, Any]] = {}
         self.ocupado: BaseGeometry = Polygon()
         """Corpo das paredes já construídas (sem faces sobrepostas nas quinas)."""
@@ -296,6 +335,27 @@ class _Cena:
                 "z1": z1,
                 "material": material,
                 **extra,
+            }
+        )
+
+    def malha(
+        self,
+        nome: str,
+        vertices: list[tuple[float, float, float]],
+        faces: list[list[int]],
+        material: str,
+    ) -> None:
+        """Malha livre (mm, z para cima); faces com os vértices em volta, de fora."""
+        if not faces:
+            return
+        extras = dict(self._marca) if self._marca else {}
+        self.malhas.append(
+            {
+                "nome": nome,
+                "vertices": [[round(v, 1) for v in p] for p in vertices],
+                "faces": faces,
+                "material": material,
+                **({"extras": extras} if extras else {}),
             }
         )
 
@@ -405,7 +465,7 @@ class _Cena:
                     self.prisma(f"degrau-{e.id}-{d.numero}", d.poligono, 0, d.z, pedra)
                 if calc.nucleo is not None:
                     self.prisma(f"nucleo-{e.id}", calc.nucleo, 0, calc.desnivel, pedra)
-                self.guarda_corpo(e.id, escadas.guarda_corpo(self.pav, e, self._paredes()))
+                self.guarda_corpo(e.id, escadas.perfil_guarda_corpo(self.pav, e, self._paredes()))
         # o vão da escada que sobe do andar de baixo ganha guarda-corpo em volta
         abaixo = geometria.pavimento_abaixo(self.projeto, self.pav)
         if abaixo is None:
@@ -414,28 +474,35 @@ class _Cena:
             if not isinstance(e, Escada):
                 continue
             trechos = escadas.guarda_corpo_do_vao(abaixo, e, self._paredes())
-            trechos = [t for t in trechos if recorte is None or recorte.intersects(t.linha)]
+            perfis = [
+                [escadas.PontoPerfil(x, y, 0.0, 0.0) for x, y in t.linha.coords]
+                for t in trechos
+                if recorte is None or recorte.intersects(t.linha)
+            ]
             with self.marcando(estrutura=f"vao-{e.id}"):
-                self.guarda_corpo(f"vao-{e.id}", trechos)
+                self.guarda_corpo(f"vao-{e.id}", perfis)
 
     def _paredes(self) -> BaseGeometry:
         return geometria.corpos_paredes(self.pav)
 
-    def guarda_corpo(self, nome: str, trechos: list[escadas.TrechoGuardaCorpo]) -> None:
-        """Painel de vidro (1 cm) com corrimão de metal (4 × 5 cm) em cima, da base do trecho
-        até 1,10 m acima dela."""
+    def guarda_corpo(self, nome: str, perfis: list[list[escadas.PontoPerfil]]) -> None:
+        """Vidro (1 cm) do piso de cada degrau até o corrimão, e corrimão de metal (4 × 5 cm)
+        inclinado, a 1,10 m da linha dos bocéis (em volta do vão: do piso)."""
         vidro = self.material("vidro", CORES_PADRAO["vidro"], vidro=True)
         metal = self.material("metal", CORES_PADRAO["metal"], rugosidade=0.3, metal=True)
         topo = escadas.ALTURA_GUARDA_CORPO
-        for i, t in enumerate(trechos):
+        for i, perfil in enumerate(perfis):
             n = f"guarda-corpo-{nome}-{i}"
-            for pol in _poligonos(t.linha.buffer(5, cap_style="flat", join_style="mitre")):
-                self.prisma(f"{n}-vidro", pol, t.z, t.z + topo - CORRIMAO, vidro)
-            faixa = t.linha.buffer(GUARDA_CORPO / 2, cap_style="flat", join_style="mitre")
-            for pol in _poligonos(faixa):
-                # desce um espelho: emenda no corrimão do degrau de baixo (sem degrau solto)
-                z0 = t.z + topo - CORRIMAO - t.subida
-                self.prisma(f"{n}-corrimao", pol, z0, t.z + topo, metal)
+            painel = [(q.x, q.y, q.piso, q.linha + topo - CORRIMAO) for q in perfil]
+            self.malha(f"{n}-vidro", *_lamina(painel, 10), vidro)
+            # o corrimão segue só a linha dos bocéis (sem os pontos repetidos do degrau)
+            liso = [
+                q
+                for k, q in enumerate(perfil)
+                if k == 0 or (q.x, q.y) != (perfil[k - 1].x, perfil[k - 1].y)
+            ]
+            barra = [(q.x, q.y, q.linha + topo - CORRIMAO, q.linha + topo) for q in liso]
+            self.malha(f"{n}-corrimao", *_lamina(barra, GUARDA_CORPO), metal)
 
     def vigas_e_lajes(self) -> None:
         """Vigas (só o trecho fora das paredes: dentro delas não aparece) descendo da laje, e
@@ -1926,6 +1993,7 @@ def montar_cena(
         "variacao": variacao or "base",
         "prismas": cena.prismas,
         "caixas": cena.caixas,
+        "malhas": cena.malhas,
         "materiais": cena.materiais,
         "cameras": cameras,
         "luzes": cena.luzes(),
@@ -2004,6 +2072,7 @@ def montar_cena_casa(carregado: ProjetoCarregado) -> dict[str, Any]:
     baixo para cima, vai em ``andares``."""
     prismas: list[dict[str, Any]] = []
     caixas: list[dict[str, Any]] = []
+    malhas: list[dict[str, Any]] = []
     materiais: dict[str, dict[str, Any]] = {}
     andares: list[str] = []
     aviso: str | None = None
@@ -2024,10 +2093,14 @@ def montar_cena_casa(carregado: ProjetoCarregado) -> dict[str, Any]:
             x, y, cz = c["centro"]
             caixas.append({**c, "centro": [x, y, round(cz + z, 1)],
                            "extras": {**c.get("extras", {}), "pavimento": pav.id}})  # fmt: skip
+        for m in cena["malhas"]:
+            subidos = [[x, y, round(vz + z, 1)] for x, y, vz in m["vertices"]]
+            malhas.append({**m, "vertices": subidos,
+                           "extras": {**m.get("extras", {}), "pavimento": pav.id}})  # fmt: skip
         materiais.update(cena["materiais"])
         andares.append(pav.id)
         aviso = aviso or cena.get("aviso")
-    return {"versao": VERSAO_CENA, "prismas": prismas, "caixas": caixas,
+    return {"versao": VERSAO_CENA, "prismas": prismas, "caixas": caixas, "malhas": malhas,
             "materiais": materiais, "andares": andares, "aviso": aviso}  # fmt: skip
 
 
@@ -2051,6 +2124,7 @@ def montar_cena_pavimento(
         raise ValueError(f"pavimento '{pavimento}' não tem cômodos")
     prismas: list[dict[str, Any]] = []
     caixas: list[dict[str, Any]] = []
+    malhas: list[dict[str, Any]] = []
     materiais: dict[str, dict[str, Any]] = {}
     ocupado: BaseGeometry = Polygon()
     feitas: set[str] = set()
@@ -2060,6 +2134,7 @@ def montar_cena_pavimento(
         cena = _Cena(carregado, pav, comodo, None, no_pavimento=True)
         # tudo no mesmo acervo: listas, materiais e paredes já feitas
         cena.prismas, cena.caixas, cena.materiais = prismas, caixas, materiais
+        cena.malhas = malhas
         cena.ocupado, cena.paredes_feitas = ocupado, feitas
         cena.piso_teto()
         if not cenas:
@@ -2096,6 +2171,7 @@ def montar_cena_pavimento(
         "variacao": "base",
         "prismas": prismas,
         "caixas": caixas,
+        "malhas": malhas,
         "materiais": materiais,
         "cameras": [disponiveis[v] for v in vistas],
         "luzes": luzes,

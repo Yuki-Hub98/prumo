@@ -8,8 +8,9 @@
 
 import {
   BoxGeometry,
-  type BufferGeometry,
+  BufferGeometry,
   Color,
+  Float32BufferAttribute,
   ExtrudeGeometry,
   Group,
   type Material,
@@ -23,6 +24,7 @@ import type { Esquemas } from "../api/cliente";
 export type Cena3D = Esquemas["Cena3D"];
 type Prisma = Esquemas["Prisma3D"];
 type Caixa = Esquemas["Caixa3D"];
+type Malha = Esquemas["Malha3D"];
 type Mat = Esquemas["Material3D"];
 
 const M = 0.001;
@@ -72,6 +74,22 @@ function caixa(c: Caixa, mat: Material): Mesh {
   return malha;
 }
 
+/** Malha livre (corrimão inclinado): cada face (vista de fora) vira triângulos em leque;
+ * sem vértices repartidos entre faces, a luz fica chapada em cada face (quina viva). */
+export function malha(m: Malha, mat: Material): Mesh {
+  const pos: number[] = [];
+  for (const f of m.faces)
+    for (let k = 1; k < f.length - 1; k++)
+      for (const i of [f[0], f[k], f[k + 1]]) {
+        const [x, y, z] = m.vertices[i];
+        pos.push(...paraThree(x, y, z));
+      }
+  const geo = new BufferGeometry();
+  geo.setAttribute("position", new Float32BufferAttribute(pos, 3));
+  geo.computeVertexNormals();
+  return new Mesh(geo, mat);
+}
+
 /** Grupo three com tudo da cena. Quem chama descarta o anterior com :func:`descartar`. */
 export function montarCena(cena: Cena3D): Group {
   const grupo = new Group();
@@ -90,6 +108,7 @@ export function montarCena(cena: Cena3D): Group {
   };
   for (const p of cena.prismas) marcar(prisma(p, mat(p.material)), p.nome, p.material, p.oculto_em, p.extras);
   for (const c of cena.caixas) marcar(caixa(c, mat(c.material)), c.nome, c.material, c.oculto_em, c.extras);
+  for (const m of cena.malhas ?? []) marcar(malha(m, mat(m.material)), m.nome, m.material, m.oculto_em, m.extras);
   return grupo;
 }
 
