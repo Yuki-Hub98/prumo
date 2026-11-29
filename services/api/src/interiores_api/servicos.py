@@ -16,6 +16,7 @@ from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from io import BytesIO, StringIO
 from pathlib import Path
+from typing import Any
 
 import structlog
 from sqlalchemy import select
@@ -30,8 +31,10 @@ from interiores_api.esquemas import (
     ItemHistorico,
     Lata,
     MedidaEstimada,
+    ModeloAberturaResumo,
     ModeloProprioResumo,
     Mudanca,
+    NovoModeloAbertura,
     NovoModeloProprio,
     NovoProjeto,
     PedidoRender,
@@ -55,13 +58,14 @@ from interiores_cad.movel import desenhar_movel
 from interiores_cad.pdf import pdf_em_bytes
 from interiores_core import tinta as calculo_tinta
 from interiores_core.carregar import ProjetoCarregado
+from interiores_core.catalogo_aberturas import ABERTURAS_JANELA, FOLHAS_PORTA
 from interiores_core.edicao import Alteracao, Edicao, diferencas, renomear_projeto
 from interiores_core.edicao_moveis import EdicaoMoveis
 from interiores_core.edicao_variacoes import validar_variacao
 from interiores_core.geometria import pavimento_abaixo
 from interiores_core.medidas import medidas_estimadas
-from interiores_core.modelo import DadosComodo, Movel, Projeto, Variacao
-from interiores_core.modelos_proprios import modelo_do_movel
+from interiores_core.modelo import DadosComodo, Janela, Movel, Porta, Projeto, Variacao
+from interiores_core.modelos_proprios import abertura_do_modelo, modelo_da_abertura, modelo_do_movel
 from interiores_core.regras import checar
 from interiores_core.tela import (
     PavimentoTela,
@@ -421,6 +425,49 @@ class Servico:
     def apagar_modelo_proprio(self, codigo: str) -> None:
         self.sessao.delete(self.modelo_proprio(codigo))
         self.sessao.flush()
+
+    # ------------------------------------------------------------ modelos de porta/janela
+
+    def modelos_aberturas(self) -> list[ModeloAberturaResumo]:
+        linhas = self.sessao.scalars(
+            select(t.ModeloAbertura).order_by(t.ModeloAbertura.tipo, t.ModeloAbertura.nome)
+        )
+        return [_resumo_modelo_abertura(m) for m in linhas]
+
+    def modelo_abertura(self, codigo: str) -> t.ModeloAbertura:
+        m = self.sessao.scalar(select(t.ModeloAbertura).where(t.ModeloAbertura.codigo == codigo))
+        if m is None:
+            raise KeyError(f"modelo de porta/janela '{codigo}' não existe")
+        return m
+
+    def criar_modelo_abertura(self, pedido: NovoModeloAbertura) -> ModeloAberturaResumo:
+        """Guarda a porta/janela (como está agora, rascunho incluído) como modelo próprio."""
+        c, _ = repositorio.ler(self.sessao, pedido.projeto)
+        pav = next((p for p in c.projeto.pavimentos if p.id == pedido.pavimento), None)
+        if pav is None:
+            raise KeyError(f"pavimento '{pedido.pavimento}' não existe")
+        a = next((x for x in pav.aberturas if x.id == pedido.abertura), None)
+        if a is None:
+            raise KeyError(f"porta/janela '{pedido.abertura}' não existe em '{pav.id}'")
+        base = slug_modelo(pedido.nome)
+        existentes = set(self.sessao.scalars(select(t.ModeloAbertura.codigo)))
+        codigo, n = base, 2
+        while codigo in existentes:
+            codigo, n = f"{base}-{n}", n + 1
+        linha = t.ModeloAbertura(
+            codigo=codigo, nome=pedido.nome.strip(), tipo=a.tipo, dados=modelo_da_abertura(a)
+        )
+        self.sessao.add(linha)
+        self.sessao.flush()
+        return _resumo_modelo_abertura(linha)
+
+    def apagar_modelo_abertura(self, codigo: str) -> None:
+        self.sessao.delete(self.modelo_abertura(codigo))
+        self.sessao.flush()
+
+    def abertura_de_modelo(self, codigo: str, **lugar: Any) -> dict[str, Any]:
+        """A porta/janela nova (dict), igual ao modelo, no lugar pedido."""
+        return abertura_do_modelo(self.modelo_abertura(codigo).dados, **lugar)
 
     # ------------------------------------------------------------ variações
 
@@ -790,6 +837,41 @@ class Servico:
             pasta.rename(destino)
         log.info("projeto apagado", projeto=codigo, pasta_movida_para=str(destino))
         return str(destino) if destino else None
+
+
+def _resumo_modelo_abertura(m: t.ModeloAbertura) -> ModeloAberturaResumo:
+    lugar = {"id": "x", "parede": "x", "distancia_inicio": {"valor": 0, "origem": "projeto"}}
+    if m.tipo == "porta":
+        a: Porta | Janela = Porta.model_validate(
+            {**m.dados, **lugar, "de": "a", "para": "b", "abre_para": "b"}
+        )
+    else:
+        a = Janela.model_validate({**m.dados, **lugar})
+    partes: list[str] = []
+    if isinstance(a, Porta):
+        partes.append(FOLHAS_PORTA.get(a.folha, a.folha))
+        if a.estilo and a.estilo != "lisa":
+            partes.append(a.estilo)
+    else:
+        partes.append(ABERTURAS_JANELA.get(a.abertura or "correr", a.abertura or "correr"))
+        if a.folhas:
+            partes.append(f"{a.folhas} folhas")
+        if a.veneziana:
+            partes.append("com veneziana")
+    if a.guarnicao:
+        partes.append(f"guarnição {a.guarnicao.valor} mm")
+    return ModeloAberturaResumo(
+        codigo=m.codigo,
+        nome=m.nome,
+        tipo=a.tipo,
+        largura=a.largura.valor,
+        altura=a.altura.valor,
+        peitoril=a.peitoril.valor if isinstance(a, Janela) else None,
+        folha=a.folha if isinstance(a, Porta) else None,
+        descricao=" · ".join(partes),
+        # a posição postiça (distancia_inicio) não conta
+        estimadas=len(medidas_estimadas(a)),
+    )
 
 
 def slug_modelo(nome: str) -> str:

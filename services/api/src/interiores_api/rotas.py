@@ -13,6 +13,7 @@ from fastapi import APIRouter, Depends, Query, Request, status
 from fastapi.responses import FileResponse, Response
 
 from interiores_api.esquemas import (
+    AberturaDeModelo,
     AdicionarPavimento,
     AlterarComodo,
     AlterarInstalacao,
@@ -26,6 +27,7 @@ from interiores_api.esquemas import (
     InfoRender,
     ItemHistorico,
     MedidaEstimada,
+    ModeloAberturaResumo,
     ModeloProprioResumo,
     MoverMovel,
     MoverVertice,
@@ -34,6 +36,7 @@ from interiores_api.esquemas import (
     NovaInstalacao,
     NovaVariacao,
     NovoComodo,
+    NovoModeloAbertura,
     NovoModeloProprio,
     NovoMovel,
     NovoProjeto,
@@ -106,6 +109,23 @@ def criar_modelo_proprio(svc: Svc, pedido: NovoModeloProprio) -> ModeloProprioRe
 @geral.delete("/modelos-proprios/{codigo_modelo}", status_code=204)
 def apagar_modelo_proprio(svc: Svc, codigo_modelo: str) -> None:
     svc.apagar_modelo_proprio(codigo_modelo)
+
+
+@geral.get("/modelos-aberturas")
+def listar_modelos_aberturas(svc: Svc) -> list[ModeloAberturaResumo]:
+    """Portas e janelas guardadas como modelo próprio (valem para todos os projetos)."""
+    return svc.modelos_aberturas()
+
+
+@geral.post("/modelos-aberturas", status_code=201)
+def criar_modelo_abertura(svc: Svc, pedido: NovoModeloAbertura) -> ModeloAberturaResumo:
+    """Guarda uma porta/janela de um projeto (como está agora) como modelo próprio."""
+    return svc.criar_modelo_abertura(pedido)
+
+
+@geral.delete("/modelos-aberturas/{codigo_modelo}", status_code=204)
+def apagar_modelo_abertura(svc: Svc, codigo_modelo: str) -> None:
+    svc.apagar_modelo_abertura(codigo_modelo)
 
 
 @geral.get("/catalogo/aberturas")
@@ -318,6 +338,20 @@ def adicionar_abertura(
     svc: Svc, codigo: str, pavimento: str, versao: Versao, abertura: NovaAbertura
 ) -> ResultadoEdicao:
     """Porta ou janela (campo ``tipo``)."""
+    return svc.editar(
+        codigo, versao, "adicionar_abertura",
+        lambda p: edicao.adicionar_abertura(p, pavimento, abertura),
+    )  # fmt: skip
+
+
+@planta.post("/aberturas/de-modelo")
+def adicionar_abertura_de_modelo(
+    svc: Svc, codigo: str, pavimento: str, versao: Versao, pedido: AberturaDeModelo
+) -> ResultadoEdicao:
+    """Porta/janela igual a um modelo próprio, na parede e posição pedidas."""
+    lugar = pedido.model_dump(exclude={"modelo"}, mode="json")
+    lugar["id_"] = lugar.pop("id")
+    abertura = svc.abertura_de_modelo(pedido.modelo, **lugar)
     return svc.editar(
         codigo, versao, "adicionar_abertura",
         lambda p: edicao.adicionar_abertura(p, pavimento, abertura),
