@@ -6,6 +6,7 @@ Para regravar: ``PRUMO_ATUALIZAR_SNAPSHOTS=1 pytest packages/cad``.
 """
 
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -527,6 +528,12 @@ def test_escada_na_planta(copia: Path) -> None:
         e for e in doc.modelspace().query('*[layer=="PAREDE"]') if e.dxf.linetype == "TRACEJADO"
     ]
     assert len(tracejadas) == 3  # o furo da escada na laje, com o X
+    # guarda-corpo: faixas de 4 cm em PAREDE nos lados da U longe das paredes do quarto
+    faixas = [
+        e for e in doc.modelspace().query('LWPOLYLINE[layer=="PAREDE"]')
+        if e.dxf.linetype != "TRACEJADO" and _menor_lado(e) == pytest.approx(40, abs=1)
+    ]  # fmt: skip
+    assert faixas
 
 
 def test_andar_de_cima_mostra_o_vao_da_escada(copia: Path) -> None:
@@ -553,6 +560,17 @@ def test_andar_de_cima_mostra_o_vao_da_escada(copia: Path) -> None:
     arq.write_text(json.dumps(d), encoding="utf-8")
     doc = desenhar_planta(carregar(copia), "cima", None, DATA).doc
     assert "DESCE" in _textos(doc, "TEXTO")
+    faixas = [e for e in doc.modelspace().query('LWPOLYLINE[layer=="PAREDE"]')
+              if _menor_lado(e) == pytest.approx(40, abs=1)]  # fmt: skip
+    assert faixas  # guarda-corpo em volta do vão
+
+
+def _menor_lado(e: Any) -> float:
+    from shapely import Polygon
+
+    caixa = Polygon([p[:2] for p in e.get_points()]).minimum_rotated_rectangle
+    cs = list(caixa.exterior.coords)
+    return min(math.dist(cs[0], cs[1]), math.dist(cs[1], cs[2]))
 
 
 def test_cotas_da_tela_batem_com_o_dxf(casa: ProjetoCarregado) -> None:
