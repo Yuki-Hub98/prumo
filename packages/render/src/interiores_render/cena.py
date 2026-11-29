@@ -47,7 +47,11 @@ from interiores_core.modelo import (
 )
 from interiores_core.partes import ALTURA_MIN_CAIXA, CORPO, eh_cooktop, parte_da_peca
 
-VERSAO_CENA = 21
+VERSAO_CENA = 22
+GUARDA_CORPO = 40
+"""Largura do corrimão do guarda-corpo (mm)."""
+CORRIMAO = 50
+"""Altura do corrimão (mm), em cima do vidro."""
 AVISO_OBRA = "PRELIMINAR — NÃO USAR PARA OBRA"
 
 CORES_PADRAO = {
@@ -401,6 +405,37 @@ class _Cena:
                     self.prisma(f"degrau-{e.id}-{d.numero}", d.poligono, 0, d.z, pedra)
                 if calc.nucleo is not None:
                     self.prisma(f"nucleo-{e.id}", calc.nucleo, 0, calc.desnivel, pedra)
+                self.guarda_corpo(e.id, escadas.guarda_corpo(self.pav, e, self._paredes()))
+        # o vão da escada que sobe do andar de baixo ganha guarda-corpo em volta
+        abaixo = geometria.pavimento_abaixo(self.projeto, self.pav)
+        if abaixo is None:
+            return
+        for e in abaixo.estrutura:
+            if not isinstance(e, Escada):
+                continue
+            trechos = escadas.guarda_corpo_do_vao(abaixo, e, self._paredes())
+            trechos = [t for t in trechos if recorte is None or recorte.intersects(t.linha)]
+            with self.marcando(estrutura=f"vao-{e.id}"):
+                self.guarda_corpo(f"vao-{e.id}", trechos)
+
+    def _paredes(self) -> BaseGeometry:
+        return geometria.corpos_paredes(self.pav)
+
+    def guarda_corpo(self, nome: str, trechos: list[escadas.TrechoGuardaCorpo]) -> None:
+        """Painel de vidro (1 cm) com corrimão de metal (4 × 5 cm) em cima, da base do trecho
+        até 1,10 m acima dela."""
+        vidro = self.material("vidro", CORES_PADRAO["vidro"], vidro=True)
+        metal = self.material("metal", CORES_PADRAO["metal"], rugosidade=0.3, metal=True)
+        topo = escadas.ALTURA_GUARDA_CORPO
+        for i, t in enumerate(trechos):
+            n = f"guarda-corpo-{nome}-{i}"
+            for pol in _poligonos(t.linha.buffer(5, cap_style="flat", join_style="mitre")):
+                self.prisma(f"{n}-vidro", pol, t.z, t.z + topo - CORRIMAO, vidro)
+            faixa = t.linha.buffer(GUARDA_CORPO / 2, cap_style="flat", join_style="mitre")
+            for pol in _poligonos(faixa):
+                # desce um espelho: emenda no corrimão do degrau de baixo (sem degrau solto)
+                z0 = t.z + topo - CORRIMAO - t.subida
+                self.prisma(f"{n}-corrimao", pol, z0, t.z + topo, metal)
 
     def vigas_e_lajes(self) -> None:
         """Vigas (só o trecho fora das paredes: dentro delas não aparece) descendo da laje, e
