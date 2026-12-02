@@ -26,13 +26,178 @@
       },
       "paredes": [
         {
+          "id": "acesso-frente",
+          "inicio": [
+            0,
+            2800
+          ],
+          "fim": [
+            4100,
+            2800
+          ],
+          "espessura": {
+            "valor": 150,
+            "origem": "estimada",
+            "obs": "estimada: parede da caixa da escada, 15 cm como as da casa"
+          },
+          "lado_a": "acesso",
+          "lado_b": "externo"
+        },
+        {
+          "id": "acesso-dir",
+          "inicio": [
+            4100,
+            2800
+          ],
+          "fim": [
+            4100,
+            5450
+          ],
+          "espessura": {
+            "valor": 150,
+            "origem": "estimada",
+            "obs": "estimada: parede da caixa da escada, 15 cm como as da casa"
+          },
+          "lado_a": "acesso",
+          "lado_b": "externo"
+        },
+        {
+          "id": "acesso-fundo",
+          "inicio": [
+            4100,
+            5450
+          ],
+          "fim": [
+            0,
+            5450
+          ],
+          "espessura": {
+            "valor": 150,
+            "origem": "estimada",
+            "obs": "estimada: parede da caixa da escada, 15 cm como as da casa"
+          },
+          "lado_a": "acesso",
+          "lado_b": "externo"
+        },
+        {
+          "id": "acesso-esq",
+          "inicio": [
+            0,
+            5450
+          ],
+          "fim": [
+            0,
+            2800
+          ],
+          "espessura": {
+            "valor": 150,
+            "origem": "estimada",
+            "obs": "estimada: parede da caixa da escada, 15 cm como as da casa"
+          },
+          "lado_a": "acesso",
+          "lado_b": "externo"
+        }
+      ],
+      "aberturas": [
+        {
+          "id": "porta-entrada",
+          "parede": "acesso-dir",
+          "distancia_inicio": {
+            "valor": 325,
+            "origem": "estimada",
+            "obs": "estimada: de frente para o 1º lance (usuário, 2026-12-02: a escada sobe até a porta do corredor)"
+          },
+          "largura": {
+            "valor": 900,
+            "origem": "estimada",
+            "obs": "estimada: porta de entrada de 90 cm"
+          },
+          "altura": {
+            "valor": 2100,
+            "origem": "estimada",
+            "obs": "estimada: porta padrão 2,10 m"
+          },
+          "tipo": "porta",
+          "de": "externo",
+          "para": "acesso",
+          "folha": "giro",
+          "abre_para": "externo",
+          "dobradica": "inicio"
+        }
+      ],
+      "estrutura": [
+        {
+          "id": "laje-1",
+          "tipo": "laje",
+          "espessura": {
+            "valor": 120,
+            "origem": "estimada",
+            "obs": "estimada: laje pré-moldada H8 + capa de 4 cm"
+          },
+          "sistema": "pre_moldada",
+          "furos": []
+        },
+        {
+          "id": "escada-1",
+          "tipo": "escada",
+          "forma": "L",
+          "inicio": [
+            3395,
+            3575
+          ],
+          "direcao": 180,
+          "largura": {
+            "valor": 800,
+            "origem": "estimada",
+            "obs": "estimada: lance de ~80 cm, como na minha-casa (usuário, 2026-12-02: escada igual à da minha-casa (img_4))"
+          },
+          "gira": "direita",
+          "degraus_primeiro_lance": 9,
+          "guarda_corpo": true
+        }
+      ],
+      "instalacoes": [],
+      "comodos": [
+        {
+          "id": "acesso",
+          "nome": "Escada de acesso",
+          "tipo": "outro",
+          "paredes": [
+            "acesso-frente",
+            "acesso-dir",
+            "acesso-fundo",
+            "acesso-esq"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "superior",
+      "nome": "Superior (casa)",
+      "cota_piso": {
+        "valor": 2820,
+        "origem": "estimada",
+        "obs": "estimada: pé-direito 2,70 + laje 12 cm"
+      },
+      "pe_direito": {
+        "valor": 2700,
+        "origem": "estimada",
+        "obs": "estimada: pé-direito padrão 2,70 m"
+      },
+      "rodape": {
+        "valor": 70,
+        "origem": "estimada",
+        "obs": "estimada: rodapé de 7 cm"
+      },
+      "paredes": [
+        {
           "id": "ext-varanda-baixo",
           "inicio": [
             0,
             0
           ],
           "fim": [
-            8000,
+            8650,
             0
           ],
           "espessura": {
@@ -47,11 +212,11 @@
           "id": "varanda-escada",
           "inicio": [
             0,
-            2000
+            2800
           ],
           "fim": [
-            2000,
-            2000
+            2240,
+            2800
           ],
           "espessura": {
             "valor": 150,
@@ -64,12 +229,12 @@
         {
           "id": "varanda-sala",
           "inicio": [
-            2000,
-            2000
+            2240,
+            2800
           ],
           "fim": [
             6000,
-            2000
+            2800
           ],
           "espessura": {
             "valor": 150,
@@ -83,11 +248,11 @@
           "id": "varanda-cozinha",
           "inicio": [
             6000,
-            2000
+            2800
           ],
           "fim": [
-            8000,
-            2000
+            8650,
+            2800
           ],
           "espessura": {
             "valor": 150,
@@ -98,27 +263,9 @@
           "lado_b": "varanda"
         },
         {
-          "id": "escada-suite",
+          "id": "corredor-suite",
           "inicio": [
             0,
-            7000
-          ],
-          "fim": [
-            2000,
-            7000
-          ],
-          "espessura": {
-            "valor": 150,
-            "origem": "estimada",
-            "obs": "estimada: parede de 15 cm (a planta não diz a espessura)"
-          },
-          "lado_a": "suite",
-          "lado_b": "escada"
-        },
-        {
-          "id": "sala-suite",
-          "inicio": [
-            2000,
             7000
           ],
           "fim": [
@@ -158,7 +305,7 @@
             7000
           ],
           "fim": [
-            6700,
+            6320,
             7000
           ],
           "espessura": {
@@ -173,11 +320,11 @@
           "id": "lavanderia-cozinha",
           "inicio": [
             6700,
-            8600
+            7000
           ],
           "fim": [
-            8000,
-            8600
+            8650,
+            7000
           ],
           "espessura": {
             "valor": 150,
@@ -266,7 +413,7 @@
             11600
           ],
           "fim": [
-            8000,
+            8650,
             11600
           ],
           "espessura": {
@@ -321,7 +468,7 @@
           ],
           "fim": [
             0,
-            2000
+            2800
           ],
           "espessura": {
             "valor": 150,
@@ -335,11 +482,11 @@
           "id": "ext-escada-esq",
           "inicio": [
             0,
-            2000
+            2800
           ],
           "fim": [
             0,
-            7000
+            5450
           ],
           "espessura": {
             "valor": 150,
@@ -388,12 +535,12 @@
         {
           "id": "ext-varanda-dir",
           "inicio": [
-            8000,
+            8650,
             0
           ],
           "fim": [
-            8000,
-            2000
+            8650,
+            2800
           ],
           "espessura": {
             "valor": 150,
@@ -406,12 +553,12 @@
         {
           "id": "ext-cozinha-dir",
           "inicio": [
-            8000,
-            2000
+            8650,
+            2800
           ],
           "fim": [
-            8000,
-            8600
+            8650,
+            7000
           ],
           "espessura": {
             "valor": 150,
@@ -424,11 +571,11 @@
         {
           "id": "ext-lavanderia-dir",
           "inicio": [
-            8000,
-            8600
+            8650,
+            7000
           ],
           "fim": [
-            8000,
+            8650,
             11600
           ],
           "espessura": {
@@ -442,12 +589,12 @@
         {
           "id": "escada-sala",
           "inicio": [
-            2000,
-            2000
+            2240,
+            2800
           ],
           "fim": [
-            2000,
-            7000
+            2240,
+            5450
           ],
           "espessura": {
             "valor": 150,
@@ -461,7 +608,7 @@
           "id": "sala-cozinha",
           "inicio": [
             6000,
-            2000
+            2800
           ],
           "fim": [
             6000,
@@ -496,12 +643,12 @@
         {
           "id": "escritorio-cozinha",
           "inicio": [
-            6700,
+            6320,
             7000
           ],
           "fim": [
             6700,
-            8600
+            7000
           ],
           "espessura": {
             "valor": 150,
@@ -515,7 +662,7 @@
           "id": "escritorio-lavanderia",
           "inicio": [
             6700,
-            8600
+            7000
           ],
           "fim": [
             6700,
@@ -564,65 +711,52 @@
           },
           "lado_a": "banho-2",
           "lado_b": "externo"
+        },
+        {
+          "id": "escada-corredor",
+          "inicio": [
+            0,
+            5450
+          ],
+          "fim": [
+            2240,
+            5450
+          ],
+          "espessura": {
+            "valor": 150,
+            "origem": "estimada",
+            "obs": "estimada: parede de 15 cm (a planta não diz a espessura)"
+          },
+          "lado_a": "sala",
+          "lado_b": "escada"
+        },
+        {
+          "id": "ext-corredor-esq",
+          "inicio": [
+            0,
+            5450
+          ],
+          "fim": [
+            0,
+            7000
+          ],
+          "espessura": {
+            "valor": 150,
+            "origem": "estimada",
+            "obs": "estimada: parede de 15 cm (a planta não diz a espessura)"
+          },
+          "lado_a": "externo",
+          "lado_b": "sala"
         }
       ],
       "aberturas": [
         {
-          "id": "porta-entrada",
-          "tipo": "porta",
-          "parede": "ext-escada-esq",
-          "distancia_inicio": {
-            "valor": 100,
-            "origem": "estimada",
-            "obs": "estimada: posição pelo desenho da planta img_3 (usuário, 2026-11-29); acesso da casa pelo recuo, como no desenho"
-          },
-          "largura": {
-            "valor": 900,
-            "origem": "estimada",
-            "obs": "estimada: porta de entrada de 90 cm"
-          },
-          "altura": {
-            "valor": 2100,
-            "origem": "estimada",
-            "obs": "estimada: porta padrão 2,10 m"
-          },
-          "de": "externo",
-          "para": "escada",
-          "folha": "giro",
-          "abre_para": "escada",
-          "dobradica": "inicio"
-        },
-        {
-          "id": "passagem-escada",
-          "tipo": "porta",
-          "parede": "escada-sala",
-          "distancia_inicio": {
-            "valor": 100,
-            "origem": "estimada",
-            "obs": "estimada: posição pelo desenho da planta img_3 (usuário, 2026-11-29)"
-          },
-          "largura": {
-            "valor": 800,
-            "origem": "estimada",
-            "obs": "estimada: vão livre entre o recuo e a sala"
-          },
-          "altura": {
-            "valor": 2100,
-            "origem": "estimada",
-            "obs": "estimada: porta padrão 2,10 m"
-          },
-          "de": "escada",
-          "para": "sala",
-          "folha": "correr"
-        },
-        {
           "id": "porta-suite",
-          "tipo": "porta",
-          "parede": "sala-suite",
+          "parede": "corredor-suite",
           "distancia_inicio": {
-            "valor": 450,
+            "valor": 2450,
             "origem": "estimada",
-            "obs": "estimada: posição pelo desenho da planta img_3 (usuário, 2026-11-29)"
+            "obs": "estimada: mesmo lugar de antes, agora na parede única da suíte"
           },
           "largura": {
             "valor": 800,
@@ -634,6 +768,7 @@
             "origem": "estimada",
             "obs": "estimada: porta padrão 2,10 m"
           },
+          "tipo": "porta",
           "de": "suite",
           "para": "sala",
           "folha": "giro",
@@ -642,7 +777,6 @@
         },
         {
           "id": "porta-escritorio",
-          "tipo": "porta",
           "parede": "sala-escritorio",
           "distancia_inicio": {
             "valor": 100,
@@ -659,6 +793,7 @@
             "origem": "estimada",
             "obs": "estimada: porta padrão 2,10 m"
           },
+          "tipo": "porta",
           "de": "escritorio",
           "para": "sala",
           "folha": "giro",
@@ -667,7 +802,6 @@
         },
         {
           "id": "porta-banho-1",
-          "tipo": "porta",
           "parede": "banho1-suite",
           "distancia_inicio": {
             "valor": 150,
@@ -684,6 +818,7 @@
             "origem": "estimada",
             "obs": "estimada: porta padrão 2,10 m"
           },
+          "tipo": "porta",
           "de": "banho-1",
           "para": "suite",
           "folha": "giro",
@@ -692,7 +827,6 @@
         },
         {
           "id": "porta-banho-2",
-          "tipo": "porta",
           "parede": "banho2-escritorio",
           "distancia_inicio": {
             "valor": 150,
@@ -709,6 +843,7 @@
             "origem": "estimada",
             "obs": "estimada: porta padrão 2,10 m"
           },
+          "tipo": "porta",
           "de": "banho-2",
           "para": "escritorio",
           "folha": "giro",
@@ -717,12 +852,11 @@
         },
         {
           "id": "porta-lavanderia",
-          "tipo": "porta",
           "parede": "lavanderia-cozinha",
           "distancia_inicio": {
-            "valor": 300,
+            "valor": 220,
             "origem": "estimada",
-            "obs": "estimada: posição pelo desenho da planta img_3 (usuário, 2026-11-29)"
+            "obs": "estimada: posição pelo desenho da planta img_3 (usuário, 2026-11-29); mesmo lugar com a parede no esquadro"
           },
           "largura": {
             "valor": 700,
@@ -734,6 +868,7 @@
             "origem": "estimada",
             "obs": "estimada: porta padrão 2,10 m"
           },
+          "tipo": "porta",
           "de": "lavanderia",
           "para": "cozinha",
           "folha": "giro",
@@ -742,12 +877,11 @@
         },
         {
           "id": "passagem-cozinha",
-          "tipo": "porta",
           "parede": "sala-cozinha",
           "distancia_inicio": {
-            "valor": 150,
+            "valor": 210,
             "origem": "estimada",
-            "obs": "estimada: posição pelo desenho da planta img_3 (usuário, 2026-11-29)"
+            "obs": "estimada: posição pelo desenho da planta img_3 (usuário, 2026-11-29); mesmo lugar com a parede no esquadro"
           },
           "largura": {
             "valor": 3700,
@@ -759,36 +893,35 @@
             "origem": "estimada",
             "obs": "estimada: porta padrão 2,10 m"
           },
+          "tipo": "porta",
           "de": "sala",
           "para": "cozinha",
           "folha": "correr"
         },
         {
           "id": "porta-varanda",
-          "tipo": "porta",
           "parede": "varanda-sala",
           "distancia_inicio": {
-            "valor": 75,
+            "valor": 1200,
             "origem": "estimada",
-            "obs": "estimada: posição pelo desenho da planta img_3 (usuário, 2026-11-29)"
+            "obs": "estimada: porta de correr varanda → sala, fora do vão da escada"
           },
           "largura": {
-            "valor": 1000,
-            "origem": "estimada",
-            "obs": "estimada: porta de correr de vidro para a varanda (a planta não mostra a ligação)"
+            "valor": 1500,
+            "origem": "projeto"
           },
           "altura": {
             "valor": 2100,
             "origem": "estimada",
             "obs": "estimada: porta padrão 2,10 m"
           },
+          "tipo": "porta",
           "de": "sala",
           "para": "varanda",
           "folha": "correr"
         },
         {
           "id": "janela-banho-1",
-          "tipo": "janela",
           "parede": "ext-banho1-cima",
           "distancia_inicio": {
             "valor": 200,
@@ -805,15 +938,16 @@
             "origem": "estimada",
             "obs": "estimada: basculante do desenho"
           },
+          "tipo": "janela",
           "peitoril": {
             "valor": 1500,
             "origem": "estimada",
             "obs": "estimada: basculante do desenho"
-          }
+          },
+          "veneziana": false
         },
         {
           "id": "janela-banho-2",
-          "tipo": "janela",
           "parede": "ext-banho2-cima",
           "distancia_inicio": {
             "valor": 1200,
@@ -830,15 +964,16 @@
             "origem": "estimada",
             "obs": "estimada: basculante do desenho"
           },
+          "tipo": "janela",
           "peitoril": {
             "valor": 1500,
             "origem": "estimada",
             "obs": "estimada: basculante do desenho"
-          }
+          },
+          "veneziana": false
         },
         {
           "id": "janela-lavanderia",
-          "tipo": "janela",
           "parede": "ext-lavanderia-cima",
           "distancia_inicio": {
             "valor": 250,
@@ -855,53 +990,72 @@
             "origem": "estimada",
             "obs": "estimada: janela do desenho (1,00 m em cima da lavanderia)"
           },
+          "tipo": "janela",
           "peitoril": {
             "valor": 1100,
             "origem": "estimada",
             "obs": "estimada: janela do desenho (1,00 m em cima da lavanderia)"
-          }
-        }
-      ],
-      "estrutura": [
-        {
-          "id": "laje-1",
-          "tipo": "laje",
-          "espessura": {
-            "valor": 120,
-            "origem": "estimada",
-            "obs": "estimada: laje pré-moldada H8 + capa de 4 cm"
           },
-          "sistema": "pre_moldada"
+          "veneziana": false
         },
         {
-          "id": "escada-1",
-          "tipo": "escada",
-          "forma": "reta",
-          "inicio": [
-            1475,
-            3050
-          ],
-          "direcao": 90,
-          "largura": {
-            "valor": 900,
+          "id": "porta-escada",
+          "parede": "escada-corredor",
+          "distancia_inicio": {
+            "valor": 150,
             "origem": "estimada",
-            "obs": "estimada: lance de 90 cm, como no desenho"
+            "obs": "estimada: como na minha-casa (usuário, 2026-12-02: escada igual à da minha-casa (img_4))"
           },
-          "piso": {
-            "valor": 250,
+          "largura": {
+            "valor": 800,
             "origem": "estimada",
-            "obs": "estimada: piso de 25 cm para o lance caber no recuo"
-          }
+            "obs": "estimada: porta de 80 cm, como na minha-casa"
+          },
+          "altura": {
+            "valor": 2100,
+            "origem": "estimada",
+            "obs": "estimada: porta padrão 2,10 m"
+          },
+          "tipo": "porta",
+          "de": "sala",
+          "para": "escada",
+          "folha": "giro",
+          "abre_para": "sala",
+          "dobradica": "inicio"
+        },
+        {
+          "id": "vao-escada-sala",
+          "parede": "escada-sala",
+          "distancia_inicio": {
+            "valor": 375,
+            "origem": "estimada",
+            "obs": "estimada: trecho da parede em cima do 1º lance (vão da laje y 3175–3975); usuário, 2026-12-02; mesmo lugar com a parede no esquadro"
+          },
+          "largura": {
+            "valor": 800,
+            "origem": "estimada",
+            "obs": "estimada: largura do lance que passa embaixo"
+          },
+          "altura": {
+            "valor": 2700,
+            "origem": "estimada",
+            "obs": "estimada: do piso ao teto, nada da parede fica em cima da escada"
+          },
+          "tipo": "porta",
+          "de": "escada",
+          "para": "sala",
+          "folha": "correr"
         }
       ],
+      "estrutura": [],
       "instalacoes": [
         {
           "id": "agua-pia",
           "forma": "ponto",
           "tipo": "agua_fria",
           "posicao": [
-            7925,
-            5450
+            8650,
+            6230
           ],
           "altura": {
             "valor": 600,
@@ -915,8 +1069,8 @@
           "forma": "ponto",
           "tipo": "esgoto",
           "posicao": [
-            7925,
-            5450
+            8650,
+            6230
           ],
           "altura": {
             "valor": 500,
@@ -930,8 +1084,8 @@
           "forma": "ponto",
           "tipo": "agua_fria",
           "posicao": [
-            7925,
-            10175
+            8650,
+            8584
           ],
           "altura": {
             "valor": 900,
@@ -945,8 +1099,8 @@
           "forma": "ponto",
           "tipo": "esgoto",
           "posicao": [
-            7925,
-            10175
+            8650,
+            8584
           ],
           "altura": {
             "valor": 500,
@@ -960,8 +1114,8 @@
           "forma": "ponto",
           "tipo": "agua_fria",
           "posicao": [
-            7925,
-            11200
+            8650,
+            9610
           ],
           "altura": {
             "valor": 900,
@@ -975,8 +1129,8 @@
           "forma": "ponto",
           "tipo": "esgoto",
           "posicao": [
-            7925,
-            11200
+            8650,
+            9610
           ],
           "altura": {
             "valor": 700,
@@ -990,8 +1144,8 @@
           "forma": "ponto",
           "tipo": "agua_fria",
           "posicao": [
-            6300,
-            75
+            6302,
+            0
           ],
           "altura": {
             "valor": 600,
@@ -1005,8 +1159,8 @@
           "forma": "ponto",
           "tipo": "esgoto",
           "posicao": [
-            6300,
-            75
+            6302,
+            0
           ],
           "altura": {
             "valor": 500,
@@ -1216,24 +1370,26 @@
         },
         {
           "id": "escada",
-          "nome": "Escada e acesso da casa",
+          "nome": "Escada",
           "tipo": "outro",
           "paredes": [
             "varanda-escada",
             "escada-sala",
-            "escada-suite",
+            "escada-corredor",
             "ext-escada-esq"
           ]
         },
         {
           "id": "sala",
-          "nome": "Sala de estar e jantar",
+          "nome": "Corredor, sala de estar e jantar",
           "tipo": "sala",
           "paredes": [
             "varanda-sala",
             "sala-cozinha",
             "sala-escritorio",
-            "sala-suite",
+            "corredor-suite",
+            "ext-corredor-esq",
+            "escada-corredor",
             "escada-sala"
           ]
         },
@@ -1255,8 +1411,7 @@
           "nome": "Suíte",
           "tipo": "quarto",
           "paredes": [
-            "escada-suite",
-            "sala-suite",
+            "corredor-suite",
             "suite-escritorio",
             "banho2-suite",
             "banho1-suite",
@@ -1312,30 +1467,6 @@
           ]
         }
       ]
-    },
-    {
-      "id": "superior",
-      "nome": "Superior",
-      "cota_piso": {
-        "valor": 2820,
-        "origem": "estimada",
-        "obs": "estimada: pé-direito 2,70 + laje 12 cm"
-      },
-      "pe_direito": {
-        "valor": 2700,
-        "origem": "estimada",
-        "obs": "estimada: pé-direito padrão 2,70 m"
-      },
-      "rodape": {
-        "valor": 70,
-        "origem": "estimada",
-        "obs": "estimada: rodapé de 7 cm"
-      },
-      "paredes": [],
-      "aberturas": [],
-      "estrutura": [],
-      "instalacoes": [],
-      "comodos": []
     }
   ]
 }

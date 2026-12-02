@@ -15,7 +15,7 @@ from pydantic import BaseModel, ConfigDict
 from shapely import Polygon
 from shapely.geometry.base import BaseGeometry
 
-from interiores_core import bancada, cotas, escadas, geometria, planejado
+from interiores_core import bancada, catalogo, churrasqueira, cotas, escadas, geometria, planejado
 from interiores_core.medidas import medidas_estimadas
 from interiores_core.modelo import (
     DadosComodo,
@@ -368,7 +368,7 @@ def pavimento_para_tela(
             formas=list(geometria.formas_possiveis(m)),
             planejado=m.construcao is not None,
             bancada=m.bancada is not None,
-            detalhes=_detalhes_bancada(m),
+            detalhes=_detalhes_bancada(m) or _detalhes_churrasqueira(m),
         )
         for c in pav.comodos
         for m in (dados_comodos[c.id].moveis if c.id in dados_comodos else [])
@@ -464,6 +464,17 @@ def _escada_tela(pav: Pavimento, e: Escada) -> EscadaTela:
         lances=list(c.lances),
         giro=round(c.giro) if c.giro is not None else None,
     )
+
+
+def _detalhes_churrasqueira(m: Movel) -> list[list[Pt]]:
+    """Boca do fogo, grelha e chaminé, em coordenadas do pavimento."""
+    item = catalogo.item_do_tipo(m.tipo)
+    if item is None or item.simbolo is not catalogo.Simbolo.CHURRASQUEIRA:
+        return []
+    return [
+        _pts([geometria.girar_movel(m, x, y) for x, y in pl])
+        for pl in churrasqueira.linhas_planta(m)
+    ]
 
 
 def _detalhes_bancada(m: Movel) -> list[list[Pt]]:

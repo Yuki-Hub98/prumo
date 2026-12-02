@@ -8,8 +8,8 @@
       "modelo": "50pol",
       "nome": "TV",
       "centro": [
-        2115,
-        5745
+        2380,
+        4560
       ],
       "rotacao": 270,
       "largura": {
@@ -37,53 +37,53 @@
     {
       "id": "sofa",
       "tipo": "sofa",
-      "modelo": "3_lugares",
+      "modelo": "2_lugares",
       "nome": "Sofá",
       "centro": [
-        4800,
-        5750
+        4830,
+        4030
       ],
       "rotacao": 90,
       "largura": {
-        "valor": 2100,
+        "valor": 1600,
         "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (sofá 3 lugares)"
+        "obs": "estimada: padrão do catálogo (sofá 2 lugares), escolha do usuário em 2026-12-02"
       },
       "profundidade": {
         "valor": 900,
         "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (sofá 3 lugares)"
+        "obs": "estimada: padrão do catálogo (sofá 2 lugares)"
       },
       "altura": {
         "valor": 850,
         "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (sofá 3 lugares)"
+        "obs": "estimada: padrão do catálogo (sofá 2 lugares)"
       }
     },
     {
       "id": "mesa-jantar",
       "tipo": "mesa",
-      "modelo": "6_lugares",
+      "modelo": "4_lugares",
       "nome": "Mesa de jantar",
       "centro": [
-        4300,
-        3050
+        4835,
+        5975
       ],
       "rotacao": 0,
       "largura": {
-        "valor": 1600,
+        "valor": 1200,
         "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (mesa Jantar 6 lugares)"
+        "obs": "estimada: padrão do catálogo (mesa 4 lugares), escolha do usuário em 2026-12-02"
       },
       "profundidade": {
-        "valor": 900,
+        "valor": 800,
         "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (mesa Jantar 6 lugares)"
+        "obs": "estimada: padrão do catálogo (mesa 4 lugares)"
       },
       "altura": {
         "valor": 750,
         "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (mesa Jantar 6 lugares)"
+        "obs": "estimada: padrão do catálogo (mesa 4 lugares)"
       }
     },
     {
@@ -92,8 +92,8 @@
       "modelo": "padrao",
       "nome": "Cadeira",
       "centro": [
-        3767,
-        3750
+        4505,
+        6635
       ],
       "rotacao": 180,
       "largura": {
@@ -118,8 +118,8 @@
       "modelo": "padrao",
       "nome": "Cadeira",
       "centro": [
-        3767,
-        2350
+        4505,
+        5305
       ],
       "rotacao": 0,
       "largura": {
@@ -144,8 +144,8 @@
       "modelo": "padrao",
       "nome": "Cadeira",
       "centro": [
-        4300,
-        3750
+        5115,
+        6595
       ],
       "rotacao": 180,
       "largura": {
@@ -170,60 +170,8 @@
       "modelo": "padrao",
       "nome": "Cadeira",
       "centro": [
-        4300,
-        2350
-      ],
-      "rotacao": 0,
-      "largura": {
-        "valor": 450,
-        "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
-      },
-      "profundidade": {
-        "valor": 500,
-        "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
-      },
-      "altura": {
-        "valor": 900,
-        "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
-      }
-    },
-    {
-      "id": "cadeira-jantar-5",
-      "tipo": "cadeira",
-      "modelo": "padrao",
-      "nome": "Cadeira",
-      "centro": [
-        4833,
-        3750
-      ],
-      "rotacao": 180,
-      "largura": {
-        "valor": 450,
-        "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
-      },
-      "profundidade": {
-        "valor": 500,
-        "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
-      },
-      "altura": {
-        "valor": 900,
-        "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
-      }
-    },
-    {
-      "id": "cadeira-jantar-6",
-      "tipo": "cadeira",
-      "modelo": "padrao",
-      "nome": "Cadeira",
-      "centro": [
-        4833,
-        2350
+        5115,
+        5315
       ],
       "rotacao": 0,
       "largura": {

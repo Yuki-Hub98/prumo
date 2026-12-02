@@ -73,6 +73,8 @@ class Simbolo(StrEnum):
     """Teclado com o mouse à direita."""
     BANCADA = "bancada"
     """Bancada/mesa planejada: tampo (reto ou em L), pernas e módulos embaixo."""
+    CHURRASQUEIRA = "churrasqueira"
+    """Churrasqueira de alvenaria: boca do fogo em U com grelha e a chaminé atrás."""
 
 
 class _Base(BaseModel):
@@ -608,6 +610,19 @@ _ITENS = (
             _m("cozinha_l", "Bancada de cozinha em L 240 × 180", 2400, 1800, 900, forma="L"),
         ),
         modelo_padrao="reta_gaveteiro",
+    ),
+    ItemCatalogo(
+        tipo="churrasqueira",
+        nome="Churrasqueira de alvenaria",
+        categoria=Categoria.COZINHA,
+        simbolo=Simbolo.CHURRASQUEIRA,
+        lados_uso=("frente",),
+        modelos=(
+            _m("alvenaria_80", "Alvenaria 80 × 60, coifa e chaminé", 800, 600, 2600),
+            _m("alvenaria_100", "Alvenaria 100 × 65, coifa e chaminé", 1000, 650, 2600),
+            _m("alvenaria_120", "Alvenaria 120 × 70, coifa e chaminé", 1200, 700, 2600),
+        ),
+        modelo_padrao="alvenaria_100",
     ),
     ItemCatalogo(
         tipo="sob_medida",

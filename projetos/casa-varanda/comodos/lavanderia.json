@@ -8,8 +8,8 @@
       "modelo": "frontal",
       "nome": "Máquina de lavar",
       "centro": [
-        7600,
-        11200
+        8090,
+        9470
       ],
       "rotacao": 90,
       "largura": {
@@ -34,8 +34,8 @@
       "modelo": "louca",
       "nome": "Tanque",
       "centro": [
-        7700,
-        10175
+        8260,
+        8455
       ],
       "rotacao": 90,
       "largura": {
