@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { encaixar, paraId, proximoId, vertices } from "./geometria";
+import { direcaoSeta, encaixar, paraId, passoTeclado, proximoId, vertices } from "./geometria";
 
 describe("editor", () => {
   const cantos = vertices([
@@ -23,5 +23,15 @@ describe("editor", () => {
   it("gera ids", () => {
     expect(proximoId("p", ["p1", "p2", "p4"])).toBe("p3");
     expect(paraId("Área de Serviço 2")).toBe("area-de-servico-2");
+  });
+});
+
+describe("teclado", () => {
+  it("passo e direção", () => {
+    expect(passoTeclado({ shiftKey: false, altKey: false })).toBe(10);
+    expect(passoTeclado({ shiftKey: true, altKey: false })).toBe(100);
+    expect(passoTeclado({ shiftKey: false, altKey: true })).toBe(1);
+    expect(direcaoSeta("ArrowUp")).toEqual([0, 1]);
+    expect(direcaoSeta("a")).toBeNull();
   });
 });

@@ -229,7 +229,8 @@ function Ferramentas({ pav, unidade, base, fazer, ocupado, desenhando, aoDesenha
         ))}
         <p className="mt-2 text-xs text-tinta-suave">
           Clique numa parede, porta, janela, tomada ou cômodo para editar. Arraste os cantos (quadradinhos)
-          para mover paredes.
+          para mover paredes, ou clique num canto e use as setas: 1 cm por toque, Shift 10 cm, Alt 1 mm
+          (grava quando você para; Esc desiste).
         </p>
         <RemoverAndar pav={pav} sozinho={unicoAndar} base={base} fazer={fazer} ocupado={ocupado} />
       </Caixa>

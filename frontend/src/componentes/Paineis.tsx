@@ -83,7 +83,7 @@ export function PainelMovel({
     <Caixa titulo={`Móvel: ${movel.nome ?? movel.tipo}`}>
       <p className="mb-2 text-xs text-tinta-suave">
         {catalogo?.itens.find((i) => i.tipo === movel.tipo)?.nome ?? movel.tipo}
-        {movel.modelo ? ` · ${movel.modelo}` : ""} · arraste na planta para mover
+        {movel.modelo ? ` · ${movel.modelo}` : ""} · arraste na planta ou use as setas (Shift 10 cm, Alt 1 mm) para mover
       </p>
       <div className="mb-2 flex flex-wrap gap-2">
         <button

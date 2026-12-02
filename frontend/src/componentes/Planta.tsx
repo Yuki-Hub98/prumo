@@ -5,7 +5,7 @@ import type { Cores, MovelTela, PavimentoTela, Problema } from "../api/cliente";
 type EstruturaTela = NonNullable<PavimentoTela["estrutura"]>[number];
 import { PADRAO } from "./PainelCores";
 import { formatar, type Unidade } from "../unidades";
-import { encaixar, vertices, type Pt } from "../editor/geometria";
+import { digitando, direcaoSeta, encaixar, passoTeclado, vertices, type Pt } from "../editor/geometria";
 import { corDaOrigem, desenho, visiveis } from "../cotas";
 import { fechaContorno, grudarNoEixo } from "../estruturas";
 
@@ -48,6 +48,8 @@ const xy = ([x, y]: Pt | readonly number[]) => `${x},${-y}`;
 const pontos = (lista: (Pt | readonly number[])[]) => lista.map(xy).join(" ");
 
 const PASSO = 10; // arrastar anda de 1 em 1 cm
+/** Parou de teclar por este tempo: grava o que as setas moveram. */
+const ESPERA_TECLADO_MS = 600;
 
 
 export type LadoMovel = "esquerda" | "direita" | "frente" | "costas";
@@ -123,8 +125,18 @@ export function Planta({
 }) {
   const svg = useRef<SVGSVGElement>(null);
   // ``tela``: onde o clique começou (px); ``solto``: já passou da folga e está arrastando
-  const [arrasto, setArrasto] = useState<{ id: string; ini: Pt; d: Pt; tela: Pt; solto: boolean } | null>(null);
+  // ``alvo``: centro final (setas do teclado), em vez do deslocamento ``d``
+  const [arrasto, setArrasto] = useState<{ id: string; ini: Pt; d: Pt; tela: Pt; solto: boolean; alvo?: Pt } | null>(null);
   const [canto, setCanto] = useState<{ de: Pt; para: Pt } | null>(null);
+  // canto escolhido (clique na alça): as setas movem ele
+  const [cantoSel, setCantoSel] = useState<Pt | null>(null);
+  // teclando: grava quando para (o timer); enquanto isso a planta mostra ao vivo
+  const timerTeclado = useRef<number | null>(null);
+  // centro já mandado de cada móvel movido pelas setas (até a planta recarregar)
+  const ultimoCentro = useRef(new Map<string, Pt>());
+  useEffect(() => {
+    ultimoCentro.current.clear();
+  }, [geometria]);
   const [trilha, setTrilha] = useState<Pt | null>(null);
   const [cursor, setCursor] = useState<Pt | null>(null);
   const [arrastoPilar, setArrastoPilar] = useState<{ id: string; ini: Pt; d: Pt; tela: Pt; solto: boolean } | null>(null);
@@ -171,6 +183,70 @@ export function Planta({
   }
 
   const arredonda = (v: number) => Math.round(v / PASSO) * PASSO;
+
+  /** Grava o canto movido (mouse ou setas); o canto escolhido vai junto. */
+  function moverCanto(de: Pt, para: Pt) {
+    if (para[0] === de[0] && para[1] === de[1]) return;
+    editor?.aoMoverVertice(de, para);
+    setCantoSel(para);
+  }
+
+  // setas do teclado: movem o canto escolhido (editor de planta) ou o móvel selecionado, ao
+  // vivo na tela; grava quando para de teclar (cada pausa = 1 passo no Desfazer)
+  const estado = useRef({ canto, arrasto, geometria, aoMover, moverCanto });
+  estado.current = { canto, arrasto, geometria, aoMover, moverCanto };
+  useEffect(() => {
+    const gravar = () => {
+      timerTeclado.current = null;
+      const { canto: c, arrasto: a, geometria: g, aoMover: mover, moverCanto: moverC } = estado.current;
+      if (c) {
+        moverC(c.de, c.para);
+        setCanto(null);
+      } else if (a?.alvo) {
+        const m = g.moveis.find((x) => x.id === a.id);
+        if (m && (a.alvo[0] !== m.centro[0] || a.alvo[1] !== m.centro[1])) {
+          ultimoCentro.current.set(m.id, a.alvo);
+          mover(m, a.alvo);
+        }
+        setArrasto(null);
+      }
+    };
+    const tecla = (ev: KeyboardEvent) => {
+      if (ev.defaultPrevented || digitando(ev.target) || tracar || editor?.desenhando) return;
+      const teclando = timerTeclado.current !== null;
+      if (ev.key === "Escape" && teclando) {
+        window.clearTimeout(timerTeclado.current!);
+        timerTeclado.current = null;
+        setCanto(null);
+        setArrasto(null);
+        return;
+      }
+      const dir = direcaoSeta(ev.key);
+      if (!dir) return;
+      const passo = passoTeclado(ev);
+      const [dx, dy] = [dir[0] * passo, dir[1] * passo];
+      if (editor && cantoSel) {
+        if (canto && !teclando) return; // arrastando com o mouse
+        ev.preventDefault();
+        const c = canto ?? { de: cantoSel, para: cantoSel };
+        setCanto({ de: c.de, para: [c.para[0] + dx, c.para[1] + dy] });
+      } else if (!editor && selecionado) {
+        const m = geometria.moveis.find((x) => x.id === selecionado);
+        if (!m || (arrasto && !teclando)) return;
+        ev.preventDefault();
+        const base = arrasto?.alvo ?? ultimoCentro.current.get(m.id) ?? m.centro;
+        setArrasto({ id: m.id, ini: [0, 0], d: [0, 0], tela: [0, 0], solto: true, alvo: [base[0] + dx, base[1] + dy] });
+      } else return;
+      if (teclando) window.clearTimeout(timerTeclado.current!);
+      timerTeclado.current = window.setTimeout(gravar, ESPERA_TECLADO_MS);
+    };
+    window.addEventListener("keydown", tecla);
+    return () => window.removeEventListener("keydown", tecla);
+  });
+  useEffect(() => {
+    if (!editor) setCantoSel(null);
+  }, [editor === undefined]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => setCantoSel(null), [geometria.id]); // outro andar
   // puxando um lado do móvel selecionado (alças no meio de cada lado)
   const [puxando, setPuxando] = useState<{ id: string; lado: LadoMovel; ini: Pt; normal: Pt; t0: number; t: number } | null>(null);
 
@@ -360,6 +436,7 @@ export function Planta({
           return;
         }
         if (e.target === svg.current) {
+          setCantoSel(null);
           aoSelecionar(null);
           editor?.aoItem(null);
           estrutura?.aoSelecionar(null);
@@ -407,8 +484,8 @@ export function Planta({
       }}
       onPointerUp={() => {
         if (canto) {
-          if (canto.para[0] !== canto.de[0] || canto.para[1] !== canto.de[1])
-            editor?.aoMoverVertice(canto.de, canto.para);
+          if (timerTeclado.current !== null) return; // é do teclado: grava quando parar
+          moverCanto(canto.de, canto.para);
           setCanto(null);
           return;
         }
@@ -418,7 +495,7 @@ export function Planta({
           setPuxando(null);
           return;
         }
-        if (!arrasto) return;
+        if (!arrasto || arrasto.alvo) return;
         const m = geometria.moveis.find((x) => x.id === arrasto.id);
         if (m && (arrasto.d[0] || arrasto.d[1]))
           aoMover(m, [m.centro[0] + arrasto.d[0], m.centro[1] + arrasto.d[1]]);
@@ -586,7 +663,12 @@ export function Planta({
 
       {/* móveis */}
       {geometria.moveis.map((m) => {
-        const d = arrasto?.id === m.id ? arrasto.d : [0, 0];
+        const d =
+          arrasto?.id === m.id
+            ? arrasto.alvo
+              ? [arrasto.alvo[0] - m.centro[0], arrasto.alvo[1] - m.centro[1]]
+              : arrasto.d
+            : [0, 0];
         const sel = m.id === selecionado;
         const [cx, cy] = m.centro;
         // seta curta na borda da frente (meio entre os cantos frente-dir. e frente-esq.)
@@ -811,15 +893,55 @@ export function Planta({
               onPointerDown={(e) => {
                 e.stopPropagation();
                 (e.target as Element).setPointerCapture?.(e.pointerId);
+                if (timerTeclado.current !== null) return; // termina o que as setas moveram
+                setCantoSel(c);
                 setCanto({ de: c, para: c });
               }}
             >
               <title>
-                canto ({formatar(c[0], unidade)}, {formatar(c[1], unidade)}) — arraste para mover
+                canto ({formatar(c[0], unidade)}, {formatar(c[1], unidade)}) — arraste para mover, ou
+                clique e use as setas
               </title>
             </rect>
           );
         })}
+      {editor && !editor.desenhando && (canto || cantoSel) && (
+        <rect
+          x={(canto?.para ?? cantoSel!)[0] - 80}
+          y={-(canto?.para ?? cantoSel!)[1] - 80}
+          width={160}
+          height={160}
+          fill="none"
+          stroke={SEL}
+          strokeWidth={3}
+          vectorEffect="non-scaling-stroke"
+          pointerEvents="none"
+        />
+      )}
+      {/* movendo um canto: as paredes que saem dele, tracejadas na posição nova */}
+      {canto && (canto.para[0] !== canto.de[0] || canto.para[1] !== canto.de[1]) && (
+        <g pointerEvents="none">
+          {geometria.paredes.flatMap((p) => {
+            const [a, b] = p.eixo;
+            const outra = a[0] === canto.de[0] && a[1] === canto.de[1] ? b : b[0] === canto.de[0] && b[1] === canto.de[1] ? a : null;
+            return outra
+              ? [
+                  <line
+                    key={`nova-${p.id}`}
+                    x1={outra[0]}
+                    y1={-outra[1]}
+                    x2={canto.para[0]}
+                    y2={-canto.para[1]}
+                    stroke={SEL}
+                    strokeWidth={3}
+                    strokeDasharray="8 5"
+                    vectorEffect="non-scaling-stroke"
+                  />,
+                ]
+              : [];
+          })}
+        </g>
+      )}
       {canto && (
         <text className="num" x={canto.para[0]} y={-canto.para[1] - 140} fontSize={90} textAnchor="middle" fill="var(--tinta)">
           {formatar(canto.para[0], unidade)}, {formatar(canto.para[1], unidade)}

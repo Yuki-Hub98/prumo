@@ -54,3 +54,20 @@ export function paraId(texto: string): string {
     .replace(/[^a-z0-9_-]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
+
+/** Passo das setas do teclado (mm): 1 cm; com Shift, 10 cm; com Alt, 1 mm. */
+export function passoTeclado(ev: { shiftKey: boolean; altKey: boolean }): number {
+  return ev.altKey ? 1 : ev.shiftKey ? 100 : GRADE;
+}
+
+/** Direção de uma seta no sistema do pavimento (y para cima); ``null`` se não for seta. */
+export function direcaoSeta(tecla: string): Pt | null {
+  return ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] } as Record<string, Pt>)[tecla] ?? null;
+}
+
+/** A tecla veio de um campo de texto (aí as setas são do campo, não da planta)? */
+export function digitando(alvo: EventTarget | null): boolean {
+  const el = alvo as HTMLElement | null;
+  if (!el || !el.tagName) return false;
+  return ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName) || el.isContentEditable;
+}
