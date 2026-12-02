@@ -160,6 +160,39 @@ def _madeira(nos, links, coord, bsdf, cor, tabuas):
     links.new(relevo.outputs["Normal"], bsdf.inputs["Normal"])
 
 
+def _tijolo(nos, links, coord, bsdf, cor):
+    """Tijolinho à vista: 19 × 5,7 cm com rejunte claro de 1 cm, em amarração, cada tijolo
+    num tom e com relevo (o rejunte fica fundo). Projeção em caixa: vale nas quatro faces."""
+    tijolo = nos.new("ShaderNodeTexBrick")
+    tijolo.offset = 0.5
+    tijolo.inputs["Color1"].default_value = _tom(cor, 1.08)
+    tijolo.inputs["Color2"].default_value = _tom(cor, 0.85)
+    tijolo.inputs["Mortar"].default_value = (0.78, 0.74, 0.68, 1.0)
+    tijolo.inputs["Scale"].default_value = 1.0
+    tijolo.inputs["Mortar Size"].default_value = 0.01
+    tijolo.inputs["Bias"].default_value = 0.0
+    tijolo.inputs["Brick Width"].default_value = 0.2
+    tijolo.inputs["Row Height"].default_value = 0.067
+    # a face vertical: x (ou y) ao longo do tijolo e z na altura da fiada
+    separa = nos.new("ShaderNodeSeparateXYZ")
+    links.new(coord, separa.inputs["Vector"])
+    junta = nos.new("ShaderNodeCombineXYZ")
+    soma = nos.new("ShaderNodeMath")
+    soma.operation = "ADD"
+    links.new(separa.outputs["X"], soma.inputs[0])
+    links.new(separa.outputs["Y"], soma.inputs[1])
+    links.new(soma.outputs["Value"], junta.inputs["X"])
+    links.new(separa.outputs["Z"], junta.inputs["Y"])
+    links.new(junta.outputs["Vector"], tijolo.inputs["Vector"])
+    links.new(tijolo.outputs["Color"], bsdf.inputs["Base Color"])
+    relevo = nos.new("ShaderNodeBump")
+    relevo.inputs["Strength"].default_value = 0.35
+    relevo.invert = True
+    links.new(tijolo.outputs["Fac"], relevo.inputs["Height"])
+    links.new(relevo.outputs["Normal"], bsdf.inputs["Normal"])
+    bsdf.inputs["Roughness"].default_value = 0.9
+
+
 def _textura(mat, bsdf, d):
     """Textura procedural a partir da cor (a variação continua valendo):
     madeira, porcelanato, tecido ou pintura. Coordenadas do objeto, em metros."""
@@ -195,6 +228,8 @@ def _textura(mat, bsdf, d):
         links.new(placa.outputs["Fac"], relevo.inputs["Height"])
         links.new(relevo.outputs["Normal"], bsdf.inputs["Normal"])
         bsdf.inputs["Roughness"].default_value = 0.22
+    elif tipo == "tijolo":
+        _tijolo(nos, links, coord, bsdf, cor)
     elif tipo in ("tecido", "pintura"):
         grao = nos.new("ShaderNodeTexNoise")  # trama (tecido) ou rolo de tinta (pintura)
         grao.inputs["Scale"].default_value = 900.0 if tipo == "tecido" else 120.0

@@ -1715,6 +1715,58 @@
       "modelo_padrao": "reta_gaveteiro"
     },
     {
+      "tipo": "churrasqueira",
+      "nome": "Churrasqueira de alvenaria",
+      "categoria": "cozinha",
+      "simbolo": "churrasqueira",
+      "lados_uso": [
+        "frente"
+      ],
+      "assento": false,
+      "modelos": [
+        {
+          "id": "alvenaria_80",
+          "nome": "Alvenaria 80 × 60, coifa e chaminé",
+          "largura": 800,
+          "profundidade": 600,
+          "altura": 2600,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "alvenaria_100",
+          "nome": "Alvenaria 100 × 65, coifa e chaminé",
+          "largura": 1000,
+          "profundidade": 650,
+          "altura": 2600,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "alvenaria_120",
+          "nome": "Alvenaria 120 × 70, coifa e chaminé",
+          "largura": 1200,
+          "profundidade": 700,
+          "altura": 2600,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        }
+      ],
+      "modelo_padrao": "alvenaria_100"
+    },
+    {
       "tipo": "sob_medida",
       "nome": "Móvel sob medida",
       "categoria": "sob_medida",

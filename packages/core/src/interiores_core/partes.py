@@ -45,6 +45,8 @@ PARTES: dict[str, str] = {
     "teclas": "Teclas",
     "mouse": "Mouse",
     "frente": "Painel da frente",
+    "grelha": "Grelha",
+    "coifa": "Coifa e chaminé",
 }
 """Id → nome para a tela, na ordem em que aparecem."""
 
@@ -71,6 +73,7 @@ POR_SIMBOLO: dict[Simbolo, tuple[str, ...]] = {
     Simbolo.GABINETE: ("frente",),
     Simbolo.TECLADO: ("teclas", "mouse"),
     Simbolo.BANCADA: ("tampo", "pes"),
+    Simbolo.CHURRASQUEIRA: ("tampo", "grelha", "coifa"),
 }
 PLANEJADO: tuple[str, ...] = ("portas", "gavetas", "puxadores", "prateleiras")
 """Móvel planejado (com ``construcao``): caixa = corpo; portas, frentes de gaveta,
@@ -107,6 +110,8 @@ _REGRAS: tuple[tuple[re.Pattern[str], str], ...] = tuple(
         (r"^caixa$", "caixa"),
         (r"^vidro\d+$", "vidros"),
         (r"^perfil\d*$", "perfis"),
+        (r"^grelha\d+$", "grelha"),
+        (r"^(coifa|chamine)\d*$", "coifa"),
     )
 )
 

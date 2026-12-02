@@ -29,7 +29,7 @@ from shapely.geometry.base import BaseGeometry
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 
-from interiores_core import bancada, catalogo, escadas, geometria, planejado
+from interiores_core import bancada, catalogo, churrasqueira, escadas, geometria, planejado
 from interiores_core.acabamentos import ACABAMENTOS
 from interiores_core.carregar import ProjetoCarregado
 from interiores_core.catalogo import Simbolo
@@ -48,7 +48,7 @@ from interiores_core.modelo import (
 from interiores_core.partes import ALTURA_MIN_CAIXA, CORPO, eh_cooktop, parte_da_peca
 from interiores_render import arredores, decoracao
 
-VERSAO_CENA = 24
+VERSAO_CENA = 25
 GUARDA_CORPO = 40
 """Largura do corrimão do guarda-corpo (mm)."""
 CORRIMAO = 50
@@ -76,6 +76,10 @@ CORES_PADRAO = {
     "inox": "#B9BCC0",
     "vidro_preto": "#1C1D20",
     "escada": "#CFC8BC",
+    "reboco": "#F1EDE6",
+    "granito": "#2E2B29",
+    "fuligem": "#1A1716",
+    "lenha": "#7A5236",
 }
 CORES_MOVEIS = {
     "pia": "#F2F0EC",
@@ -113,6 +117,7 @@ CORES_MOVEIS = {
     "computador": "#1E1E1E",
     "teclado": "#2C2C2C",
     "impressora": "#E6E6E4",
+    "churrasqueira": "#A4583D",
 }
 COR_MOVEL_GENERICO = "#B5B0A8"
 
@@ -130,6 +135,7 @@ TEXTURA_MOVEL = {
     "aparador": "madeira",
     "painel_tv": "madeira",
     "puff": "tecido",
+    "churrasqueira": "tijolo",
 }
 """Textura procedural por tipo de móvel (o que não está aqui é MDF liso, ex.: guarda-roupa
 branco). A cor continua vindo da variação/catálogo."""
@@ -1129,6 +1135,8 @@ class _Cena:
             f.gabinete()
         elif simbolo is Simbolo.TECLADO:
             f.teclado()
+        elif simbolo is Simbolo.CHURRASQUEIRA:
+            f.churrasqueira()
         else:
             f.p("corpo", -f.w, -f.d, f.base, f.w, f.d, f.topo, chanfro=10)
         return f.pecas
@@ -1878,6 +1886,62 @@ class _Feitio:
         self.p("corpo", -w, -d, base + 20, w, d - 8, topo, chanfro=6)
         self.p("frente", -w + 6, d - 8, base + 30, w - 6, d, topo - 10, frente, chanfro=4)
         self.p("botao", -12, d, topo - 50, 12, d + 4, topo - 26, self.metal, chanfro=10)
+
+    def churrasqueira(self) -> None:
+        """Churrasqueira de alvenaria (tijolinho à vista): base com nicho de lenha, bancada
+        de granito, boca do fogo com braseiro e grelha, viga e coifa rebocadas em degraus
+        afinando até a chaminé. Medidas em ``interiores_core.churrasqueira``."""
+        md = churrasqueira.medidas(self.m)
+        w, d, z0 = md.w, md.d, self.base
+        bx0, by0, bx1, _ = md.boca
+        reboco = self._mat("reboco", rugosidade=0.85, textura="pintura")
+        granito = self._mat("granito", rugosidade=0.2)
+        fuligem = self._mat("fuligem", rugosidade=0.95)
+        lenha = self._mat("lenha", rugosidade=0.9, textura="madeira", tabuas=False)
+        tampo0 = z0 + md.bancada - churrasqueira.TAMPO
+        # base: dois pilares, fundo, piso e teto do nicho da lenha
+        self.p("pilar-e", -w, -d, z0, bx0, d, tampo0)
+        self.p("pilar-d", bx1, -d, z0, w, d, tampo0)
+        self.p("fundo", bx0, -d, z0, bx1, by0, tampo0)
+        self.p("piso-nicho", bx0, by0, z0, bx1, d, z0 + 100)
+        self.p("teto-nicho", bx0, by0, tampo0 - 100, bx1, d, tampo0)
+        self.p("nicho", bx0, by0, z0 + 100, bx1, by0 + 5, tampo0 - 100, fuligem)
+        r = min(60.0, (tampo0 - z0 - 200) / 6)
+        for i, (y, z) in enumerate(
+            ((by0 + 60, 0), (by0 + 60 + 2.2 * r, 0), (by0 + 60 + 1.1 * r, 1.8 * r))
+        ):
+            self.p(f"lenha{i}", bx0 + 40, y, z0 + 100 + z, bx1 - 40, y + 2 * r,
+                   z0 + 100 + z + 2 * r, lenha, chanfro=r - 1)  # fmt: skip
+        self.p("tampo", -w, -d, tampo0, w, d + 30, z0 + md.bancada, granito, chanfro=3)
+        # boca do fogo
+        zb, zv = z0 + md.bancada, z0 + md.viga
+        self.p("lateral-e", -w, -d, zb, bx0, d, zv)
+        self.p("lateral-d", bx1, -d, zb, w, d, zv)
+        self.p("fundo-fogo", bx0, -d, zb, bx1, by0, zv)
+        self.p("braseiro", bx0, by0, zb, bx1, d - 20, zb + 15, fuligem)
+        self.p("fuligem", bx0, by0, zb + 15, bx1, by0 + 5, zv, fuligem)
+        zg = z0 + md.grelha
+        n = max(3, int((bx1 - bx0 - 40) // 30))
+        for i in range(n):
+            x = bx0 + 20 + i * (bx1 - bx0 - 40) / max(1, n - 1)
+            self.p(f"grelha{i}", x - 3, by0 + 20, zg, x + 3, d - 40, zg + 6, self.metal)
+        for j, y in enumerate((by0 + 30, d - 60)):
+            self.p(f"grelha{n + j}", bx0 + 10, y, zg - 8, bx1 - 10, y + 10, zg, self.metal)
+        # viga, coifa em degraus e chaminé
+        zc = z0 + md.coifa
+        self.p("coifa", -w - 10, -d, zv, w + 10, d + 20, zc, reboco, chanfro=4)
+        cx0, _, cx1, cy1 = md.chamine_ret
+        n = churrasqueira.DEGRAUS_COIFA
+        alto = (md.chamine - md.coifa) / n
+        for i in range(n):
+            t = i / n
+            meia = w + (cx1 - w) * t
+            frente = d + (cy1 - d) * t
+            self.p(f"coifa{i}", -meia, -d, zc + i * alto, meia, frente, zc + (i + 1) * alto,
+                   reboco, chanfro=4)  # fmt: skip
+        topo = z0 + md.topo
+        self.p("chamine", cx0, -d, z0 + md.chamine, cx1, cy1, topo - 60, reboco, chanfro=3)
+        self.p("chamine0", cx0 - 30, -d, topo - 60, cx1 + 30, cy1 + 30, topo, reboco, chanfro=6)
 
     def teclado(self) -> None:
         """Teclado (base e bloco de teclas) e o mouse à direita."""
