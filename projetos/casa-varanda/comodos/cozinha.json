@@ -8,10 +8,10 @@
       "modelo": "duplex",
       "nome": "Geladeira",
       "centro": [
-        7565,
-        2650
+        7045,
+        3290
       ],
-      "rotacao": 90,
+      "rotacao": 0,
       "largura": {
         "valor": 700,
         "origem": "estimada",
@@ -34,8 +34,8 @@
       "modelo": "cooktop",
       "nome": "Cooktop",
       "centro": [
-        7665,
-        4000
+        8195,
+        3820
       ],
       "rotacao": 90,
       "largura": {
@@ -65,8 +65,8 @@
       "modelo": "150",
       "nome": "Pia",
       "centro": [
-        7650,
-        5450
+        8210,
+        5570
       ],
       "rotacao": 90,
       "largura": {
@@ -83,6 +83,147 @@
         "valor": 900,
         "origem": "estimada",
         "obs": "estimada: padrão do catálogo (pia (gabinete com bancada e cuba) Gabinete 150 × 55)"
+      }
+    },
+    {
+      "id": "balcao",
+      "tipo": "bancada",
+      "modelo": "cozinha_reta",
+      "nome": "Balcão",
+      "centro": [
+        6375,
+        5680
+      ],
+      "rotacao": 270,
+      "largura": {
+        "valor": 2000,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (bancada / mesa planejada Bancada de cozinha 200 × 60 com armários)"
+      },
+      "profundidade": {
+        "valor": 600,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (bancada / mesa planejada Bancada de cozinha 200 × 60 com armários)"
+      },
+      "altura": {
+        "valor": 900,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (bancada / mesa planejada Bancada de cozinha 200 × 60 com armários)"
+      },
+      "bancada": {
+        "tampo": {
+          "material": "Granito",
+          "espessura": {
+            "valor": 30,
+            "origem": "estimada",
+            "obs": "estimada: tampo de granito 30 mm"
+          }
+        },
+        "pernas": "metal",
+        "modulos": [
+          {
+            "id": "armario1",
+            "trecho": "costas",
+            "distancia": {
+              "valor": 30,
+              "origem": "estimada",
+              "obs": "estimada: posição sugerida do módulo"
+            },
+            "largura": {
+              "valor": 800,
+              "origem": "estimada",
+              "obs": "estimada: armario de 800 mm"
+            },
+            "portas": "abrir",
+            "construcao": {
+              "chapa": {
+                "material": "MDF branco",
+                "espessura": {
+                  "valor": 18,
+                  "origem": "estimada",
+                  "obs": "estimada: MDF 18 mm"
+                }
+              },
+              "fundo": {
+                "material": "HDF branco",
+                "espessura": {
+                  "valor": 6,
+                  "origem": "estimada",
+                  "obs": "estimada: fundo em HDF 6 mm"
+                }
+              },
+              "rodape": {
+                "valor": 80,
+                "origem": "estimada",
+                "obs": "estimada: rodapé de 80 mm"
+              },
+              "vaos": [
+                {
+                  "espacos": [
+                    {
+                      "tipo": "nicho"
+                    },
+                    {
+                      "tipo": "nicho"
+                    }
+                  ],
+                  "porta": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "armario2",
+            "trecho": "costas",
+            "distancia": {
+              "valor": 830,
+              "origem": "estimada",
+              "obs": "estimada: posição sugerida do módulo"
+            },
+            "largura": {
+              "valor": 800,
+              "origem": "estimada",
+              "obs": "estimada: armario de 800 mm"
+            },
+            "portas": "abrir",
+            "construcao": {
+              "chapa": {
+                "material": "MDF branco",
+                "espessura": {
+                  "valor": 18,
+                  "origem": "estimada",
+                  "obs": "estimada: MDF 18 mm"
+                }
+              },
+              "fundo": {
+                "material": "HDF branco",
+                "espessura": {
+                  "valor": 6,
+                  "origem": "estimada",
+                  "obs": "estimada: fundo em HDF 6 mm"
+                }
+              },
+              "rodape": {
+                "valor": 80,
+                "origem": "estimada",
+                "obs": "estimada: rodapé de 80 mm"
+              },
+              "vaos": [
+                {
+                  "espacos": [
+                    {
+                      "tipo": "nicho"
+                    },
+                    {
+                      "tipo": "nicho"
+                    }
+                  ],
+                  "porta": true
+                }
+              ]
+            }
+          }
+        ]
       }
     }
   ]

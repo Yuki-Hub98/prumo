@@ -34,8 +34,8 @@
       "modelo": "escritorio_140",
       "nome": "Mesa 2",
       "centro": [
-        6275,
-        9900
+        6145,
+        9960
       ],
       "rotacao": 90,
       "largura": {
@@ -112,8 +112,8 @@
       "modelo": "padrao",
       "nome": "Cadeira 2",
       "centro": [
-        5575,
-        9900
+        5385,
+        9910
       ],
       "rotacao": 270,
       "largura": {
