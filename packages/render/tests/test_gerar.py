@@ -126,6 +126,7 @@ def test_comando_docker_e_indisponivel(monkeypatch: pytest.MonkeyPatch, tmp_path
     cmd = gerar.comando_blender(tmp_path / "cena.json", tmp_path)
     assert cmd[:3] == ["docker", "run", "--rm"] and gerar.IMAGEM_PADRAO in cmd
     assert f"{tmp_path.resolve()}:/trabalho" in cmd
+    assert gerar._nome_conteiner(cmd).startswith("prumo-render-")  # para dar docker rm -f
 
     Feito.returncode = 1  # imagem não construída
     with pytest.raises(gerar.BlenderIndisponivelError, match="make blender-imagem"):
@@ -133,6 +134,24 @@ def test_comando_docker_e_indisponivel(monkeypatch: pytest.MonkeyPatch, tmp_path
     caminhos.clear()  # nem docker
     with pytest.raises(gerar.BlenderIndisponivelError, match="Blender não encontrado"):
         gerar.comando_blender(tmp_path / "cena.json", tmp_path)
+
+
+def test_cancelar_para_o_blender_no_meio(tmp_path: Path) -> None:
+    """Ligar ``parar`` mata o processo mesmo sem saída nova (o Blender montando a cena)."""
+    import threading
+    import time
+
+    parar = threading.Event()
+    threading.Timer(0.3, parar.set).start()
+    inicio = time.monotonic()
+    with pytest.raises(gerar.RenderCanceladoError):
+        gerar._rodar(["sleep", "30"], 16, 1, None, parar)
+    assert time.monotonic() - inicio < 5
+
+
+def test_conteiner_so_no_docker() -> None:
+    assert gerar._nome_conteiner(["blender", "--name", "x"]) is None
+    assert gerar._nome_conteiner(["docker", "run", "--rm", "--name", "abc", "img"]) == "abc"
 
 
 def _blender_disponivel() -> bool:

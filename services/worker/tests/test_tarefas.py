@@ -3,6 +3,7 @@
 from pathlib import Path
 from typing import Any
 
+import pytest
 from sqlalchemy import Engine
 
 from interiores_banco import renders
@@ -106,3 +107,31 @@ def test_render_do_pavimento(banco: Engine, tmp_path: Path) -> None:
     assert chamados == ["terreo"]
     with sessao(banco) as s:
         assert renders.obter(s, rid).arquivos == ["render-perspectiva.png", "terreo.glb"]
+
+
+def test_cancelar_na_fila_nem_comeca(banco: Engine, tmp_path: Path) -> None:
+    chamado: list[bool] = []
+    rid = _pedir(banco)
+    with sessao(banco) as s:
+        renders.cancelar(s, renders.obter(s, rid))
+    status = tarefas.executar_render(banco, rid, tmp_path, lambda *a, **k: chamado.append(True))
+    assert status == "cancelado" and chamado == []
+
+
+def test_cancelar_rodando_para_o_render(banco: Engine, tmp_path: Path, monkeypatch: Any) -> None:
+    """A tela cancela no meio: o worker liga ``parar`` e o pedido fica cancelado, não erro."""
+    monkeypatch.setattr(tarefas, "INTERVALO_S", 0.05)
+
+    def demorado(*_: Any, parar: Any, **__: Any) -> Any:
+        with sessao(banco) as s:  # a tela clicou em Cancelar
+            renders.cancelar(s, renders.obter(s, rid))
+        assert parar.wait(3), "o worker não avisou o render"
+        raise gerar.RenderCanceladoError("render cancelado")
+
+    rid = _pedir(banco)
+    assert tarefas.executar_render(banco, rid, tmp_path, demorado) == "cancelado"
+    with sessao(banco) as s:
+        r = renders.obter(s, rid)
+        assert r.status == "cancelado" and r.erro is None and r.fim is not None
+        with pytest.raises(ValueError, match="na fila ou rodando"):
+            renders.cancelar(s, r)

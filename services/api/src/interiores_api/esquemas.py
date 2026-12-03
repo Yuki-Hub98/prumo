@@ -249,7 +249,7 @@ class InfoRender(_Esquema):
     qualidade: str
     vistas: list[str]
     decorar: bool
-    status: Literal["na_fila", "rodando", "pronto", "erro"]
+    status: Literal["na_fila", "rodando", "pronto", "erro", "cancelado"]
     progresso: float = Field(description="0 a 1")
     imagem_atual: int | None
     imagens: int

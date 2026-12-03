@@ -4195,6 +4195,49 @@
         }
       }
     },
+    "/renders/{id_}/cancelar": {
+      "post": {
+        "tags": [
+          "render"
+        ],
+        "summary": "Cancelar Render",
+        "description": "Para o render na fila ou rodando (o Blender é parado no meio). Pronto, com erro ou\njá cancelado: 422.",
+        "operationId": "cancelar_render_renders__id___cancelar_post",
+        "parameters": [
+          {
+            "name": "id_",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id "
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InfoRender"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/renders/{id_}/imagens/{nome}": {
       "get": {
         "tags": [
@@ -6668,7 +6711,8 @@
               "na_fila",
               "rodando",
               "pronto",
-              "erro"
+              "erro",
+              "cancelado"
             ],
             "title": "Status"
           },
