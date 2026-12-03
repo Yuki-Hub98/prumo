@@ -181,7 +181,7 @@ def _do_comodo(
         area = tam * h
         trecho = _trecho(w, p0, p1)
         portas_na_face = 0.0
-        for ab in pav.aberturas:
+        for ab in pav.vaos():  # envidraçamento também tira a parede
             if ab.parede != w.id:
                 continue
             d0 = float(ab.distancia_inicio.valor)

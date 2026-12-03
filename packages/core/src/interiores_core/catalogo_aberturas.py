@@ -18,8 +18,8 @@ class _Base(BaseModel):
 class ModeloPorta(_Base):
     id: str
     nome: str
-    folha: Literal["giro", "correr", "camarao", "embutida", "pivotante"]
-    estilo: Literal["lisa", "almofadada", "vidro", "veneziana"] = "lisa"
+    folha: Literal["giro", "correr", "correr_central", "camarao", "embutida", "pivotante"]
+    estilo: Literal["lisa", "almofadada", "vidro", "veneziana", "temperado"] = "lisa"
     largura: int
     altura: int = 2100
     pivo: int | None = None
@@ -47,10 +47,12 @@ ESTILOS_PORTA: dict[str, str] = {
     "almofadada": "Almofadada",
     "vidro": "Com vidro",
     "veneziana": "Veneziana",
+    "temperado": "Vidro temperado (toda de vidro)",
 }
 FOLHAS_PORTA: dict[str, str] = {
     "giro": "De abrir (giro)",
     "correr": "De correr",
+    "correr_central": "De correr, 2 folhas (abre no meio)",
     "camarao": "Camarão",
     "embutida": "De correr embutida (some na parede)",
     "pivotante": "Pivotante",
@@ -70,6 +72,10 @@ PORTAS: tuple[ModeloPorta, ...] = (
     ModeloPorta(id="giro-90", nome="De abrir 90 × 210 (entrada)", folha="giro", largura=900),
     ModeloPorta(id="correr-80", nome="De correr 80 × 210", folha="correr", largura=800),
     ModeloPorta(id="correr-120", nome="De correr 120 × 210", folha="correr", largura=1200),
+    ModeloPorta(id="vidro-central-150", nome="Vidro temperado de correr, abre no meio 150 × 210",
+                folha="correr_central", estilo="temperado", largura=1500),
+    ModeloPorta(id="vidro-central-200", nome="Vidro temperado de correr, abre no meio 200 × 210",
+                folha="correr_central", estilo="temperado", largura=2000),
     ModeloPorta(id="camarao-70", nome="Camarão 70 × 210", folha="camarao", largura=700),
     ModeloPorta(id="camarao-80", nome="Camarão 80 × 210", folha="camarao", largura=800),
     ModeloPorta(

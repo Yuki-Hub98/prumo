@@ -41,10 +41,11 @@ from interiores_cad.estilo import (
 )
 from interiores_cad.folha import DadosCarimbo, desenhar_folha, escolher_folha
 from interiores_cad.planta import LEGENDA, SIGLAS, Desenho
-from interiores_core import geometria
+from interiores_core import envidracamento, geometria
 from interiores_core.carregar import ProjetoCarregado
 from interiores_core.modelo import (
     Comodo,
+    Envidracamento,
     Janela,
     Movel,
     Parede,
@@ -54,7 +55,7 @@ from interiores_core.modelo import (
     TipoInstalacao,
 )
 
-VERSAO_VISTAS = f"interiores-cad {__version__} · vistas v2"
+VERSAO_VISTAS = f"interiores-cad {__version__} · vistas v3"
 DIST_ELEVACAO = 700.0
 """Distância (mm) do plano da elevação até a face da parede: o que estiver nessa
 faixa (móveis encostados) aparece."""
@@ -300,7 +301,7 @@ class _Desenhista:
         px, py = _coords(ponto)[0]
         u, _ = geometria.direcao(parede)
         a = (px - parede.inicio[0]) * u[0] + (py - parede.inicio[1]) * u[1]
-        for ab in self.pav.aberturas:
+        for ab in self.pav.vaos():
             if ab.parede == parede.id:
                 d0 = ab.distancia_inicio.valor
                 if d0 <= a <= d0 + ab.largura.valor:
@@ -339,7 +340,7 @@ class _Desenhista:
 
     def aberturas_na_face(self, parede: Parede) -> None:
         u, _ = geometria.direcao(parede)
-        for ab in self.pav.aberturas:
+        for ab in self.pav.vaos():
             if ab.parede != parede.id:
                 continue
             d0 = ab.distancia_inicio.valor
@@ -350,7 +351,11 @@ class _Desenhista:
                 z0, z1 = float(ab.peitoril.valor), float(ab.peitoril.valor + ab.altura.valor)
                 self.ret(s0, z0, s1, z1, "ABERTURA")
                 self.ret(s0 + 40, z0 + 40, s1 - 40, z1 - 40, "ABERTURA")
-                self.tipo_janela(ab, s0 + 40, z0 + 40, s1 - 40, z1 - 40)
+                env = self.pav.envidracamento(ab.id)
+                if env is None:
+                    self.tipo_janela(ab, s0 + 40, z0 + 40, s1 - 40, z1 - 40)
+                else:
+                    self.envidracamento(env, s0, s1, z1)
                 self.cota((s1, 0), (s1, z0), (s1 + self.mm(4), 0))
                 self.cota((s1, z0), (s1, z1), (s1 + self.mm(4), z0))
             else:
@@ -384,8 +389,28 @@ class _Desenhista:
                         (xo, z1),
                         dxfattribs={"layer": "ABERTURA", "linetype": TRACEJADO},
                     )
-            self.texto(ab.id, ((s0 + s1) / 2, z1 + self.mm(2)), Texto.ABERTURA, "ABERTURA")
+            # o envidraçamento vai até o forro: o nome fica por dentro, sob o trilho de cima
+            z_texto = z1 - self.mm(5) if self.pav.envidracamento(ab.id) else z1 + self.mm(2)
+            self.texto(ab.id, ((s0 + s1) / 2, z_texto), Texto.ABERTURA, "ABERTURA")
             self.cota((s0, z1), (s1, z1), (s0, z1 + self.mm(6)))
+
+    def envidracamento(self, e: Envidracamento, s0: float, s1: float, topo: float) -> None:
+        """Folhas do envidraçamento (divisões verticais, do trilho de baixo ao de cima) e, no
+        guarda-corpo de vidro, os montantes e o corrimão/trilho em cima deles. Sacada aberta:
+        só o guarda-corpo."""
+        cam = {"layer": "ABERTURA"}
+        base = float(e.altura_base)
+        if e.guarda_corpo == "vidro":
+            self.ret(s0 + 40, base - 25, s1 - 40, base + 25, "ABERTURA")
+            escala = (s1 - s0) / e.largura.valor  # montantes na proporção do trecho desenhado
+            m = envidracamento.MONTANTE / 2
+            for x in envidracamento.montantes(e):
+                xs = s0 + x * escala
+                self.ret(max(s0, xs - m), 0, min(s1, xs + m), base - 25, "ABERTURA")
+        n = e.n_folhas
+        for i in range(1, n):
+            x = s0 + (s1 - s0) * i / n
+            self.msp.add_line((x, base + 25), (x, topo - 40), dxfattribs=cam)
 
     def tipo_janela(self, ab: Janela, x0: float, z0: float, x1: float, z1: float) -> None:
         """Divisões e o sentido de abertura da janela (convenção de elevação: tracejado aponta
@@ -424,6 +449,11 @@ class _Desenhista:
             self.ret(x0 + m, meio + m / 2, x1 - m, z1 - m * 1.5, cam)
         elif estilo == "vidro":
             self.ret(x0 + m, z0 + (z1 - z0) * 0.45, x1 - m, z1 - m * 1.5, cam)
+        elif estilo == "temperado":  # toda de vidro: só o perfil fino em volta
+            self.ret(x0 + 30, z0 + 30, x1 - 30, z1 - 30, cam)
+        if ab.folha == "correr_central":  # as duas folhas se encontram no meio
+            meio = (x0 + x1) / 2
+            self.msp.add_line((meio, z0), (meio, z1), dxfattribs={"layer": cam})
         elif estilo == "veneziana":
             z = z0 + m * 1.5
             while z < z0 + (z1 - z0) * 0.45:

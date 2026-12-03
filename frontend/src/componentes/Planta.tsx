@@ -393,6 +393,25 @@ export function Planta({
           {furos}
         </g>
       );
+    if (e.tipo === "envidracamento")
+      // varanda de vidro: o trecho da parede (claro, como janela) com o vidro, as juntas das
+      // folhas e as setas para onde elas recolhem
+      return (
+        <g key={e.id} pointerEvents={estrutura ? "auto" : "none"} className={estrutura ? "cursor-pointer" : undefined} onPointerDown={clicar}>
+          <title>{`Envidraçamento ${e.id}`}</title>
+          <polygon
+            points={pontos(e.contorno)}
+            fill="var(--superficie)"
+            stroke={marcada ? SEL : e.estimada ? "var(--chute)" : HALO[e.id] ?? "var(--tinta-suave)"}
+            strokeWidth={marcada ? 3 : 1}
+            strokeDasharray={!marcada && e.estimada ? "6 4" : undefined}
+            vectorEffect="non-scaling-stroke"
+          />
+          {(e.linhas ?? []).map((l, i) => (
+            <polyline key={i} points={pontos(l)} fill="none" stroke="var(--tinta)" strokeWidth={1} vectorEffect="non-scaling-stroke" pointerEvents="none" />
+          ))}
+        </g>
+      );
     const d = arrastoPilar?.id === e.id ? arrastoPilar.d : [0, 0];
     const moverArrasto = (ev: React.PointerEvent) => {
       const a = arrastoPilar;

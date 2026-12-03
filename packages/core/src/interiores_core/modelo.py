@@ -65,8 +65,10 @@ class Porta(_AberturaBase):
     tipo: Literal["porta"]
     de: str
     para: str
-    folha: Literal["giro", "correr", "camarao", "embutida", "pivotante"] = "giro"
-    """``camarao``: duas folhas que dobram para um lado (varre metade da largura).
+    folha: Literal["giro", "correr", "correr_central", "camarao", "embutida", "pivotante"] = "giro"
+    """``correr_central``: duas folhas de correr que se encontram no meio do vão e abrem uma
+    para cada lado (cada uma corre metade da largura por cima da parede). ``camarao``: duas
+    folhas que dobram para um lado (varre metade da largura).
     ``embutida``: de correr para dentro da parede (``dobradica`` diz para que lado; a parede
     precisa de uma largura livre ao lado do vão). ``pivotante``: gira num eixo a ``pivo`` do
     lado da dobradiça e varre os dois lados da parede."""
@@ -88,8 +90,10 @@ class Porta(_AberturaBase):
         None,
         description="Pivotante: do lado da dobradiça até o eixo; sem valor = 150 mm.",
     )
-    estilo: Literal["lisa", "almofadada", "vidro", "veneziana"] | None = Field(
-        None, description="Acabamento da folha (só visual); sem valor = lisa."
+    estilo: Literal["lisa", "almofadada", "vidro", "veneziana", "temperado"] | None = Field(
+        None,
+        description="Acabamento da folha (só visual): ``vidro`` é a folha com visor; "
+        "``temperado``, a folha toda de vidro. Sem valor = lisa.",
     )
     modelo: str | None = Field(
         None, description="Modelo do catálogo de portas de onde vieram as medidas."
@@ -198,7 +202,78 @@ class Escada(_Modelo):
     )
 
 
-ElementoEstrutural = Annotated[Pilar | Viga | Laje | Escada, Field(discriminator="tipo")]
+ALTURA_GUARDA_CORPO_PADRAO = 1100
+"""mm: guarda-corpo de varanda/sacada (NBR 14718: no mínimo 1,10 m)."""
+LARGURA_PAINEL_GUARDA_CORPO = 1200
+"""mm: painel do guarda-corpo de vidro entre dois montantes."""
+LARGURA_FOLHA_ENVIDRACAMENTO = 700
+"""mm: largura de folha que o envidraçamento procura quando o número de folhas é automático."""
+
+
+class Envidracamento(_Modelo):
+    """Varanda/sacada de vidro num trecho de parede.
+
+    Do trecho some a parede: embaixo fica o guarda-corpo (de vidro, com montantes e corrimão
+    de alumínio, de alvenaria — a mureta — ou nenhum) e, em cima, ou folhas de vidro
+    retráteis até o alto da parede, que correm num trilho e recolhem num canto
+    (``em_cima="retratil"``), ou nada: a sacada aberta, só com o guarda-corpo
+    (``em_cima="aberto"``). Para os desenhos, as checagens e a tinta, o trecho conta como um
+    vão (ver :meth:`Pavimento.vaos`).
+    """
+
+    id: Id
+    tipo: Literal["envidracamento"]
+    parede: str
+    distancia_inicio: Medida = Field(description="Do início da parede até o envidraçamento.")
+    largura: Medida = Field(description="Comprimento do envidraçamento ao longo da parede.")
+    guarda_corpo: Literal["vidro", "alvenaria", "nenhum"] = Field(
+        "vidro",
+        description="``vidro`` (vidro fixo com corrimão/trilho em cima), ``alvenaria`` (mureta) "
+        "ou ``nenhum`` (folhas desde o piso).",
+    )
+    altura_guarda_corpo: Medida | None = Field(
+        None, description="Altura do guarda-corpo (vidro ou mureta); sem valor = 1,10 m."
+    )
+    folhas: int | None = Field(
+        None, ge=1, le=40, description="Número de folhas de vidro; sem valor = ~70 cm cada."
+    )
+    recolhe: Literal["inicio", "fim", "ambos"] = Field(
+        "inicio",
+        description="Para que canto as folhas correm e se empilham (no sentido da parede).",
+    )
+    em_cima: Literal["retratil", "aberto"] = Field(
+        "retratil",
+        description="Acima do guarda-corpo: ``retratil`` (folhas de vidro até o alto da "
+        "parede) ou ``aberto`` (sacada aberta, só o guarda-corpo).",
+    )
+
+    @property
+    def altura_base(self) -> int:
+        """Altura do piso até onde começam as folhas (topo do guarda-corpo; 0 sem ele)."""
+        if self.guarda_corpo == "nenhum":
+            return 0
+        return (
+            self.altura_guarda_corpo.valor
+            if self.altura_guarda_corpo
+            else ALTURA_GUARDA_CORPO_PADRAO
+        )
+
+    @property
+    def n_folhas(self) -> int:
+        """Folhas retráteis (0 na sacada aberta)."""
+        if self.em_cima == "aberto":
+            return 0
+        return self.folhas or max(1, round(self.largura.valor / LARGURA_FOLHA_ENVIDRACAMENTO))
+
+    @property
+    def n_paineis_guarda_corpo(self) -> int:
+        """Painéis do guarda-corpo de vidro, entre montantes (~1,20 m cada)."""
+        return max(1, round(self.largura.valor / LARGURA_PAINEL_GUARDA_CORPO))
+
+
+ElementoEstrutural = Annotated[
+    Pilar | Viga | Laje | Escada | Envidracamento, Field(discriminator="tipo")
+]
 
 
 # ---------------------------------------------------------------- instalações
@@ -295,6 +370,44 @@ class Pavimento(_Modelo):
 
     def parede(self, id_: str) -> Parede | None:
         return next((p for p in self.paredes if p.id == id_), None)
+
+    def envidracamento(self, id_: str) -> Envidracamento | None:
+        return next(
+            (e for e in self.estrutura if isinstance(e, Envidracamento) and e.id == id_), None
+        )
+
+    def vaos(self) -> list[Porta | Janela]:
+        """As aberturas e, no fim, os envidraçamentos como janelas do mesmo trecho: o vão vai
+        do topo da mureta (de alvenaria) ou do piso até o alto da parede. É o que desenhos,
+        tinta e checagens recortam da parede; :meth:`envidracamento` diz se um vão é um deles.
+        """
+        vaos: list[Porta | Janela] = list(self.aberturas)
+        for e in self.estrutura:
+            if not isinstance(e, Envidracamento):
+                continue
+            parede = self.parede(e.parede)
+            topo = parede.altura if parede and parede.altura else self.pe_direito
+            mureta = e.guarda_corpo == "alvenaria"
+            peitoril = e.altura_base if mureta else 0
+            obs = f"envidraçamento '{e.id}'"
+            vaos.append(
+                Janela(
+                    id=e.id,
+                    tipo="janela",
+                    parede=e.parede,
+                    distancia_inicio=e.distancia_inicio,
+                    largura=e.largura,
+                    peitoril=(
+                        e.altura_guarda_corpo
+                        if mureta and e.altura_guarda_corpo
+                        else Medida(valor=peitoril, origem="projeto", obs=obs)
+                    ),
+                    altura=Medida(valor=max(topo.valor - peitoril, 1), origem=topo.origem, obs=obs),
+                    # as folhas (pode ter mais de 6) vêm do envidraçamento, não daqui
+                    abertura="fixa",
+                )
+            )
+        return vaos
 
     def comodo(self, id_: str) -> Comodo | None:
         return next((c for c in self.comodos if c.id == id_), None)

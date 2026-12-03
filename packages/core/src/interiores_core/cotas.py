@@ -71,7 +71,7 @@ def _cortes(pav: Pavimento, paredes: list[Parede], p: Pt, u: Pt, tam: float) -> 
     """Onde as aberturas das ``paredes`` começam e terminam ao longo da face p + t·u."""
     ids = {pa.id for pa in paredes}
     cortes: list[float] = []
-    for ab in pav.aberturas:
+    for ab in pav.vaos():
         parede = pav.parede(ab.parede)
         if parede is None or parede.id not in ids:
             continue
@@ -100,7 +100,7 @@ def cotas_do_comodo(pav: Pavimento, c: Comodo) -> list[Cota]:
         dentro = (-u[1], u[0])  # anel anti-horário: o interior fica à esquerda
         paredes = geometria.paredes_da_face(pav, c, p, q)
         ids = {pa.id for pa in paredes}
-        aberturas = [a for a in pav.aberturas if a.parede in ids]
+        aberturas = [a for a in pav.vaos() if a.parede in ids]
         origem = origem_de(*paredes, *aberturas)
         cortes = sorted({0.0, tam, *_cortes(pav, paredes, p, u, tam)})
         fileira = 0

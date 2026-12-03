@@ -21,6 +21,7 @@ from interiores_core import (
     catalogo,
     churrasqueira,
     cotas,
+    envidracamento,
     escadas,
     geometria,
     planejado,
@@ -28,6 +29,7 @@ from interiores_core import (
 from interiores_core.medidas import medidas_estimadas
 from interiores_core.modelo import (
     DadosComodo,
+    Envidracamento,
     Escada,
     Janela,
     Movel,
@@ -229,6 +231,8 @@ class EstruturaTela(_Tela):
     escada: EscadaTela | None = None
     guarda_corpo: list[list[Pt]] = []
     """Escada: os lados abertos; ``escada_abaixo``: em volta do vão (menos a chegada)."""
+    linhas: list[list[Pt]] = []
+    """Envidraçamento: o símbolo (vidro, juntas das folhas, setas para onde recolhem)."""
 
 
 class CotaTela(_Tela):
@@ -411,6 +415,9 @@ def pavimento_para_tela(
                     _pts(linha.coords) for linha in escadas.linhas_guarda_corpo(pav, e, paredes_pav)
                 ]
                 if isinstance(e, Escada)
+                else [],
+                linhas=[_pts(pl) for pl in envidracamento.linhas_planta(pav, e)]
+                if isinstance(e, Envidracamento)
                 else [],
             )
         )

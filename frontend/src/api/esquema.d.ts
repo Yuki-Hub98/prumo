@@ -488,7 +488,7 @@ export interface paths {
         put?: never;
         /**
          * Adicionar Estrutura
-         * @description Pilar, viga, laje ou escada (campo ``tipo``).
+         * @description Pilar, viga, laje, escada ou envidraçamento (campo ``tipo``).
          */
         post: operations["adicionar_estrutura_projetos__codigo__pavimentos__pavimento__estrutura_post"];
         delete?: never;
@@ -1842,6 +1842,60 @@ export interface components {
             novo_id?: string | null;
         };
         /**
+         * Envidracamento
+         * @description Varanda/sacada de vidro num trecho de parede.
+         *
+         *     Do trecho some a parede: embaixo fica o guarda-corpo (de vidro, com montantes e corrimão
+         *     de alumínio, de alvenaria — a mureta — ou nenhum) e, em cima, ou folhas de vidro
+         *     retráteis até o alto da parede, que correm num trilho e recolhem num canto
+         *     (``em_cima="retratil"``), ou nada: a sacada aberta, só com o guarda-corpo
+         *     (``em_cima="aberto"``). Para os desenhos, as checagens e a tinta, o trecho conta como um
+         *     vão (ver :meth:`Pavimento.vaos`).
+         */
+        Envidracamento: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "envidracamento";
+            /** Parede */
+            parede: string;
+            /** @description Do início da parede até o envidraçamento. */
+            distancia_inicio: components["schemas"]["Medida"];
+            /** @description Comprimento do envidraçamento ao longo da parede. */
+            largura: components["schemas"]["Medida"];
+            /**
+             * Guarda Corpo
+             * @description ``vidro`` (vidro fixo com corrimão/trilho em cima), ``alvenaria`` (mureta) ou ``nenhum`` (folhas desde o piso).
+             * @default vidro
+             * @enum {string}
+             */
+            guarda_corpo?: "vidro" | "alvenaria" | "nenhum";
+            /** @description Altura do guarda-corpo (vidro ou mureta); sem valor = 1,10 m. */
+            altura_guarda_corpo?: components["schemas"]["Medida"] | null;
+            /**
+             * Folhas
+             * @description Número de folhas de vidro; sem valor = ~70 cm cada.
+             */
+            folhas?: number | null;
+            /**
+             * Recolhe
+             * @description Para que canto as folhas correm e se empilham (no sentido da parede).
+             * @default inicio
+             * @enum {string}
+             */
+            recolhe?: "inicio" | "fim" | "ambos";
+            /**
+             * Em Cima
+             * @description Acima do guarda-corpo: ``retratil`` (folhas de vidro até o alto da parede) ou ``aberto`` (sacada aberta, só o guarda-corpo).
+             * @default retratil
+             * @enum {string}
+             */
+            em_cima?: "retratil" | "aberto";
+        };
+        /**
          * Escada
          * @description Escada de alvenaria do pavimento para o de cima.
          *
@@ -1996,6 +2050,14 @@ export interface components {
              * @default []
              */
             guarda_corpo?: [
+                number,
+                number
+            ][][];
+            /**
+             * Linhas
+             * @default []
+             */
+            linhas?: [
                 number,
                 number
             ][][];
@@ -2317,6 +2379,12 @@ export interface components {
             vidro?: boolean;
             /** Emissao */
             emissao?: number | null;
+            /**
+             * Tabuas
+             * @description Textura de madeira: ``True`` em tábuas com frestas (piso); ``False``, peça inteira (móvel, lenha, pá de ventilador).
+             * @default true
+             */
+            tabuas?: boolean;
         };
         /**
          * Medida
@@ -2425,13 +2493,13 @@ export interface components {
              * Folha
              * @enum {string}
              */
-            folha: "giro" | "correr" | "camarao" | "embutida" | "pivotante";
+            folha: "giro" | "correr" | "correr_central" | "camarao" | "embutida" | "pivotante";
             /**
              * Estilo
              * @default lisa
              * @enum {string}
              */
-            estilo?: "lisa" | "almofadada" | "vidro" | "veneziana";
+            estilo?: "lisa" | "almofadada" | "vidro" | "veneziana" | "temperado";
             /** Largura */
             largura: number;
             /**
@@ -2964,7 +3032,7 @@ export interface components {
             /** Aberturas */
             aberturas?: (components["schemas"]["Porta"] | components["schemas"]["Janela"])[];
             /** Estrutura */
-            estrutura?: (components["schemas"]["Pilar"] | components["schemas"]["Viga"] | components["schemas"]["Laje"] | components["schemas"]["Escada"])[];
+            estrutura?: (components["schemas"]["Pilar"] | components["schemas"]["Viga"] | components["schemas"]["Laje"] | components["schemas"]["Escada"] | components["schemas"]["Envidracamento"])[];
             /** Instalacoes */
             instalacoes?: (components["schemas"]["PontoInstalacao"] | components["schemas"]["TrechoInstalacao"])[];
             /** Comodos */
@@ -3194,7 +3262,7 @@ export interface components {
              * @default giro
              * @enum {string}
              */
-            folha?: "giro" | "correr" | "camarao" | "embutida" | "pivotante";
+            folha?: "giro" | "correr" | "correr_central" | "camarao" | "embutida" | "pivotante";
             /**
              * Abre Para
              * @description Cômodo (de/para) para onde a folha gira (na pivotante, o lado maior). Obrigatório se giro, camarão ou pivotante.
@@ -3209,9 +3277,9 @@ export interface components {
             pivo?: components["schemas"]["Medida"] | null;
             /**
              * Estilo
-             * @description Acabamento da folha (só visual); sem valor = lisa.
+             * @description Acabamento da folha (só visual): ``vidro`` é a folha com visor; ``temperado``, a folha toda de vidro. Sem valor = lisa.
              */
-            estilo?: ("lisa" | "almofadada" | "vidro" | "veneziana") | null;
+            estilo?: ("lisa" | "almofadada" | "vidro" | "veneziana" | "temperado") | null;
             /**
              * Modelo
              * @description Modelo do catálogo de portas de onde vieram as medidas.
@@ -4722,7 +4790,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Pilar"] | components["schemas"]["Viga"] | components["schemas"]["Laje"] | components["schemas"]["Escada"];
+                "application/json": components["schemas"]["Pilar"] | components["schemas"]["Viga"] | components["schemas"]["Laje"] | components["schemas"]["Escada"] | components["schemas"]["Envidracamento"];
             };
         };
         responses: {

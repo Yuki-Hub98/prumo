@@ -5,18 +5,25 @@ import { proximoId, vertices } from "../editor/geometria";
 import {
   type ContaEscada,
   type Elemento,
+  type Envidracamento,
   type Escada,
   FORMAS,
+  folhasAuto,
+  GUARDAS,
   furoNoCentro,
   furoParaRetangulo,
   girar90,
   lugarDoPilar,
-  NOMES,
+  nomeElemento,
   novaEscada,
   novaLaje,
+  novoEnvidracamento,
   novaViga,
   novoPilar,
   ordenar,
+  paredeToda,
+  RECOLHE,
+  EM_CIMA,
   type Retangulo,
   resumoEscada,
   retanguloParaFuro,
@@ -160,6 +167,119 @@ function PainelEscada({ e, conta, unidade, ocupado, alterar }: {
   );
 }
 
+type ParedeTela = PavimentoTela["paredes"][number];
+
+/** Painel do envidraçamento: parede, trecho, guarda-corpo, folhas e para onde recolhem. */
+function PainelEnvidracamento({ e, paredes, unidade, ocupado, alterar }: {
+  e: Envidracamento;
+  paredes: ParedeTela[];
+  unidade: Unidade;
+  ocupado: boolean;
+  alterar: (campos: Record<string, unknown>) => void;
+}) {
+  const parede = paredes.find((p) => p.id === e.parede);
+  const guarda = e.guarda_corpo ?? "vidro";
+  const emCima = e.em_cima ?? "retratil";
+  return (
+    <>
+      <label className="flex items-center justify-between gap-2 py-1 text-sm">
+        <span className="text-tinta-suave">Parede</span>
+        <select
+          className="rounded-md border text-sm"
+          value={e.parede}
+          disabled={ocupado}
+          onChange={(ev) => {
+            const nova = paredes.find((p) => p.id === ev.target.value);
+            if (nova) alterar({ parede: nova.id, ...paredeToda(nova) });
+          }}
+        >
+          {paredes.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.id}
+            </option>
+          ))}
+        </select>
+      </label>
+      <CampoMedida rotulo="Começa a (do início da parede)" medida={e.distancia_inicio} unidade={unidade} ocupado={ocupado} aoSalvar={(m: Medida) => alterar({ distancia_inicio: m })} />
+      <CampoMedida rotulo="Comprimento" medida={e.largura} unidade={unidade} ocupado={ocupado} aoSalvar={(m: Medida) => alterar({ largura: m })} />
+      {parede && (
+        <button className={`${botao} mb-1`} disabled={ocupado} onClick={() => alterar(paredeToda(parede))} title="De face a face da parede">
+          Ocupar a parede toda
+        </button>
+      )}
+      <label className="flex items-center justify-between gap-2 py-1 text-sm">
+        <span className="text-tinta-suave">Guarda-corpo</span>
+        <select className="rounded-md border text-sm" value={guarda} disabled={ocupado} onChange={(ev) => alterar({ guarda_corpo: ev.target.value })}>
+          {Object.entries(GUARDAS).map(([k, v]) => (
+            <option key={k} value={k}>
+              {v}
+            </option>
+          ))}
+        </select>
+      </label>
+      {guarda !== "nenhum" && (
+        <MedidaAuto
+          rotulo={guarda === "alvenaria" ? "Altura da mureta" : "Altura do guarda-corpo"}
+          medida={e.altura_guarda_corpo}
+          auto={formatar(1100, unidade)}
+          unidade={unidade}
+          ocupado={ocupado}
+          aoSalvar={(m) => alterar({ altura_guarda_corpo: m })}
+        />
+      )}
+      <label className="flex items-center justify-between gap-2 py-1 text-sm">
+        <span className="text-tinta-suave">Em cima</span>
+        <select className="rounded-md border text-sm" value={emCima} disabled={ocupado} onChange={(ev) => alterar({ em_cima: ev.target.value })} aria-label="em cima do guarda-corpo">
+          {Object.entries(EM_CIMA).map(([k, v]) => (
+            <option key={k} value={k}>
+              {v}
+            </option>
+          ))}
+        </select>
+      </label>
+      {emCima === "retratil" && (
+        <>
+      <label className="flex items-center justify-between gap-2 py-1 text-sm">
+        <span className="text-tinta-suave">Folhas de vidro</span>
+        <input
+          type="number"
+          min={1}
+          max={40}
+          aria-label="folhas de vidro"
+          className="w-16 rounded-md border px-1 text-right"
+          placeholder={String(folhasAuto(e.largura.valor))}
+          defaultValue={e.folhas ?? ""}
+          key={`${e.id}-${e.folhas ?? ""}`}
+          disabled={ocupado}
+          onBlur={(ev) => {
+            const n = ev.target.value === "" ? null : Math.min(40, Math.max(1, Math.round(Number(ev.target.value))));
+            if (n !== (e.folhas ?? null)) alterar({ folhas: n });
+          }}
+        />
+      </label>
+      {!e.folhas && <p className="-mt-1 mb-1 text-right text-xs text-tinta-suave">automático: ~{formatar(Math.round(e.largura.valor / folhasAuto(e.largura.valor)), unidade)} cada</p>}
+      <label className="flex items-center justify-between gap-2 py-1 text-sm">
+        <span className="text-tinta-suave">As folhas recolhem</span>
+        <select className="rounded-md border text-sm" value={e.recolhe ?? "inicio"} disabled={ocupado} onChange={(ev) => alterar({ recolhe: ev.target.value })}>
+          {Object.entries(RECOLHE).map(([k, v]) => (
+            <option key={k} value={k}>
+              {v}
+            </option>
+          ))}
+        </select>
+      </label>
+        </>
+      )}
+      <p className="mt-1 text-xs text-tinta-suave">
+        {emCima === "aberto"
+          ? "A parede some no trecho e fica só o guarda-corpo (vidro entre montantes de alumínio, com corrimão): a sacada fica aberta em cima."
+          : "A parede some no trecho: fica o guarda-corpo e, em cima, as folhas de vidro até o teto. Na planta, as setas apontam para onde elas recolhem."}
+      </p>
+      {emCima === "aberto" && guarda === "nenhum" && <p className="mt-1 text-xs text-erro">Sacada aberta sem guarda-corpo: vão livre até o piso.</p>}
+    </>
+  );
+}
+
 /**
  * Aba **Estruturas**: lajes, vigas e pilares do andar. Lista, acrescenta e edita o escolhido
  * (medidas com a origem, posição, tipo de laje e furos). Na planta, o pilar se arrasta (gruda
@@ -191,6 +311,7 @@ export function PainelEstruturas({
   const projeto = useProjeto(codigo).data;
   const editar = useEditar(codigo);
   const [paredeViga, setParedeViga] = useState("");
+  const [paredeVidro, setParedeVidro] = useState("");
   const [formaEscada, setFormaEscada] = useState<NonNullable<Escada["forma"]>>("reta");
   const pav = projeto?.projeto.pavimentos.find((p) => p.id === pavimento);
   const itens = ordenar((pav?.estrutura ?? []) as Elemento[]);
@@ -245,7 +366,7 @@ export function PainelEstruturas({
                     onClick={() => aoSelecionar(x.id === sel ? null : x.id)}
                   >
                     <span>
-                      {NOMES[x.tipo]} <span className="text-tinta-suave">{x.id}</span>
+                      {nomeElemento(x)} <span className="text-tinta-suave">{x.id}</span>
                     </span>
                     {est && <span className="text-xs text-chute">chute</span>}
                   </button>
@@ -254,7 +375,7 @@ export function PainelEstruturas({
             })}
           </ul>
         ) : (
-          <p className="mb-2 text-sm text-tinta-suave">Nenhum pilar, viga ou laje neste andar ainda.</p>
+          <p className="mb-2 text-sm text-tinta-suave">Nenhum pilar, viga, laje ou envidraçamento neste andar ainda.</p>
         )}
         <div className="flex flex-wrap items-center gap-2">
           {!temLaje && (
@@ -314,6 +435,38 @@ export function PainelEstruturas({
             </button>
           </span>
         </div>
+        <div className="mt-2 flex flex-wrap items-center gap-1">
+          <select className="rounded-md border text-xs" value={paredeVidro} onChange={(ev) => setParedeVidro(ev.target.value)} aria-label="parede do envidraçamento novo">
+            <option value="">varanda de vidro na parede…</option>
+            {paredes.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.id}
+              </option>
+            ))}
+          </select>
+          <button
+            className={botao}
+            disabled={editar.isPending || !paredeVidro}
+            title="Envidraçamento retrátil na parede inteira, com guarda-corpo de vidro de 1,10 m; ajuste depois"
+            onClick={() => {
+              const p = paredes.find((x) => x.id === paredeVidro);
+              if (p) criar(novoEnvidracamento(proximoId("envidracamento-", ids), p));
+            }}
+          >
+            + Envidraçamento
+          </button>
+          <button
+            className={botao}
+            disabled={editar.isPending || !paredeVidro}
+            title="Sacada aberta: só o guarda-corpo de vidro de 1,10 m (montantes e corrimão de alumínio) na parede inteira; ajuste depois"
+            onClick={() => {
+              const p = paredes.find((x) => x.id === paredeVidro);
+              if (p) criar(novoEnvidracamento(proximoId("sacada-", ids), p, "aberto"));
+            }}
+          >
+            + Sacada de vidro
+          </button>
+        </div>
         {tracando && (
           <div className="mt-2 rounded-md border border-projeto bg-papel p-2 text-sm">
             <p>
@@ -337,7 +490,7 @@ export function PainelEstruturas({
       {e && (
         <section className="border-b border-linha p-3">
           <h2 className={titulo}>
-            {NOMES[e.tipo]} {e.id}
+            {nomeElemento(e)} {e.id}
           </h2>
           {e.tipo === "pilar" && (
             <>
@@ -354,6 +507,9 @@ export function PainelEstruturas({
               <CampoPonto rotulo="Início" p={e.inicio} unidade={unidade} aoMudar={(p) => alterar(e.id, { inicio: p })} />
               <CampoPonto rotulo="Fim" p={e.fim} unidade={unidade} aoMudar={(p) => alterar(e.id, { fim: p })} />
             </>
+          )}
+          {e.tipo === "envidracamento" && (
+            <PainelEnvidracamento e={e} paredes={paredes} unidade={unidade} ocupado={editar.isPending} alterar={(campos) => alterar(e.id, campos)} />
           )}
           {e.tipo === "escada" && (
             <PainelEscada e={e} conta={tela?.escada ?? null} unidade={unidade} ocupado={editar.isPending} alterar={(campos) => alterar(e.id, campos)} />
