@@ -918,7 +918,9 @@
           "tipo": "porta",
           "de": "sala",
           "para": "varanda",
-          "folha": "correr"
+          "folha": "correr_central",
+          "estilo": "temperado",
+          "modelo": "vidro-central-150"
         },
         {
           "id": "janela-banho-1",
@@ -1047,7 +1049,30 @@
           "folha": "correr"
         }
       ],
-      "estrutura": [],
+      "estrutura": [
+        {
+          "id": "envidracamento-1",
+          "tipo": "envidracamento",
+          "parede": "ext-varanda-baixo",
+          "distancia_inicio": {
+            "valor": 75,
+            "origem": "estimada",
+            "obs": "estimada: da face da parede ext-varanda-esq (15 cm)"
+          },
+          "largura": {
+            "valor": 8500,
+            "origem": "estimada",
+            "obs": "estimada: a frente da área gourmet inteira, de face a face"
+          },
+          "guarda_corpo": "vidro",
+          "altura_guarda_corpo": {
+            "valor": 1100,
+            "origem": "projeto",
+            "obs": "usuário, 2026-12-02: guarda-corpo de ~1,10 m e o vidro retrátil em cima"
+          },
+          "recolhe": "ambos"
+        }
+      ],
       "instalacoes": [
         {
           "id": "agua-pia",
@@ -1144,30 +1169,32 @@
           "forma": "ponto",
           "tipo": "agua_fria",
           "posicao": [
-            6302,
-            0
+            7640,
+            2800
           ],
           "altura": {
             "valor": 600,
             "origem": "estimada",
-            "obs": "estimada: água da pia gourmet"
+            "obs": "estimada: água da pia gourmet — ponto movido da parede da frente (x 6302, virou envidraçamento) para trás da pia gourmet (usuário, 2026-12-02: varanda de vidro na frente da área gourmet)"
           },
-          "parede": "ext-varanda-baixo"
+          "parede": "varanda-cozinha",
+          "comodo": "varanda"
         },
         {
           "id": "esgoto-gourmet",
           "forma": "ponto",
           "tipo": "esgoto",
           "posicao": [
-            6302,
-            0
+            7640,
+            2800
           ],
           "altura": {
             "valor": 500,
             "origem": "estimada",
-            "obs": "estimada: esgoto da pia gourmet"
+            "obs": "estimada: esgoto da pia gourmet — ponto movido da parede da frente (x 6302, virou envidraçamento) para trás da pia gourmet (usuário, 2026-12-02: varanda de vidro na frente da área gourmet)"
           },
-          "parede": "ext-varanda-baixo"
+          "parede": "varanda-cozinha",
+          "comodo": "varanda"
         },
         {
           "id": "ralo-box-banho-1",

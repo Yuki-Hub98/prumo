@@ -8,8 +8,8 @@
       "modelo": "6_lugares",
       "nome": "Mesa da varanda",
       "centro": [
-        5920,
-        1400
+        5790,
+        1410
       ],
       "rotacao": 0,
       "largura": {
@@ -34,10 +34,10 @@
       "modelo": "180",
       "nome": "Bancada gourmet",
       "centro": [
-        8170,
-        975
+        7640,
+        2395
       ],
-      "rotacao": 90,
+      "rotacao": 0,
       "largura": {
         "valor": 1800,
         "origem": "estimada",
@@ -86,8 +86,8 @@
       "modelo": "padrao",
       "nome": "Cadeira",
       "centro": [
-        5400,
-        680
+        5280,
+        760
       ],
       "rotacao": 0,
       "largura": {
@@ -112,8 +112,8 @@
       "modelo": "padrao",
       "nome": "Cadeira",
       "centro": [
-        5920,
-        680
+        5770,
+        790
       ],
       "rotacao": 0,
       "largura": {
@@ -138,8 +138,8 @@
       "modelo": "padrao",
       "nome": "Cadeira",
       "centro": [
-        6440,
-        680
+        6280,
+        770
       ],
       "rotacao": 0,
       "largura": {
@@ -164,8 +164,8 @@
       "modelo": "padrao",
       "nome": "Cadeira",
       "centro": [
-        5400,
-        2120
+        5250,
+        2130
       ],
       "rotacao": 180,
       "largura": {
@@ -190,7 +190,7 @@
       "modelo": "padrao",
       "nome": "Cadeira",
       "centro": [
-        5920,
+        5780,
         2120
       ],
       "rotacao": 180,
@@ -216,7 +216,7 @@
       "modelo": "padrao",
       "nome": "Cadeira",
       "centro": [
-        6440,
+        6340,
         2120
       ],
       "rotacao": 180,
