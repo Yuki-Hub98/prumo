@@ -1051,7 +1051,7 @@
       ],
       "estrutura": [
         {
-          "id": "envidracamento-1",
+          "id": "sacada-gourmet",
           "tipo": "envidracamento",
           "parede": "ext-varanda-baixo",
           "distancia_inicio": {
@@ -1068,9 +1068,10 @@
           "altura_guarda_corpo": {
             "valor": 1100,
             "origem": "projeto",
-            "obs": "usuário, 2026-12-02: guarda-corpo de ~1,10 m e o vidro retrátil em cima"
+            "obs": "usuário, 2026-12-02: sacada de vidro aberta em cima (img_7), guarda-corpo de ~1,10 m"
           },
-          "recolhe": "ambos"
+          "recolhe": "ambos",
+          "em_cima": "aberto"
         }
       ],
       "instalacoes": [
