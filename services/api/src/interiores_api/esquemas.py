@@ -164,6 +164,11 @@ class Material3D(_Esquema):
     metal: bool = False
     vidro: bool = False
     emissao: float | None = None
+    tabuas: bool = Field(
+        default=True,
+        description="Textura de madeira: ``True`` em tábuas com frestas (piso); ``False``, peça "
+        "inteira (móvel, lenha, pá de ventilador).",
+    )
 
 
 class Cena3D(_Esquema):

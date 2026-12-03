@@ -2370,6 +2370,12 @@ export interface components {
             vidro?: boolean;
             /** Emissao */
             emissao?: number | null;
+            /**
+             * Tabuas
+             * @description Textura de madeira: ``True`` em tábuas com frestas (piso); ``False``, peça inteira (móvel, lenha, pá de ventilador).
+             * @default true
+             */
+            tabuas?: boolean;
         };
         /**
          * Medida

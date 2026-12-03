@@ -7408,6 +7408,12 @@
               }
             ],
             "title": "Emissao"
+          },
+          "tabuas": {
+            "type": "boolean",
+            "title": "Tabuas",
+            "description": "Textura de madeira: ``True`` em tábuas com frestas (piso); ``False``, peça inteira (móvel, lenha, pá de ventilador).",
+            "default": true
           }
         },
         "additionalProperties": false,

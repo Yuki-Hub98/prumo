@@ -220,3 +220,14 @@ def test_cancelar_render(api: TestClient, fila: Any, engine: Any) -> None:
     assert api.post(f"/renders/{rid}/cancelar").json()["status"] == "cancelado"
     # pedir de novo o mesmo render cria um pedido novo (o cancelado não conta como "igual")
     assert api.post(URL, json={"qualidade": "rascunho"}).json()["id"] != rid
+
+
+def test_cena_3d_com_madeira_inteira(api: TestClient) -> None:
+    """Pá de ventilador (e lenha da churrasqueira) usam madeira sem frestas: o visor recebe a
+    opção ``tabuas`` em vez de recusar a cena inteira."""
+    r = api.post("/projetos/casa/comodos/quarto/moveis", params={"versao": 1},
+                 json={"tipo": "ventilador_teto", "centro": [1750, 2400]})  # fmt: skip
+    assert r.status_code == 200, r.text
+    r = api.get("/projetos/casa/comodos/quarto/cena")
+    assert r.status_code == 200, r.text
+    assert any(m["tabuas"] is False for m in r.json()["materiais"].values())
