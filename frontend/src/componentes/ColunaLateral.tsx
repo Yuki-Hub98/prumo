@@ -109,8 +109,15 @@ export function ColunaLateral({ titulo, children }: { titulo: string; children: 
         onPointerDown={arrastar}
         onDoubleClick={() => setLargura(limitarLargura(LARGURA_PADRAO, window.innerWidth))}
         onKeyDown={(e) => {
-          if (e.key === "ArrowLeft") setLargura((l) => limitarLargura(l + 24, window.innerWidth));
-          if (e.key === "ArrowRight") setLargura((l) => limitarLargura(l - 24, window.innerWidth));
+          // preventDefault: as setas são da coluna, não do canto/móvel da planta
+          if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            setLargura((l) => limitarLargura(l + 24, window.innerWidth));
+          }
+          if (e.key === "ArrowRight") {
+            e.preventDefault();
+            setLargura((l) => limitarLargura(l - 24, window.innerWidth));
+          }
         }}
       />
       <aside id="coluna-lateral" ref={coluna} style={{ width: largura }} className="flex shrink-0 flex-col bg-papel">
