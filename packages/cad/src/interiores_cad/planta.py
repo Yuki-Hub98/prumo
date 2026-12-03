@@ -36,7 +36,15 @@ from interiores_cad.folha import (
     desenhar_folha,
     escolher_folha,
 )
-from interiores_core import bancada, catalogo, churrasqueira, escadas, geometria, planejado
+from interiores_core import (
+    aparelhos,
+    bancada,
+    catalogo,
+    churrasqueira,
+    escadas,
+    geometria,
+    planejado,
+)
 from interiores_core.carregar import ProjetoCarregado
 from interiores_core.catalogo import Simbolo
 from interiores_core.medidas import Medida
@@ -593,6 +601,9 @@ class _Planta:
             linhas.append(((-w, d - 8), (w, d - 8)))
         elif simbolo is Simbolo.CHURRASQUEIRA:  # boca do fogo, grelha e chaminé com X
             for pl in churrasqueira.linhas_planta(m):
+                linhas.extend(itertools.pairwise(pl))
+        elif simbolo in (Simbolo.AR_CONDICIONADO, Simbolo.VENTILADOR_TETO, Simbolo.VENTILADOR):
+            for pl in aparelhos.linhas_planta(m):  # aleta e ar; pás em cruz; cabeça e pé
                 linhas.extend(itertools.pairwise(pl))
         elif simbolo is Simbolo.BANCADA:  # módulos tracejados (sob o tampo) e pernas
             linhas.extend(_detalhes_bancada(m))

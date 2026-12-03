@@ -73,6 +73,12 @@ class Simbolo(StrEnum):
     """Teclado com o mouse à direita."""
     BANCADA = "bancada"
     """Bancada/mesa planejada: tampo (reto ou em L), pernas e módulos embaixo."""
+    AR_CONDICIONADO = "ar_condicionado"
+    """Split (evaporadora) na parede: caixa arredondada com a aleta embaixo na frente."""
+    VENTILADOR_TETO = "ventilador_teto"
+    """Ventilador de teto: motor e quatro pás em cruz (projeção redonda)."""
+    VENTILADOR = "ventilador"
+    """Ventilador de coluna (no piso) ou de parede (no alto): cabeça redonda com grade."""
     CHURRASQUEIRA = "churrasqueira"
     """Churrasqueira de alvenaria: boca do fogo em U com grelha e a chaminé atrás."""
 
@@ -610,6 +616,45 @@ _ITENS = (
             _m("cozinha_l", "Bancada de cozinha em L 240 × 180", 2400, 1800, 900, forma="L"),
         ),
         modelo_padrao="reta_gaveteiro",
+    ),
+    ItemCatalogo(
+        tipo="ar_condicionado",
+        nome="Ar-condicionado (split)",
+        categoria=Categoria.ELETRONICOS,
+        simbolo=Simbolo.AR_CONDICIONADO,
+        lados_uso=(),  # na parede, no alto: não precisa de passagem
+        modelos=(
+            _m("9000", "Split 9.000 BTU (80 × 20)", 800, 200, 290, elevacao=2050),
+            _m("12000", "Split 12.000 BTU (85 × 21)", 850, 210, 295, elevacao=2050),
+            _m("18000", "Split 18.000 BTU (100 × 22)", 1000, 220, 310, elevacao=2050),
+            _m("24000", "Split 24.000 BTU (110 × 23)", 1100, 230, 330, elevacao=2000),
+        ),
+        modelo_padrao="12000",
+    ),
+    ItemCatalogo(
+        tipo="ventilador_teto",
+        nome="Ventilador de teto",
+        categoria=Categoria.ELETRONICOS,
+        simbolo=Simbolo.VENTILADOR_TETO,
+        lados_uso=(),
+        modelos=(
+            # elevação + altura = 2,70 m (pé-direito padrão): ajuste se o teto for outro
+            _m("130", "Pás de 130 cm", 1300, 1300, 450, elevacao=2250, forma="redondo"),
+            _m("105", "Pás de 105 cm", 1050, 1050, 400, elevacao=2300, forma="redondo"),
+        ),
+        modelo_padrao="130",
+    ),
+    ItemCatalogo(
+        tipo="ventilador",
+        nome="Ventilador de coluna ou de parede",
+        categoria=Categoria.ELETRONICOS,
+        simbolo=Simbolo.VENTILADOR,
+        lados_uso=(),
+        modelos=(
+            _m("coluna", "Coluna, 40 cm (pé no piso)", 450, 450, 1300),
+            _m("parede", "Parede, 50 cm (preso no alto)", 520, 320, 520, elevacao=1900),
+        ),
+        modelo_padrao="coluna",
     ),
     ItemCatalogo(
         tipo="churrasqueira",

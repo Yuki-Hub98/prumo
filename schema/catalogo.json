@@ -1715,6 +1715,143 @@
       "modelo_padrao": "reta_gaveteiro"
     },
     {
+      "tipo": "ar_condicionado",
+      "nome": "Ar-condicionado (split)",
+      "categoria": "eletronicos",
+      "simbolo": "ar_condicionado",
+      "lados_uso": [],
+      "assento": false,
+      "modelos": [
+        {
+          "id": "9000",
+          "nome": "Split 9.000 BTU (80 × 20)",
+          "largura": 800,
+          "profundidade": 200,
+          "altura": 290,
+          "elevacao": 2050,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "12000",
+          "nome": "Split 12.000 BTU (85 × 21)",
+          "largura": 850,
+          "profundidade": 210,
+          "altura": 295,
+          "elevacao": 2050,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "18000",
+          "nome": "Split 18.000 BTU (100 × 22)",
+          "largura": 1000,
+          "profundidade": 220,
+          "altura": 310,
+          "elevacao": 2050,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "24000",
+          "nome": "Split 24.000 BTU (110 × 23)",
+          "largura": 1100,
+          "profundidade": 230,
+          "altura": 330,
+          "elevacao": 2000,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        }
+      ],
+      "modelo_padrao": "12000"
+    },
+    {
+      "tipo": "ventilador_teto",
+      "nome": "Ventilador de teto",
+      "categoria": "eletronicos",
+      "simbolo": "ventilador_teto",
+      "lados_uso": [],
+      "assento": false,
+      "modelos": [
+        {
+          "id": "130",
+          "nome": "Pás de 130 cm",
+          "largura": 1300,
+          "profundidade": 1300,
+          "altura": 450,
+          "elevacao": 2250,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": "redondo"
+        },
+        {
+          "id": "105",
+          "nome": "Pás de 105 cm",
+          "largura": 1050,
+          "profundidade": 1050,
+          "altura": 400,
+          "elevacao": 2300,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": "redondo"
+        }
+      ],
+      "modelo_padrao": "130"
+    },
+    {
+      "tipo": "ventilador",
+      "nome": "Ventilador de coluna ou de parede",
+      "categoria": "eletronicos",
+      "simbolo": "ventilador",
+      "lados_uso": [],
+      "assento": false,
+      "modelos": [
+        {
+          "id": "coluna",
+          "nome": "Coluna, 40 cm (pé no piso)",
+          "largura": 450,
+          "profundidade": 450,
+          "altura": 1300,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "parede",
+          "nome": "Parede, 50 cm (preso no alto)",
+          "largura": 520,
+          "profundidade": 320,
+          "altura": 520,
+          "elevacao": 1900,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        }
+      ],
+      "modelo_padrao": "coluna"
+    },
+    {
       "tipo": "churrasqueira",
       "nome": "Churrasqueira de alvenaria",
       "categoria": "cozinha",

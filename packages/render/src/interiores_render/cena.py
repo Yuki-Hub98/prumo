@@ -29,7 +29,15 @@ from shapely.geometry.base import BaseGeometry
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 
-from interiores_core import bancada, catalogo, churrasqueira, escadas, geometria, planejado
+from interiores_core import (
+    aparelhos,
+    bancada,
+    catalogo,
+    churrasqueira,
+    escadas,
+    geometria,
+    planejado,
+)
 from interiores_core.acabamentos import ACABAMENTOS
 from interiores_core.carregar import ProjetoCarregado
 from interiores_core.catalogo import Simbolo
@@ -48,7 +56,7 @@ from interiores_core.modelo import (
 from interiores_core.partes import ALTURA_MIN_CAIXA, CORPO, eh_cooktop, parte_da_peca
 from interiores_render import arredores, decoracao
 
-VERSAO_CENA = 25
+VERSAO_CENA = 26
 GUARDA_CORPO = 40
 """Largura do corrimão do guarda-corpo (mm)."""
 CORRIMAO = 50
@@ -80,6 +88,7 @@ CORES_PADRAO = {
     "granito": "#2E2B29",
     "fuligem": "#1A1716",
     "lenha": "#7A5236",
+    "pa_teto": "#8B6B4F",
 }
 CORES_MOVEIS = {
     "pia": "#F2F0EC",
@@ -118,6 +127,9 @@ CORES_MOVEIS = {
     "teclado": "#2C2C2C",
     "impressora": "#E6E6E4",
     "churrasqueira": "#A4583D",
+    "ar_condicionado": "#F6F6F4",
+    "ventilador_teto": "#EEECE7",
+    "ventilador": "#F2F2F0",
 }
 COR_MOVEL_GENERICO = "#B5B0A8"
 
@@ -1137,6 +1149,12 @@ class _Cena:
             f.teclado()
         elif simbolo is Simbolo.CHURRASQUEIRA:
             f.churrasqueira()
+        elif simbolo is Simbolo.AR_CONDICIONADO:
+            f.ar_condicionado()
+        elif simbolo is Simbolo.VENTILADOR_TETO:
+            f.ventilador_teto()
+        elif simbolo is Simbolo.VENTILADOR:
+            f.ventilador()
         else:
             f.p("corpo", -f.w, -f.d, f.base, f.w, f.d, f.topo, chanfro=10)
         return f.pecas
@@ -1942,6 +1960,97 @@ class _Feitio:
         topo = z0 + md.topo
         self.p("chamine", cx0, -d, z0 + md.chamine, cx1, cy1, topo - 60, reboco, chanfro=3)
         self.p("chamine0", cx0 - 30, -d, topo - 60, cx1 + 30, cy1 + 30, topo, reboco, chanfro=6)
+
+    def ar_condicionado(self) -> None:
+        """Split na parede: corpo arredondado, painel da frente, e embaixo a saída de ar
+        recuada com a aleta e uma luz do painel."""
+        w, d, base, topo = self.w, self.d, self.base, self.topo
+        aleta = min(aparelhos.ALETA, self.h * 0.3)
+        self.p("corpo", -w, -d, base + aleta, w, d - 15, topo, chanfro=25)
+        self.p("fundo-aleta", -w, -d, base, w, d - 80, base + aleta + 5, chanfro=20)
+        self.p("frente", -w + 5, d - 16, base + aleta, w - 5, d, topo - 8, chanfro=14)
+        self.p("saida", -w + 30, d - 83, base + 6, w - 30, d - 79, base + aleta - 4, self.sombra)
+        self.p("aleta", -w + 40, d - 75, base + aleta * 0.35, w - 40, d - 20,
+               base + aleta * 0.35 + 8, chanfro=3)  # fmt: skip
+        luz = self.cena.material("luz-aparelho", "#7CC4FF", rugosidade=0.3, emissao=2.0)
+        self.p("luz", w - 140, d, base + aleta + 30, w - 110, d + 2, base + aleta + 40, luz)
+
+    def ventilador_teto(self) -> None:
+        """Haste do teto ao motor, motor, quatro pás em cruz e a cúpula da luz embaixo.
+        A haste vai até o topo do móvel (o teto, com a elevação padrão)."""
+        base, topo = self.base, self.topo
+        r = aparelhos.raio_pas(self.m)
+        miolo = r * aparelhos.MOTOR
+        meia = r * aparelhos.LARGURA_PA
+        z_pa = base + min(140.0, self.h * 0.35)
+        self.p("canopla", -60, -60, topo - 40, 60, 60, topo, chanfro=28)
+        self.p("haste", -12, -12, z_pa + 110, 12, 12, topo - 40, self.metal)
+        self.p("motor", -miolo, -miolo, z_pa - 20, miolo, miolo, z_pa + 110, chanfro=miolo * 0.8)
+        pa = self._mat("pa_teto", rugosidade=0.5, textura="madeira", tabuas=False)
+        for i, (x0, y0, x1, y1) in enumerate((
+            (miolo - 10, -meia, r - 15, meia),
+            (-(r - 15), -meia, -miolo + 10, meia),
+            (-meia, miolo - 10, meia, r - 15),
+            (-meia, -(r - 15), meia, -miolo + 10),
+        )):  # fmt: skip
+            self.p(f"pa{i}", x0, y0, z_pa, x1, y1, z_pa + 12, pa, chanfro=5)
+        cupula = r * 0.13
+        luz = self._mat("luminaria", rugosidade=0.3)
+        self.p(
+            "cupula", -cupula, -cupula, base, cupula, cupula, z_pa - 20, luz, chanfro=cupula * 0.9
+        )
+
+    def ventilador(self) -> None:
+        """Cabeça redonda virada para a frente: grade de arame na frente e atrás (fios
+        horizontais no contorno do círculo), quatro pás em cruz e o motor atrás; no piso,
+        coluna e pé redondo; no alto, suporte preso na parede (costas)."""
+        w, d, base, topo = self.w, self.d, self.base, self.topo
+        r = aparelhos.raio_cabeca(self.m)
+        zc = topo - r
+        y1 = d - 10
+        y0 = max(-d + (0 if self.m.ocupa_piso else 120), y1 - aparelhos.PROFUNDIDADE_CABECA)
+        metal = self.metal
+        # grade: aro redondo (contas pequenas em volta, a peça é sempre caixa) e fios
+        # horizontais finos dentro dele, na frente e atrás
+        n = max(6, round(r / 22))  # fios de cada lado do centro
+        contas = max(24, round(2 * math.pi * r / 12))
+        i = 0
+        for y in (y1 - 5, y0):
+            for k in range(contas):
+                a = 2 * math.pi * k / contas
+                x, z = r * math.cos(a), zc + r * math.sin(a)
+                self.p(f"fio{i}", x - 5, y - 1, z - 5, x + 5, y + 6, z + 5, chanfro=2)
+                i += 1
+            for k in range(-n, n + 1):
+                dz = k * (r - 8) / (n + 0.5)
+                meia = math.sqrt(max(r * r - dz * dz, 0.0)) - 3
+                if meia < 15:
+                    continue
+                self.p(f"fio{i}", -meia, y, zc + dz - 1.5, meia, y + 4, zc + dz + 1.5)
+                i += 1
+        meio_y = (y0 + y1) / 2
+        miolo = r * aparelhos.MOTOR
+        miolo = max(miolo, r * 0.22)
+        self.p("miolo", -miolo, y1 - 24, zc - miolo, miolo, y1 + 8, zc + miolo, chanfro=miolo * 0.6)
+        largura_pa = r * 0.36
+        for j, (x0, z0, x1, z1) in enumerate((
+            (miolo, -largura_pa / 2, r - 15, largura_pa / 2),
+            (-(r - 15), -largura_pa / 2, -miolo, largura_pa / 2),
+            (-largura_pa / 2, miolo, largura_pa / 2, r - 15),
+            (-largura_pa / 2, -(r - 15), largura_pa / 2, -miolo),
+        )):  # fmt: skip
+            self.p(f"pa{j}", x0, meio_y - 3, zc + z0, x1, meio_y + 3, zc + z1, chanfro=4)
+        m = r * 0.32
+        motor_y0 = max(-d, y0 - 130)
+        self.p("motor", -m, motor_y0, zc - m, m, y0, zc + m, chanfro=m * 0.7)
+        if self.m.ocupa_piso:
+            pe = min(w, d) * 0.8
+            self.p("pata", -pe, -pe, base, pe, pe, base + 35, chanfro=pe * 0.7)
+            yp = (motor_y0 + y0) / 2
+            self.p("coluna", -16, yp - 16, base + 35, 16, yp + 16, zc - m + 10, metal)
+        else:
+            self.p("suporte", -50, -d, zc - 140, 50, -d + 15, zc + 40, chanfro=6)
+            self.p("suporte0", -20, -d + 15, zc - 40, 20, motor_y0 + 10, zc, metal)
 
     def teclado(self) -> None:
         """Teclado (base e bloco de teclas) e o mouse à direita."""
