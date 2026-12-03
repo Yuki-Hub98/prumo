@@ -39,7 +39,7 @@ def test_simbolo_na_planta_e_na_tela() -> None:
     m = _churrasqueira()
     linhas = churrasqueira.linhas_planta(m)
     assert len(linhas) >= 5
-    detalhes = tela._detalhes_churrasqueira(m)
+    detalhes = tela._detalhes_simbolo(m)
     assert len(detalhes) == len(linhas)
     xs = [x for pl in detalhes for x, _ in pl]
     assert min(xs) >= 500 and max(xs) <= 1500  # no pavimento, em volta do centro

@@ -15,7 +15,16 @@ from pydantic import BaseModel, ConfigDict
 from shapely import Polygon
 from shapely.geometry.base import BaseGeometry
 
-from interiores_core import bancada, catalogo, churrasqueira, cotas, escadas, geometria, planejado
+from interiores_core import (
+    aparelhos,
+    bancada,
+    catalogo,
+    churrasqueira,
+    cotas,
+    escadas,
+    geometria,
+    planejado,
+)
 from interiores_core.medidas import medidas_estimadas
 from interiores_core.modelo import (
     DadosComodo,
@@ -368,7 +377,7 @@ def pavimento_para_tela(
             formas=list(geometria.formas_possiveis(m)),
             planejado=m.construcao is not None,
             bancada=m.bancada is not None,
-            detalhes=_detalhes_bancada(m) or _detalhes_churrasqueira(m),
+            detalhes=_detalhes_bancada(m) or _detalhes_simbolo(m),
         )
         for c in pav.comodos
         for m in (dados_comodos[c.id].moveis if c.id in dados_comodos else [])
@@ -466,15 +475,17 @@ def _escada_tela(pav: Pavimento, e: Escada) -> EscadaTela:
     )
 
 
-def _detalhes_churrasqueira(m: Movel) -> list[list[Pt]]:
-    """Boca do fogo, grelha e chaminé, em coordenadas do pavimento."""
+def _detalhes_simbolo(m: Movel) -> list[list[Pt]]:
+    """Linhas de dentro do símbolo (churrasqueira, ar-condicionado, ventiladores), em
+    coordenadas do pavimento; os outros móveis ficam só com o contorno."""
     item = catalogo.item_do_tipo(m.tipo)
-    if item is None or item.simbolo is not catalogo.Simbolo.CHURRASQUEIRA:
+    if item is None:
         return []
-    return [
-        _pts([geometria.girar_movel(m, x, y) for x, y in pl])
-        for pl in churrasqueira.linhas_planta(m)
-    ]
+    if item.simbolo is catalogo.Simbolo.CHURRASQUEIRA:
+        linhas = churrasqueira.linhas_planta(m)
+    else:
+        linhas = aparelhos.linhas_planta(m)
+    return [_pts([geometria.girar_movel(m, x, y) for x, y in pl]) for pl in linhas]
 
 
 def _detalhes_bancada(m: Movel) -> list[list[Pt]]:
