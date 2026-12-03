@@ -798,6 +798,13 @@ def ver_render(svc: Svc, id_: int) -> InfoRender:
     return svc.render(id_)
 
 
+@render.post("/renders/{id_}/cancelar")
+def cancelar_render(svc: Svc, id_: int) -> InfoRender:
+    """Para o render na fila ou rodando (o Blender é parado no meio). Pronto, com erro ou
+    já cancelado: 422."""
+    return svc.cancelar_render(id_)
+
+
 @render.delete("/renders/{id_}", status_code=status.HTTP_204_NO_CONTENT)
 def apagar_render(svc: Svc, id_: int) -> None:
     """Tira o render da lista e apaga as imagens do disco (as que só ele mostrava).

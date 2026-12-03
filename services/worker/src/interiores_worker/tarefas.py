@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import logging
 import tempfile
+import threading
 import time
 import traceback
 from collections.abc import Callable
@@ -37,7 +38,11 @@ def executar_render(
     renderizar: Renderizador = gerar.renderizar,
     renderizar_pavimento: Renderizador = gerar.renderizar_pavimento,
 ) -> str:
-    """Faz o render ``render_id``. Devolve o status final (``pronto`` | ``erro``)."""
+    """Faz o render ``render_id``. Devolve o status final (``pronto`` | ``erro`` |
+    ``cancelado``).
+
+    Enquanto roda, uma thread olha o banco a cada ``INTERVALO_S``: se a tela cancelou, liga
+    ``parar`` e o render mata o Blender no meio."""
     with abrir_sessao(engine) as s:
         r = renders.obter(s, render_id)
         if r.status not in renders.ATIVOS:
@@ -53,6 +58,17 @@ def executar_render(
         renders.comecar(s, r)
 
     ultimo = 0.0
+    parar = threading.Event()
+    acabou = threading.Event()
+
+    def vigiar() -> None:
+        while not acabou.wait(max(INTERVALO_S, 0.05)):
+            with abrir_sessao(engine) as s:
+                if renders.cancelado(s, render_id):
+                    parar.set()
+                    return
+
+    threading.Thread(target=vigiar, daemon=True).start()
 
     def progresso(p: gerar.Progresso) -> None:
         nonlocal ultimo
@@ -70,7 +86,7 @@ def executar_render(
             largura, altura, amostras = tamanho
             comum: dict[str, Any] = {
                 "largura": largura, "altura": altura, "amostras": amostras,
-                "progresso": progresso, "subpasta": subpasta, "vistas": vistas,
+                "progresso": progresso, "subpasta": subpasta, "vistas": vistas, "parar": parar,
             }  # fmt: skip
             if escopo == "pavimento":  # ``comodo`` guarda o id do pavimento
                 resultado = renderizar_pavimento(carregar(pasta), saida, comodo, **comum)
@@ -79,11 +95,18 @@ def executar_render(
                     carregar(pasta), saida, comodo, variacao, decorar=decorar, **comum
                 )
     except Exception as e:  # o pedido fica com o erro para a tela mostrar
-        log.exception("render %s falhou", render_id)
+        acabou.set()
         with abrir_sessao(engine) as s:
+            if renders.cancelado(s, render_id):  # parado no meio: não é erro
+                log.info("render %s cancelado", render_id)
+                return renders.CANCELADO
+            log.exception("render %s falhou", render_id)
             renders.falhar(s, renders.obter(s, render_id), f"{e}\n{traceback.format_exc()}")
         return "erro"
+    acabou.set()
     with abrir_sessao(engine) as s:
+        if renders.cancelado(s, render_id):  # terminou junto com o cancelar: vale o cancelar
+            return renders.CANCELADO
         renders.concluir(
             s,
             renders.obter(s, render_id),

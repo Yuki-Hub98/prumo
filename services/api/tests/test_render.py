@@ -203,3 +203,20 @@ def test_decorar(api: TestClient, fila: Any) -> None:
     sem = api.post(URL, json={"qualidade": "rascunho", "decorar": False}).json()
     assert com["decorar"] is True and sem["decorar"] is False
     assert com["id"] != sem["id"] and fila.ids == [com["id"], sem["id"]]
+
+
+def test_cancelar_render(api: TestClient, fila: Any, engine: Any) -> None:
+    """Na fila ou rodando: cancela (some do que conta como ativo e dá para apagar)."""
+    rid = api.post(URL, json={"qualidade": "rascunho"}).json()["id"]
+    r = api.post(f"/renders/{rid}/cancelar")
+    assert r.status_code == 200 and r.json()["status"] == "cancelado"
+    assert api.post(f"/renders/{rid}/cancelar").status_code == 422  # já cancelado
+    assert api.delete(f"/renders/{rid}").status_code == 204  # cancelado pode sair da lista
+    assert api.post("/renders/999999/cancelar").status_code == 404
+
+    rid = api.post(URL, json={"qualidade": "rascunho"}).json()["id"]
+    with sessao(engine) as s:
+        renders.comecar(s, renders.obter(s, rid))  # rodando
+    assert api.post(f"/renders/{rid}/cancelar").json()["status"] == "cancelado"
+    # pedir de novo o mesmo render cria um pedido novo (o cancelado não conta como "igual")
+    assert api.post(URL, json={"qualidade": "rascunho"}).json()["id"] != rid

@@ -24,6 +24,8 @@ CUSTO_PADRAO = (119.0 - PARTIDA_S) / (1600 * 1000 * 96 * 2)
 HISTORICO = 20
 
 ATIVOS = ("na_fila", "rodando")
+CANCELADO = "cancelado"
+"""Pedido cancelado pela tela (na fila: nem começa; rodando: o worker para o Blender)."""
 APAGADO = "apagado"
 """Pedido apagado pela tela: some da lista, mas a duração continua na estimativa."""
 
@@ -205,6 +207,20 @@ def codigo_do_projeto(sessao: Session, render: t.Render) -> str:
     codigo = sessao.scalar(select(t.Projeto.codigo).where(t.Projeto.id == render.projeto_id))
     assert codigo is not None
     return codigo
+
+
+def cancelar(sessao: Session, r: t.Render) -> None:
+    """Marca o pedido como cancelado. Só vale para o que está na fila ou rodando: o worker
+    vê a marca e para o Blender (ou nem começa)."""
+    if r.status not in ATIVOS:
+        raise ValueError("só dá para cancelar um render que está na fila ou rodando")
+    r.status, r.fim = CANCELADO, _agora()
+    sessao.flush()
+
+
+def cancelado(sessao: Session, id_: int) -> bool:
+    """O pedido foi cancelado (lido do banco agora, não do objeto em memória)?"""
+    return sessao.scalar(select(t.Render.status).where(t.Render.id == id_)) == CANCELADO
 
 
 def comecar(sessao: Session, r: t.Render) -> None:

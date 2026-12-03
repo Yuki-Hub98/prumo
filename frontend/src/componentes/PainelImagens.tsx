@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { URL_API, type InfoRender } from "../api/cliente";
 import { ultimasImagens } from "../comparar";
 import { btn } from "../estilo";
-import { useApagarRender, useApagarRendersComodo, useEstimativas, usePedirRender, useRenders, useVariacoes, useVistas } from "../dados";
+import { useApagarRender, useApagarRendersComodo, useCancelarRender, useEstimativas, usePedirRender, useRenders, useVariacoes, useVistas } from "../dados";
 import { Comparador } from "./Comparador";
 import { formatarTempo } from "../tempo";
 import { alternar, guardar, lembrar, vistaDaImagem, vistasValidas } from "../vistas";
@@ -13,13 +13,17 @@ const ROTULO: Record<string, string> = {
   rodando: "Renderizando",
   pronto: "Pronto",
   erro: "Erro",
+  cancelado: "Cancelado",
 };
 
 function Item({ r, titulos, codigo }: { r: InfoRender; titulos: Record<string, string>; codigo: string }) {
   const pct = Math.round(r.progresso * 100);
   const apagar = useApagarRender(codigo);
+  const cancelar = useCancelarRender(codigo);
   const [confirmando, setConfirmando] = useState(false);
-  const podeApagar = r.status === "pronto" || r.status === "erro";
+  const [cancelando, setCancelando] = useState(false);
+  const podeApagar = r.status === "pronto" || r.status === "erro" || r.status === "cancelado";
+  const podeCancelar = r.status === "na_fila" || r.status === "rodando";
   return (
     <li className="rounded-md border border-linha bg-superficie p-2 text-sm">
       <div className="flex justify-between">
@@ -62,6 +66,28 @@ function Item({ r, titulos, codigo }: { r: InfoRender; titulos: Record<string, s
         </>
       )}
       {r.status === "erro" && <p className="text-xs text-erro">{r.erro?.split("\n")[0]}</p>}
+      {podeCancelar && (
+        <div className="mt-1 flex items-center justify-end gap-1 text-xs">
+          {cancelando ? (
+            <>
+              <span className="mr-auto text-tinta-suave">
+                {r.status === "rodando" ? "Parar o render no meio?" : "Tirar da fila?"}
+              </span>
+              <button className={btn("perigo", "xs")} disabled={cancelar.isPending} onClick={() => cancelar.mutate(r.id)}>
+                Parar
+              </button>
+              <button className={btn("secundario", "xs")} disabled={cancelar.isPending} onClick={() => setCancelando(false)}>
+                Continuar
+              </button>
+            </>
+          ) : (
+            <button className={btn("secundario", "xs")} onClick={() => setCancelando(true)}>
+              Cancelar render
+            </button>
+          )}
+        </div>
+      )}
+      {cancelar.error && <p className="text-xs text-erro">{cancelar.error.message}</p>}
       {podeApagar && (
         <div className="mt-1 flex items-center justify-end gap-1 text-xs">
           {confirmando ? (
@@ -132,7 +158,7 @@ export function PainelImagens({ codigo, comodo, variacao }: { codigo: string; co
   const [comparando, setComparando] = useState(false);
   const apagarTodas = useApagarRendersComodo(codigo, comodo);
   const [confirmandoTodas, setConfirmandoTodas] = useState(false);
-  const apagaveis = lista.filter((r) => r.status === "pronto" || r.status === "erro").length;
+  const apagaveis = lista.filter((r) => r.status === "pronto" || r.status === "erro" || r.status === "cancelado").length;
   const botao = "flex-1 rounded-md border border-linha-forte bg-superficie px-2 py-1 text-sm hover:bg-superficie-2 disabled:cursor-not-allowed disabled:opacity-45";
   return (
     <section className="border-b border-linha p-3">

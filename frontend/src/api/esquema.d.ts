@@ -1041,6 +1041,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/renders/{id_}/cancelar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancelar Render
+         * @description Para o render na fila ou rodando (o Blender é parado no meio). Pronto, com erro ou
+         *     já cancelado: 422.
+         */
+        post: operations["cancelar_render_renders__id___cancelar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/renders/{id_}/imagens/{nome}": {
         parameters: {
             query?: never;
@@ -2074,7 +2095,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "na_fila" | "rodando" | "pronto" | "erro";
+            status: "na_fila" | "rodando" | "pronto" | "erro" | "cancelado";
             /**
              * Progresso
              * @description 0 a 1
@@ -5940,6 +5961,37 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancelar_render_renders__id___cancelar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InfoRender"];
+                };
             };
             /** @description Validation Error */
             422: {

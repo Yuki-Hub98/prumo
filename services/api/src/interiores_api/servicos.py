@@ -778,6 +778,13 @@ class Servico:
     def render(self, id_: int) -> InfoRender:
         return _info(renders.obter(self.sessao, id_))
 
+    def cancelar_render(self, id_: int) -> InfoRender:
+        """Cancela o render na fila (nem começa) ou rodando (o worker para o Blender)."""
+        r = renders.obter(self.sessao, id_)
+        renders.cancelar(self.sessao, r)
+        log.info("render cancelado", render=id_)
+        return _info(r)
+
     def apagar_renders_comodo(self, codigo: str, comodo: str) -> RendersApagados:
         """Apaga todos os renders do cômodo (todas as variações); os que estão na fila
         ou rodando ficam."""

@@ -168,6 +168,19 @@ export function useRenders(codigo: string, comodo: string) {
   });
 }
 
+/** Cancela um render na fila ou rodando: o worker para o Blender no meio. */
+export function useCancelarRender(codigo: string) {
+  const qc = useQueryClient();
+  return useMutation<unknown, ErroApi, number>({
+    mutationFn: (id_) => ou(api.POST("/renders/{id_}/cancelar", { params: { path: { id_ } } })),
+    onSettled: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: [...chaves.projeto(codigo), "renders"] }),
+        qc.invalidateQueries({ queryKey: [...chaves.projeto(codigo), "renders-pavimento"] }),
+      ]),
+  });
+}
+
 /** Apaga um render pronto (ou com erro): some da lista e as imagens saem do disco. */
 export function useApagarRender(codigo: string) {
   const qc = useQueryClient();

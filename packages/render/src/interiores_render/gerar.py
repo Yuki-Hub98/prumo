@@ -20,7 +20,9 @@ import os
 import re
 import shutil
 import subprocess
+import threading
 import time
+import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -58,6 +60,10 @@ IMAGENS_POR_RENDER = len(VISTAS_PADRAO)
 
 class BlenderIndisponivelError(RuntimeError):
     """Nem Blender local nem a imagem Docker estão disponíveis."""
+
+
+class RenderCanceladoError(RuntimeError):
+    """O pedido foi cancelado: o Blender foi parado no meio."""
 
 
 class RenderFalhouError(RuntimeError):
@@ -105,16 +111,46 @@ def ler_progresso(linha: str, atual: Progresso) -> Progresso | None:
     return Progresso(atual.imagem, atual.imagens, int(a[1]), int(a[2]), restante)
 
 
+def _nome_conteiner(cmd: list[str]) -> str | None:
+    """Nome do contêiner, se o Blender roda no Docker (para parar de verdade: matar só o
+    ``docker run`` deixaria o contêiner renderizando)."""
+    return (
+        cmd[cmd.index("--name") + 1] if cmd[:2] == ["docker", "run"] and "--name" in cmd else None
+    )
+
+
 def _rodar(
-    cmd: list[str], amostras: int, imagens: int, progresso: Callable[[Progresso], None] | None
+    cmd: list[str],
+    amostras: int,
+    imagens: int,
+    progresso: Callable[[Progresso], None] | None,
+    parar: threading.Event | None = None,
 ) -> tuple[int, str]:
-    """Roda o Blender lendo a saída linha a linha (progresso ao vivo)."""
+    """Roda o Blender lendo a saída linha a linha (progresso ao vivo).
+
+    ``parar``: quando alguém liga o evento (cancelar), o Blender (e o contêiner) morre na
+    hora, mesmo sem linha nova na saída, e sai ``RenderCanceladoError``."""
     atual = Progresso(1, imagens, 0, amostras, None)
     linhas: list[str] = []
     limite = time.monotonic() + TEMPO_MAXIMO
+    conteiner = _nome_conteiner(cmd)
     with subprocess.Popen(
         cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1
     ) as proc:
+
+        def vigiar() -> None:
+            assert parar is not None
+            while proc.poll() is None:
+                if parar.wait(0.3):
+                    if conteiner:
+                        subprocess.run(
+                            ["docker", "rm", "-f", conteiner], capture_output=True, check=False
+                        )
+                    proc.kill()
+                    return
+
+        if parar is not None:
+            threading.Thread(target=vigiar, daemon=True).start()
         assert proc.stdout is not None
         for linha in proc.stdout:
             linhas.append(linha)
@@ -128,6 +164,8 @@ def _rodar(
                 proc.kill()
                 break
         codigo = proc.wait()
+    if parar is not None and parar.is_set():
+        raise RenderCanceladoError("render cancelado")
     return codigo, "".join(linhas)
 
 
@@ -176,6 +214,8 @@ def comando_blender(cena: Path, pasta: Path) -> list[str]:
         "docker",
         "run",
         "--rm",
+        "--name",
+        f"prumo-render-{uuid.uuid4().hex[:12]}",
         # terminal (-t): sem ele a saída do Blender chega em blocos e a barra de
         # progresso pula; com ele vem linha a linha
         "-t",
@@ -212,12 +252,14 @@ def renderizar(
     subpasta: str | None = None,
     vistas: tuple[str, ...] = VISTAS_PADRAO,
     decorar: bool = True,
+    parar: threading.Event | None = None,
 ) -> ResultadoRender:
     """Renderiza uma variação do cômodo (pula se a entrada e o gerador não mudaram).
 
     ``progresso`` é chamado a cada linha útil do Blender (imagem, amostra, tempo
     restante) — a fila usa para a barra de progresso da tela. ``subpasta`` separa
-    saídas que não podem sobrescrever a principal (ex.: ``rascunho``).
+    saídas que não podem sobrescrever a principal (ex.: ``rascunho``). ``parar``: ligado,
+    o Blender para no meio e sai ``RenderCanceladoError``.
     """
     pav = carregado.projeto.pavimento_do_comodo(comodo)
     if pav is None:
@@ -237,7 +279,7 @@ def renderizar(
         pasta = pasta / subpasta
     return _gerar(
         carregado, cena, pasta, comodo, vistas, variacao, f"{comodo}/{variacao}", forcar,
-        largura, altura, amostras, progresso,
+        largura, altura, amostras, progresso, parar,
     )  # fmt: skip
 
 
@@ -252,6 +294,7 @@ def renderizar_pavimento(
     progresso: Callable[[Progresso], None] | None = None,
     subpasta: str | None = None,
     vistas: tuple[str, ...] = VISTAS_PAVIMENTO,
+    parar: threading.Event | None = None,
 ) -> ResultadoRender:
     """Modelo 3D e imagens do pavimento inteiro, com corte no teto.
 
@@ -264,7 +307,7 @@ def renderizar_pavimento(
         pasta = pasta / subpasta
     return _gerar(
         carregado, cena, pasta, pavimento, vistas, VARIACAO_BASE, f"{pavimento} (pavimento)",
-        forcar, largura, altura, amostras, progresso,
+        forcar, largura, altura, amostras, progresso, parar,
     )  # fmt: skip
 
 
@@ -281,6 +324,7 @@ def _gerar(
     altura: int,
     amostras: int,
     progresso: Callable[[Progresso], None] | None,
+    parar: threading.Event | None = None,
 ) -> ResultadoRender:
     """Grava a cena, chama o Blender (se a chave mudou) e confere as saídas."""
     esperados = (*(pasta / f"render-{v}.png" for v in vistas), pasta / f"{modelo}.glb")
@@ -308,7 +352,7 @@ def _gerar(
     cmd = comando_blender(arquivo_cena, pasta)
     log.info("renderizando %s com %s", rotulo, cmd[0])
     inicio = time.monotonic()
-    codigo, saida_blender = _rodar(cmd, amostras, len(vistas), progresso)
+    codigo, saida_blender = _rodar(cmd, amostras, len(vistas), progresso, parar)
     duracao = round(time.monotonic() - inicio, 1)
     faltando = [a.name for a in esperados if not a.exists()]
     if codigo != 0 or faltando:
