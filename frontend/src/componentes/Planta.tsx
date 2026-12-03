@@ -5,7 +5,18 @@ import type { Cores, MovelTela, PavimentoTela, Problema } from "../api/cliente";
 type EstruturaTela = NonNullable<PavimentoTela["estrutura"]>[number];
 import { PADRAO } from "./PainelCores";
 import { formatar, type Unidade } from "../unidades";
-import { digitando, direcaoSeta, encaixar, passoTeclado, vertices, type Pt } from "../editor/geometria";
+import {
+  alinharOutraPonta,
+  digitando,
+  direcaoSeta,
+  encaixar,
+  moverCantoNasParedes,
+  passoTeclado,
+  vertices,
+  type Alinhamento,
+  type Pt,
+} from "../editor/geometria";
+import { btn } from "../estilo";
 import { corDaOrigem, desenho, visiveis } from "../cotas";
 import { fechaContorno, grudarNoEixo } from "../estruturas";
 
@@ -132,6 +143,13 @@ export function Planta({
   const [cantoSel, setCantoSel] = useState<Pt | null>(null);
   // teclando: grava quando para (o timer); enquanto isso a planta mostra ao vivo
   const timerTeclado = useRef<number | null>(null);
+  // paredes que o último movimento de canto deixou tortas: o balão pergunta se alinha a
+  // outra ponta de cada uma
+  const [alinhar, setAlinhar] = useState<{ itens: Alinhamento[]; onde: Pt } | null>(null);
+  // de onde o canto escolhido saiu e as paredes naquela hora: "era reta?" compara com isso
+  // (teclando, cada pausa grava um pedaço, mas a parede era reta lá no começo)
+  const origem = useRef<{ canto: Pt; paredes: PavimentoTela["paredes"] } | null>(null);
+  const wrapper = useRef<HTMLDivElement>(null);
   // centro já mandado de cada móvel movido pelas setas (até a planta recarregar)
   const ultimoCentro = useRef(new Map<string, Pt>());
   useEffect(() => {
@@ -189,6 +207,45 @@ export function Planta({
     if (para[0] === de[0] && para[1] === de[1]) return;
     editor?.aoMoverVertice(de, para);
     setCantoSel(para);
+    const o = origem.current ?? { canto: de, paredes: geometria.paredes };
+    origem.current = o;
+    const itens = alinharOutraPonta(o.paredes, o.canto, para);
+    setAlinhar(itens.length ? { itens, onde: para } : null);
+  }
+
+  /** "Ajustar": leva a outra ponta de cada parede para a linha do canto. Se isso entortar
+   * outra parede (a ponta levada é canto dela também), pergunta de novo, em cascata. */
+  function ajustar(lista: Alinhamento[]) {
+    if (!alinhar) return;
+    const o = origem.current;
+    let paredes = o ? moverCantoNasParedes(o.paredes, o.canto, alinhar.onde) : geometria.paredes;
+    const novos: Alinhamento[] = [];
+    for (const a of lista) {
+      editor?.aoMoverVertice(a.de, a.para);
+      novos.push(...alinharOutraPonta(paredes, a.de, a.para));
+      paredes = moverCantoNasParedes(paredes, a.de, a.para);
+    }
+    const resto = alinhar.itens.filter((x) => !lista.includes(x));
+    const proximos = [...resto, ...novos.filter((n) => !resto.some((r) => r.parede === n.parede))];
+    if (proximos.length) {
+      // a pergunta seguinte parte do estado simulado (o servidor ainda pode estar gravando):
+      // canto = onde, então "mover o canto até onde" não muda nada
+      const onde = novos.length ? lista[lista.length - 1].para : alinhar.onde;
+      origem.current = { canto: onde, paredes };
+      setAlinhar({ itens: proximos, onde });
+    } else {
+      origem.current = null;
+      setAlinhar(null);
+    }
+  }
+
+  /** Ponto do pavimento em px dentro da caixa da planta (onde o balão aparece). */
+  function naTela(p: Pt): Pt | null {
+    const caixa = wrapper.current?.getBoundingClientRect();
+    const ctm = svg.current?.getScreenCTM();
+    if (!caixa || !ctm) return null;
+    const q = new DOMPoint(p[0], -p[1]).matrixTransform(ctm);
+    return [q.x - caixa.left, q.y - caixa.top];
   }
 
   // setas do teclado: movem o canto escolhido (editor de planta) ou o móvel selecionado, ao
@@ -214,6 +271,10 @@ export function Planta({
     const tecla = (ev: KeyboardEvent) => {
       if (ev.defaultPrevented || digitando(ev.target) || tracar || editor?.desenhando) return;
       const teclando = timerTeclado.current !== null;
+      if (ev.key === "Escape" && !teclando && alinhar) {
+        setAlinhar(null);
+        return;
+      }
       if (ev.key === "Escape" && teclando) {
         window.clearTimeout(timerTeclado.current!);
         timerTeclado.current = null;
@@ -230,6 +291,7 @@ export function Planta({
         ev.preventDefault();
         const c = canto ?? { de: cantoSel, para: cantoSel };
         setCanto({ de: c.de, para: [c.para[0] + dx, c.para[1] + dy] });
+        setAlinhar(null);
       } else if (!editor && selecionado) {
         const m = geometria.moveis.find((x) => x.id === selecionado);
         if (!m || (arrasto && !teclando)) return;
@@ -244,9 +306,17 @@ export function Planta({
     return () => window.removeEventListener("keydown", tecla);
   });
   useEffect(() => {
-    if (!editor) setCantoSel(null);
+    if (!editor) {
+      setCantoSel(null);
+      setAlinhar(null);
+    }
   }, [editor === undefined]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => setCantoSel(null), [geometria.id]); // outro andar
+  useEffect(() => {
+    // outro andar
+    setCantoSel(null);
+    setAlinhar(null);
+    origem.current = null;
+  }, [geometria.id]);
   // puxando um lado do móvel selecionado (alças no meio de cada lado)
   const [puxando, setPuxando] = useState<{ id: string; lado: LadoMovel; ini: Pt; normal: Pt; t0: number; t: number } | null>(null);
 
@@ -406,7 +476,9 @@ export function Planta({
     );
   };
 
+  const posBalao = alinhar && !canto ? naTela(alinhar.onde) : null;
   return (
+    <div ref={wrapper} className="relative h-full w-full">
     <svg
       ref={svg}
       viewBox={viewBox}
@@ -437,6 +509,8 @@ export function Planta({
         }
         if (e.target === svg.current) {
           setCantoSel(null);
+          setAlinhar(null);
+          origem.current = null;
           aoSelecionar(null);
           editor?.aoItem(null);
           estrutura?.aoSelecionar(null);
@@ -894,6 +968,10 @@ export function Planta({
                 e.stopPropagation();
                 (e.target as Element).setPointerCapture?.(e.pointerId);
                 if (timerTeclado.current !== null) return; // termina o que as setas moveram
+                // outro canto: "era reta?" passa a valer a partir daqui
+                if (!cantoSel || cantoSel[0] !== c[0] || cantoSel[1] !== c[1] || !alinhar)
+                  origem.current = { canto: c, paredes: geometria.paredes };
+                setAlinhar(null);
                 setCantoSel(c);
                 setCanto({ de: c, para: c });
               }}
@@ -917,6 +995,26 @@ export function Planta({
           vectorEffect="non-scaling-stroke"
           pointerEvents="none"
         />
+      )}
+      {/* balão de alinhar: como cada parede fica se ajustar a outra ponta */}
+      {alinhar && !canto && (
+        <g pointerEvents="none">
+          {alinhar.itens.map((a) => (
+            <g key={`alinhar-${a.parede}`}>
+              <line
+                x1={a.canto[0]}
+                y1={-a.canto[1]}
+                x2={a.para[0]}
+                y2={-a.para[1]}
+                stroke={GUIA}
+                strokeWidth={3}
+                strokeDasharray="8 5"
+                vectorEffect="non-scaling-stroke"
+              />
+              <circle cx={a.para[0]} cy={-a.para[1]} r={60} fill={GUIA} />
+            </g>
+          ))}
+        </g>
       )}
       {/* movendo um canto: as paredes que saem dele, tracejadas na posição nova */}
       {canto && (canto.para[0] !== canto.de[0] || canto.para[1] !== canto.de[1]) && (
@@ -1056,5 +1154,52 @@ export function Planta({
         </pattern>
       </defs>
     </svg>
+    {alinhar && posBalao && (
+      <div
+        role="dialog"
+        aria-label="Alinhar a outra ponta"
+        className="absolute z-10 w-96 rounded-md border border-linha-forte bg-superficie p-2.5 text-sm shadow-lg"
+        style={{
+          left: Math.max(8, Math.min(posBalao[0] + 16, (wrapper.current?.clientWidth ?? 0) - 400)),
+          top: Math.max(8, Math.min(posBalao[1] + 16, (wrapper.current?.clientHeight ?? 0) - 200)),
+        }}
+        onPointerDown={(e) => e.stopPropagation()}
+      >
+        <p className="font-semibold">
+          {alinhar.itens.length === 1 ? "Esta parede ficou torta" : `${alinhar.itens.length} paredes ficaram tortas`}
+        </p>
+        <p className="mb-1.5 text-xs text-tinta-suave">Ajustar a outra ponta para ela ficar reta de novo?</p>
+        <ul className="space-y-1">
+          {alinhar.itens.map((a) => (
+            <li key={a.parede} className="flex items-center justify-between gap-2 text-xs">
+              <span>
+                <b>{a.parede}</b> · {a.graus.toFixed(1).replace(".", ",")}° · a ponta anda{" "}
+                <span className="num whitespace-nowrap">{formatar(Math.round(Math.hypot(a.para[0] - a.de[0], a.para[1] - a.de[1])), unidade)}</span>
+              </span>
+              <button className={btn("secundario", "xs")} onClick={() => ajustar([a])}>
+                Ajustar
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-2 flex justify-end gap-1">
+          {alinhar.itens.length > 1 && (
+            <button className={btn("primario", "xs")} onClick={() => ajustar(alinhar.itens)}>
+              Ajustar todas
+            </button>
+          )}
+          <button
+            className={btn("fantasma", "xs")}
+            onClick={() => {
+              setAlinhar(null);
+              origem.current = null;
+            }}
+          >
+            Deixar assim
+          </button>
+        </div>
+      </div>
+    )}
+    </div>
   );
 }

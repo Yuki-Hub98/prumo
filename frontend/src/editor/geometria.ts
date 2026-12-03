@@ -55,6 +55,46 @@ export function paraId(texto: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+/** Até quantos graus fora do esquadro a parede conta como "quase reta" (aí vale alinhar). */
+export const QUASE_RETA_GRAUS = 20;
+
+type ComEixo = { id: string; eixo: readonly (readonly number[])[] };
+/** ``canto``: a ponta que foi movida (a parede vai dele até ``para``, se ajustar). */
+export type Alinhamento = { parede: string; canto: Pt; de: Pt; para: Pt; graus: number };
+
+const mesmoPonto = (a: readonly number[], b: readonly number[]) => a[0] === b[0] && a[1] === b[1];
+
+/** Depois de mover o canto ``de`` para ``para``: as paredes que ele deixou levemente tortas
+ * e, para cada uma, onde a **outra ponta** precisa ir para ela ficar reta de novo (na mesma
+ * linha do canto movido, horizontal ou vertical). Parede já torta antes, ou torta demais
+ * (diagonal de propósito), fica de fora. */
+export function alinharOutraPonta(paredes: ComEixo[], de: Pt, para: Pt): Alinhamento[] {
+  const saida: Alinhamento[] = [];
+  for (const p of paredes) {
+    const [a, b] = p.eixo;
+    const outra = mesmoPonto(a, de) ? b : mesmoPonto(b, de) ? a : null;
+    if (!outra) continue;
+    const reta = (q: readonly number[]) => q[0] === outra[0] || q[1] === outra[1];
+    if (!reta(de) || reta(para)) continue; // já era torta, ou continua reta
+    const dx = Math.abs(para[0] - outra[0]);
+    const dy = Math.abs(para[1] - outra[1]);
+    const graus = (Math.atan2(Math.min(dx, dy), Math.max(dx, dy)) * 180) / Math.PI;
+    if (graus > QUASE_RETA_GRAUS) continue;
+    const alvo: Pt = dx >= dy ? [outra[0], para[1]] : [para[0], outra[1]];
+    saida.push({ parede: p.id, canto: [para[0], para[1]], de: [outra[0], outra[1]], para: alvo, graus });
+  }
+  return saida;
+}
+
+/** As paredes como ficam depois de mover o canto ``de`` (toda ponta nele vai junto), igual
+ * ao que o servidor faz: para perguntar de novo sem esperar a planta recarregar. */
+export function moverCantoNasParedes<T extends ComEixo>(paredes: T[], de: Pt, para: Pt): T[] {
+  return paredes.map((p) => {
+    if (!p.eixo.some((q) => mesmoPonto(q, de))) return p;
+    return { ...p, eixo: p.eixo.map((q) => (mesmoPonto(q, de) ? [para[0], para[1]] : q)) };
+  });
+}
+
 /** Passo das setas do teclado (mm): 1 cm; com Shift, 10 cm; com Alt, 1 mm. */
 export function passoTeclado(ev: { shiftKey: boolean; altKey: boolean }): number {
   return ev.altKey ? 1 : ev.shiftKey ? 100 : GRADE;
