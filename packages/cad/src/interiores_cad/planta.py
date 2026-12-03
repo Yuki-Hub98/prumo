@@ -41,6 +41,7 @@ from interiores_core import (
     bancada,
     catalogo,
     churrasqueira,
+    envidracamento,
     escadas,
     geometria,
     planejado,
@@ -51,6 +52,7 @@ from interiores_core.medidas import Medida
 from interiores_core.modelo import (
     EXTERNO,
     Comodo,
+    Envidracamento,
     Escada,
     Janela,
     Laje,
@@ -263,7 +265,7 @@ class _Planta:
     def paredes(self) -> None:
         vaos = [
             self.vao(p, a.distancia_inicio.valor, a.largura.valor)
-            for a in self.recorte.aberturas
+            for a in self.recorte.vaos()  # envidraçamento também abre a parede
             if (p := self.recorte.parede(a.parede)) is not None
         ]
         cheio = self.corpos.difference(unary_union(vaos)) if vaos else self.corpos
@@ -301,6 +303,8 @@ class _Planta:
                 self.msp.add_lwpolyline(pts, close=True, dxfattribs=cam)
             elif isinstance(e, Escada):
                 self.escada(e)
+            elif isinstance(e, Envidracamento):
+                continue  # sai junto com as aberturas (é um vão da parede)
             elif isinstance(e, Laje):
                 for furo in g.interiors:
                     pts = list(furo.coords)[:-1]
@@ -376,9 +380,13 @@ class _Planta:
     # -- aberturas
 
     def aberturas(self) -> None:
-        for ab in self.recorte.aberturas:
+        for ab in self.recorte.vaos():
             parede = self.recorte.parede(ab.parede)
             if parede is None:
+                continue
+            env = self.recorte.envidracamento(ab.id)
+            if env is not None:
+                self.envidracamento(env, parede)
                 continue
             u, n = _direcao(parede)
             meia = parede.espessura.valor / 2
@@ -400,11 +408,50 @@ class _Planta:
             meio = _som(_som(a0, u, larg / 2), n, lado_etiqueta * (meia + self.mm(3.5)))
             self.texto(etiqueta, meio, Texto.ABERTURA, "ABERTURA", _angulo_legivel(u))
 
+    def envidracamento(self, e: Envidracamento, parede: Parede) -> None:
+        """Vidro no eixo com as juntas das folhas, setas para o canto onde elas recolhem e,
+        com mureta, as faces dela; etiqueta do lado de fora."""
+        for pl in envidracamento.linhas_planta(self.recorte, e):
+            self.msp.add_lwpolyline(pl, dxfattribs={"layer": "ABERTURA"})
+        t = envidracamento.trecho(self.recorte, e)
+        if t is None:
+            return
+        guarda = {"vidro": "guarda-corpo de vidro", "alvenaria": "mureta", "nenhum": "do piso"}
+        h = f" {e.altura_base}" if e.guarda_corpo != "nenhum" else ""
+        etiqueta = (
+            f"{e.id} envidraçamento {e.largura.valor} · {e.n_folhas} folhas · "
+            f"{guarda[e.guarda_corpo]}{h}"
+        )
+        lado = -self.lado_do_comodo(parede)
+        meio = t.em(t.comprimento / 2, lado * (t.meia + self.mm(3.5)))
+        self.texto(etiqueta, meio, Texto.ABERTURA, "ABERTURA", _angulo_legivel(t.u))
+
     def porta(
         self, porta: Porta, parede: Parede, a0: Vetor, a1: Vetor, u: Vetor, n: Vetor, meia: float
     ) -> int:
         """Desenha folha e arco; devolve o lado (±1) livre para a etiqueta."""
         larg = porta.largura.valor
+        if porta.folha == "correr_central":
+            # duas folhas que se encontram no meio, cada uma com a seta para o seu lado
+            for off, (ini, fim), sentido in (
+                (-meia / 3, (0.0, 0.52), -1.0),
+                (meia / 3, (0.48, 1.0), 1.0),
+            ):
+                self.msp.add_line(
+                    _som(_som(a0, u, larg * ini), n, off),
+                    _som(_som(a0, u, larg * fim), n, off),
+                    dxfattribs={"layer": "ABERTURA"},
+                )
+                base = _som(_som(a0, u, larg * 0.5), n, off * 2.4)
+                ponta = _som(base, u, sentido * larg * 0.3)
+                self.msp.add_line(base, ponta, dxfattribs={"layer": "ABERTURA"})
+                for asa in (1.0, -1.0):
+                    self.msp.add_line(
+                        ponta,
+                        _som(_som(ponta, u, -sentido * 60), n, asa * 35),
+                        dxfattribs={"layer": "ABERTURA"},
+                    )
+            return -self.lado_do_comodo(parede)
         if porta.folha == "correr":
             for off, (ini, fim) in ((-meia / 3, (0.0, 0.55)), (meia / 3, (0.45, 1.0))):
                 self.msp.add_line(
@@ -858,7 +905,7 @@ class _Planta:
     ) -> list[float]:
         ids = {pa.id for pa in paredes}
         cortes: list[float] = []
-        for ab in self.recorte.aberturas:
+        for ab in self.recorte.vaos():
             parede = self.recorte.parede(ab.parede)
             if parede is None or parede.id not in ids:
                 continue

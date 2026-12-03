@@ -174,6 +174,32 @@ def test_estrutura_pilar_viga_laje(api: TestClient) -> None:
     assert api.delete(f"{PAV}/estrutura/pilar-1", params={"versao": 4}).json()["versao"] == 5
 
 
+def test_envidracamento(api: TestClient) -> None:
+    """Aba Estruturas: varanda de vidro numa parede; a tela traz o vão e o símbolo, e a
+    porta de vidro que abre no meio entra como folha nova."""
+    env = {"id": "envidracamento-1", "tipo": "envidracamento", "parede": "p6",
+           "distancia_inicio": _trena(75), "largura": _trena(2485)}  # fmt: skip
+    r = api.post(f"{PAV}/estrutura", params={"versao": 1}, json=env)
+    assert r.status_code == 200, r.text
+    r = api.patch(
+        f"{PAV}/estrutura/envidracamento-1",
+        params={"versao": 2},
+        json={"guarda_corpo": "alvenaria", "folhas": 3, "recolhe": "ambos"},
+    )
+    assert r.status_code == 200, r.text
+    est = api.get(f"{PAV}/geometria").json()["estrutura"]
+    e = next(x for x in est if x["id"] == "envidracamento-1")
+    assert e["tipo"] == "envidracamento" and len(e["contorno"]) == 4
+    assert len(e["linhas"]) == 2 + 2 + 2 + 4  # vidro, juntas, faces da mureta, setas
+    r = api.patch(
+        f"{PAV}/aberturas/porta-quarto",
+        params={"versao": 3},
+        json={"folha": "correr_central", "estilo": "temperado", "abre_para": None,
+              "dobradica": None},
+    )  # fmt: skip
+    assert r.status_code == 200, r.text
+
+
 def test_escada(api: TestClient) -> None:
     """Escada em U: a tela traz a conta (espelhos, piso, lances) e os degraus."""
     esc = {"id": "escada-1", "tipo": "escada", "forma": "U", "inicio": [400, 600],

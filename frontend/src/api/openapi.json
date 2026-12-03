@@ -1810,7 +1810,7 @@
           "planta"
         ],
         "summary": "Adicionar Estrutura",
-        "description": "Pilar, viga, laje ou escada (campo ``tipo``).",
+        "description": "Pilar, viga, laje, escada ou envidraçamento (campo ``tipo``).",
         "operationId": "adicionar_estrutura_projetos__codigo__pavimentos__pavimento__estrutura_post",
         "parameters": [
           {
@@ -1861,6 +1861,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/Escada"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Envidracamento"
                   }
                 ],
                 "discriminator": {
@@ -1869,7 +1872,8 @@
                     "pilar": "#/components/schemas/Pilar",
                     "viga": "#/components/schemas/Viga",
                     "laje": "#/components/schemas/Laje",
-                    "escada": "#/components/schemas/Escada"
+                    "escada": "#/components/schemas/Escada",
+                    "envidracamento": "#/components/schemas/Envidracamento"
                   }
                 },
                 "title": "Elemento"
@@ -6133,6 +6137,91 @@
         ],
         "title": "DividirParede"
       },
+      "Envidracamento": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_-]*$",
+            "title": "Id"
+          },
+          "tipo": {
+            "type": "string",
+            "const": "envidracamento",
+            "title": "Tipo"
+          },
+          "parede": {
+            "type": "string",
+            "title": "Parede"
+          },
+          "distancia_inicio": {
+            "$ref": "#/components/schemas/Medida",
+            "description": "Do início da parede até o envidraçamento."
+          },
+          "largura": {
+            "$ref": "#/components/schemas/Medida",
+            "description": "Comprimento do envidraçamento ao longo da parede."
+          },
+          "guarda_corpo": {
+            "type": "string",
+            "enum": [
+              "vidro",
+              "alvenaria",
+              "nenhum"
+            ],
+            "title": "Guarda Corpo",
+            "description": "``vidro`` (vidro fixo com corrimão/trilho em cima), ``alvenaria`` (mureta) ou ``nenhum`` (folhas desde o piso).",
+            "default": "vidro"
+          },
+          "altura_guarda_corpo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Medida"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Altura do guarda-corpo (vidro ou mureta); sem valor = 1,10 m."
+          },
+          "folhas": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 40.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Folhas",
+            "description": "Número de folhas de vidro; sem valor = ~70 cm cada."
+          },
+          "recolhe": {
+            "type": "string",
+            "enum": [
+              "inicio",
+              "fim",
+              "ambos"
+            ],
+            "title": "Recolhe",
+            "description": "Para que canto as folhas correm e se empilham (no sentido da parede).",
+            "default": "inicio"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "tipo",
+          "parede",
+          "distancia_inicio",
+          "largura"
+        ],
+        "title": "Envidracamento",
+        "description": "Envidraçamento retrátil (varanda/sacada de vidro) num trecho de parede.\n\nDo trecho some a parede: embaixo fica o guarda-corpo (de vidro, de alvenaria — a mureta —\nou nenhum, e aí o vidro vai do piso) e dele até o alto da parede, folhas de vidro que\ncorrem num trilho e recolhem num canto. Para os desenhos, as checagens e a tinta, o trecho\nconta como um vão (ver :meth:`Pavimento.vaos`)."
+      },
       "Escada": {
         "properties": {
           "id": {
@@ -6492,6 +6581,27 @@
             },
             "type": "array",
             "title": "Guarda Corpo",
+            "default": []
+          },
+          "linhas": {
+            "items": {
+              "items": {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Linhas",
             "default": []
           }
         },
@@ -7585,6 +7695,7 @@
             "enum": [
               "giro",
               "correr",
+              "correr_central",
               "camarao",
               "embutida",
               "pivotante"
@@ -7597,7 +7708,8 @@
               "lisa",
               "almofadada",
               "vidro",
-              "veneziana"
+              "veneziana",
+              "temperado"
             ],
             "title": "Estilo",
             "default": "lisa"
@@ -9031,11 +9143,15 @@
                 },
                 {
                   "$ref": "#/components/schemas/Escada"
+                },
+                {
+                  "$ref": "#/components/schemas/Envidracamento"
                 }
               ],
               "discriminator": {
                 "propertyName": "tipo",
                 "mapping": {
+                  "envidracamento": "#/components/schemas/Envidracamento",
                   "escada": "#/components/schemas/Escada",
                   "laje": "#/components/schemas/Laje",
                   "pilar": "#/components/schemas/Pilar",
@@ -9580,6 +9696,7 @@
             "enum": [
               "giro",
               "correr",
+              "correr_central",
               "camarao",
               "embutida",
               "pivotante"
@@ -9634,7 +9751,8 @@
                   "lisa",
                   "almofadada",
                   "vidro",
-                  "veneziana"
+                  "veneziana",
+                  "temperado"
                 ]
               },
               {
@@ -9642,7 +9760,7 @@
               }
             ],
             "title": "Estilo",
-            "description": "Acabamento da folha (só visual); sem valor = lisa."
+            "description": "Acabamento da folha (só visual): ``vidro`` é a folha com visor; ``temperado``, a folha toda de vidro. Sem valor = lisa."
           },
           "modelo": {
             "anyOf": [

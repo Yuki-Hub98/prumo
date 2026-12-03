@@ -530,7 +530,7 @@ function NovaAbertura({
               tipo === "porta"
                 ? { ...comum, ...extras, tipo, de: lados[0], para: lados[1], folha, ...(estilo !== "lisa" ? { estilo } : {}),
                     ...(temSentido(folha) ? { abre_para: abrePara } : {}),
-                    ...(folha !== "correr" ? { dobradica: "inicio" as const } : {}) } // prettier-ignore
+                    ...(!deCorrer(folha) ? { dobradica: "inicio" as const } : {}) } // prettier-ignore
                 : { ...comum, guarnicao: extras.guarnicao, tipo, peitoril: m.peitoril!, abertura, folhas, veneziana };
             fazer(
               (versao) => ou(api.POST("/projetos/{codigo}/pavimentos/{pavimento}/aberturas", { params: { path: base, query: { versao } }, body: corpo })),
@@ -595,11 +595,13 @@ function SalvarModeloAbertura({ codigo, pavimento, abertura, tipo }: { codigo: s
 }
 
 type CatAberturas = ReturnType<typeof useCatalogoAberturas>["data"];
-type Folha = "giro" | "correr" | "camarao" | "embutida" | "pivotante";
+type Folha = "giro" | "correr" | "correr_central" | "camarao" | "embutida" | "pivotante";
+/** De correr (para um lado ou abrindo no meio): sem dobradiça nem sentido. */
+const deCorrer = (f: string | null | undefined) => f === "correr" || f === "correr_central";
 
 /** Folhas que giram para um dos cômodos (precisam de "abre para"); correr e embutida não. */
 const temSentido = (f: Folha) => f === "giro" || f === "camarao" || f === "pivotante";
-type Estilo = "lisa" | "almofadada" | "vidro" | "veneziana";
+type Estilo = "lisa" | "almofadada" | "vidro" | "veneziana" | "temperado";
 type TipoJanela = "correr" | "basculante" | "maxim_ar" | "abrir" | "fixa";
 
 /** Folha (giro / correr / camarão / embutida / pivotante) e estilo da porta. */
@@ -790,7 +792,7 @@ function PainelAbertura({ id, pav, unidade, base, fazer, ocupado, aoItem }: Ctx 
               // giro/camarão/pivotante precisam de sentido; embutida só do lado; correr de nenhum
               if (temSentido(f) && !a.abre_para) mudou.abre_para = a.para;
               if (!temSentido(f) && a.abre_para) mudou.abre_para = null;
-              if (f !== "correr" && !a.dobradica) mudou.dobradica = "inicio";
+              if (!deCorrer(f) && !a.dobradica) mudou.dobradica = "inicio";
             }
             if (e !== (a.estilo ?? "lisa")) mudou.estilo = e === "lisa" ? null : e;
             if (Object.keys(mudou).length) alterar({ ...mudou, modelo: null });
@@ -810,7 +812,7 @@ function PainelAbertura({ id, pav, unidade, base, fazer, ocupado, aoItem }: Ctx 
       )}
       <CampoMedida rotulo="Guarnição" medida={a.guarnicao} unidade={unidade} ocupado={ocupado} aoSalvar={(m) => alterar({ guarnicao: m.valor ? m : null })} />
       {a.modelo && <p className="text-xs text-tinta-suave">Modelo: {[...(cat?.portas ?? []), ...(cat?.janelas ?? [])].find((x) => x.id === a.modelo)?.nome ?? a.modelo}</p>}
-      {a.tipo === "porta" && a.folha !== "correr" && (
+      {a.tipo === "porta" && !deCorrer(a.folha) && (
         <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
           {temSentido((a.folha ?? "giro") as Folha) && (
             <>

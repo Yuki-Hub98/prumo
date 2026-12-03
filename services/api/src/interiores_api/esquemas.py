@@ -18,6 +18,7 @@ from interiores_core.modelo import (
     Construcao,
     CoresVariacao,
     DadosComodo,
+    Envidracamento,
     Escada,
     Id,
     Janela,
@@ -517,7 +518,9 @@ class MoverMovel(_Esquema):
 
 
 NovaAbertura = Porta | Janela
-NovaEstrutura = Annotated[Pilar | Viga | Laje | Escada, Field(discriminator="tipo")]
+NovaEstrutura = Annotated[
+    Pilar | Viga | Laje | Escada | Envidracamento, Field(discriminator="tipo")
+]
 
 __all__ = [
     "AberturaDeModelo",

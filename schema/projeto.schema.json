@@ -73,6 +73,93 @@
       "title": "Comodo",
       "type": "object"
     },
+    "Envidracamento": {
+      "additionalProperties": false,
+      "description": "Envidraçamento retrátil (varanda/sacada de vidro) num trecho de parede.\n\nDo trecho some a parede: embaixo fica o guarda-corpo (de vidro, de alvenaria — a mureta —\nou nenhum, e aí o vidro vai do piso) e dele até o alto da parede, folhas de vidro que\ncorrem num trilho e recolhem num canto. Para os desenhos, as checagens e a tinta, o trecho\nconta como um vão (ver :meth:`Pavimento.vaos`).",
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "pattern": "^[a-z0-9][a-z0-9_-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "tipo": {
+          "const": "envidracamento",
+          "title": "Tipo",
+          "type": "string"
+        },
+        "parede": {
+          "title": "Parede",
+          "type": "string"
+        },
+        "distancia_inicio": {
+          "$ref": "#/$defs/Medida",
+          "description": "Do início da parede até o envidraçamento."
+        },
+        "largura": {
+          "$ref": "#/$defs/Medida",
+          "description": "Comprimento do envidraçamento ao longo da parede."
+        },
+        "guarda_corpo": {
+          "default": "vidro",
+          "description": "``vidro`` (vidro fixo com corrimão/trilho em cima), ``alvenaria`` (mureta) ou ``nenhum`` (folhas desde o piso).",
+          "enum": [
+            "vidro",
+            "alvenaria",
+            "nenhum"
+          ],
+          "title": "Guarda Corpo",
+          "type": "string"
+        },
+        "altura_guarda_corpo": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Medida"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Altura do guarda-corpo (vidro ou mureta); sem valor = 1,10 m."
+        },
+        "folhas": {
+          "anyOf": [
+            {
+              "maximum": 40,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Número de folhas de vidro; sem valor = ~70 cm cada.",
+          "title": "Folhas"
+        },
+        "recolhe": {
+          "default": "inicio",
+          "description": "Para que canto as folhas correm e se empilham (no sentido da parede).",
+          "enum": [
+            "inicio",
+            "fim",
+            "ambos"
+          ],
+          "title": "Recolhe",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "tipo",
+        "parede",
+        "distancia_inicio",
+        "largura"
+      ],
+      "title": "Envidracamento",
+      "type": "object"
+    },
     "Escada": {
       "additionalProperties": false,
       "description": "Escada de alvenaria do pavimento para o de cima.\n\n``inicio`` é o meio da borda do 1º degrau (onde se começa a subir) e ``direcao`` o\nsentido da subida em graus (0 = +x, 90 = +y). No caracol/leque, ``inicio`` é o centro e\n``direcao`` o ângulo do 1º degrau. Degraus, espelho e piso saem da conta\n(:mod:`interiores_core.escadas`); a laje do pavimento ganha o furo sozinha.",
@@ -617,6 +704,7 @@
           "items": {
             "discriminator": {
               "mapping": {
+                "envidracamento": "#/$defs/Envidracamento",
                 "escada": "#/$defs/Escada",
                 "laje": "#/$defs/Laje",
                 "pilar": "#/$defs/Pilar",
@@ -636,6 +724,9 @@
               },
               {
                 "$ref": "#/$defs/Escada"
+              },
+              {
+                "$ref": "#/$defs/Envidracamento"
               }
             ]
           },
@@ -863,6 +954,7 @@
           "enum": [
             "giro",
             "correr",
+            "correr_central",
             "camarao",
             "embutida",
             "pivotante"
@@ -919,7 +1011,8 @@
                 "lisa",
                 "almofadada",
                 "vidro",
-                "veneziana"
+                "veneziana",
+                "temperado"
               ],
               "type": "string"
             },
@@ -928,7 +1021,7 @@
             }
           ],
           "default": null,
-          "description": "Acabamento da folha (só visual); sem valor = lisa.",
+          "description": "Acabamento da folha (só visual): ``vidro`` é a folha com visor; ``temperado``, a folha toda de vidro. Sem valor = lisa.",
           "title": "Estilo"
         },
         "modelo": {

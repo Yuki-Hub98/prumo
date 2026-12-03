@@ -34,6 +34,7 @@ from interiores_core import (
     bancada,
     catalogo,
     churrasqueira,
+    envidracamento,
     escadas,
     geometria,
     planejado,
@@ -43,6 +44,7 @@ from interiores_core.carregar import ProjetoCarregado
 from interiores_core.catalogo import Simbolo
 from interiores_core.modelo import (
     Comodo,
+    Envidracamento,
     Escada,
     Janela,
     Laje,
@@ -56,7 +58,7 @@ from interiores_core.modelo import (
 from interiores_core.partes import ALTURA_MIN_CAIXA, CORPO, eh_cooktop, parte_da_peca
 from interiores_render import arredores, decoracao
 
-VERSAO_CENA = 26
+VERSAO_CENA = 27
 GUARDA_CORPO = 40
 """Largura do corrimão do guarda-corpo (mm)."""
 CORRIMAO = 50
@@ -78,6 +80,7 @@ CORES_PADRAO = {
     "sombra": "#2B2622",
     "metal": "#8A8D91",
     "caixilho": "#ECECEA",
+    "aluminio": "#B9BDC2",
     "pedra": "#E3DDD2",
     "luminaria": "#FFF6E8",
     "piso_frio": "#D6D1C8",
@@ -327,6 +330,8 @@ class _Cena:
         self.ocupado: BaseGeometry = Polygon()
         """Corpo das paredes já construídas (sem faces sobrepostas nas quinas)."""
         self.paredes_feitas: set[str] = set()
+        self.portas_feitas: set[str] = set()
+        """Portas de correr que abrem no meio já desenhadas (as folhas saem uma vez só)."""
         self.pecas_parede: dict[str, _PecasParede] = {}
         """Paredes já construídas: no pavimento, a parede entre dois cômodos sai uma vez."""
         self._marca: dict[str, str] = {}
@@ -556,7 +561,7 @@ class _Cena:
         teto = self.material("teto", self.cores["teto"])
         oculto = self._oculto_teto
         for e in self.pav.estrutura:
-            if isinstance(e, Pilar | Escada):
+            if isinstance(e, Pilar | Escada | Envidracamento):
                 continue
             g: BaseGeometry | None = geometria.poligono_estrutura(self.pav, e)
             if g is None:
@@ -605,7 +610,7 @@ class _Cena:
             u, n = geometria.direcao(parede)
             meia = parede.espessura.valor / 2 + 1
             vaos: list[tuple[Polygon, Porta | Janela]] = []
-            for ab in self.pav.aberturas:
+            for ab in self.pav.vaos():  # envidraçamento também abre a parede
                 if ab.parede != pid:
                     continue
                 d0, larg = ab.distancia_inicio.valor, ab.largura.valor
@@ -640,6 +645,10 @@ class _Cena:
         """Peças de um vão: peitoril, vidro e caixilho (janela) ou folha e batente (porta),
         e a verga em cima."""
         vao_aqui = vao.intersection(corpo)
+        env = self.pav.envidracamento(ab.id)
+        if env is not None:
+            self.envidracamento(env, parede, vao_aqui, mat, mat_vidro)
+            return
         if isinstance(ab, Janela):
             pe, topo = float(ab.peitoril.valor), float(ab.peitoril.valor + ab.altura.valor)
             for pol in _poligonos(vao_aqui):
@@ -656,6 +665,53 @@ class _Cena:
             self.guarnicao(ab, parede, 0.0, topo)
         for pol in _poligonos(vao_aqui):
             self.prisma(f"verga-{ab.id}", pol, topo, altura, mat)
+
+    def envidracamento(
+        self, e: Envidracamento, parede: Any, vao_aqui: BaseGeometry, mat: str, mat_vidro: str
+    ) -> None:
+        """Varanda de vidro no trecho: guarda-corpo (vidro fixo com perfil embaixo e o
+        corrimão/trilho em cima, ou a mureta), as folhas retráteis fechadas no eixo (vidro
+        sem caixilho, perfil fino embaixo e em cima) e o trilho de cima, no alto da parede."""
+        alu = self.material("aluminio", CORES_PADRAO["aluminio"], rugosidade=0.3, metal=True)
+        topo = float(parede.altura.valor) if parede.altura else float(self.pe)
+        d0, larg = float(e.distancia_inicio.valor) + 2, float(e.largura.valor) - 4
+        meio = d0 + larg / 2
+        h = float(e.altura_base)
+        vidro = envidracamento.VIDRO
+        if e.guarda_corpo == "alvenaria":
+            for pol in _poligonos(vao_aqui):
+                self.prisma(f"mureta-{e.id}", pol, 0, h, mat)
+            base = h
+        elif e.guarda_corpo == "vidro":
+            self._no_vao(parede, meio, 0, 15, (larg, 40, 30), f"perfil-{e.id}-base", alu, 3)
+            self._no_vao(
+                parede, meio, 0, (30 + h - 25) / 2, (larg - 2, vidro, h - 55),
+                f"guarda-corpo-{e.id}-vidro", mat_vidro,
+            )  # fmt: skip
+            base = h - 25
+        else:
+            base = 0.0
+        # trilho de baixo das folhas (no guarda-corpo de vidro, é o corrimão)
+        alto_trilho = 50.0 if e.guarda_corpo == "vidro" else 30.0
+        self._no_vao(
+            parede, meio, 0, base + alto_trilho / 2, (larg, 60, alto_trilho),
+            f"perfil-{e.id}-trilho", alu, 4,
+        )  # fmt: skip
+        z0, z1 = base + alto_trilho + 4, topo - 44
+        self._no_vao(parede, meio, 0, topo - 20, (larg, 50, 40), f"perfil-{e.id}-topo", alu, 3)
+        if z1 - z0 < 100:
+            return
+        for i, (a, b) in enumerate(envidracamento.folhas(e)):
+            x0, x1 = d0 + a + 2, d0 + min(b, larg) - 2
+            self._no_vao(
+                parede, (x0 + x1) / 2, 0, (z0 + z1) / 2, (x1 - x0, vidro, z1 - z0),
+                f"folha-{e.id}-{i}", mat_vidro,
+            )  # fmt: skip
+            for nome, z in (("b", z0 + 12), ("t", z1 - 12)):  # perfil fino onde ela corre
+                self._no_vao(
+                    parede, (x0 + x1) / 2, 0, z, (x1 - x0, vidro + 8, 24),
+                    f"folha-{e.id}-{i}-{nome}", alu, 2,
+                )  # fmt: skip
 
     def cortar_paredes_da_frente(self, camera: dict[str, Any], outras: list[str]) -> None:
         """Vista de cima (oblíqua, de um canto): as paredes do lado da câmera escondem o que
@@ -827,7 +883,13 @@ class _Cena:
     def porta(self, porta: Porta, parede: Any) -> None:
         """Folha aberta a 90° para dentro do cômodo (portas que abrem para fora não aparecem).
         Camarão: as duas folhas dobradas em "V" junto da dobradiça. Pivotante: a folha a 90°
-        no eixo, atravessando a parede. Embutida e de correr: a folha fica fora de vista."""
+        no eixo, atravessando a parede. Embutida e de correr: a folha fica fora de vista. De
+        correr que abre no meio: as duas folhas fechadas, por cima da parede."""
+        if porta.folha == "correr_central":
+            if porta.id not in self.portas_feitas:
+                self.portas_feitas.add(porta.id)
+                self.porta_correr_central(porta, parede)
+            return
         if porta.folha not in ("giro", "camarao", "pivotante") or porta.abre_para != self.comodo.id:
             return
         if porta.folha == "camarao":
@@ -859,6 +921,39 @@ class _Cena:
             px, py = hx - vy * 32 * lado, hy + vx * 32 * lado
             self.caixa(f"macaneta-{porta.id}-{lado}", (px, py, 1050), (120, 25, 22), ang, metal, 8)
 
+    def porta_correr_central(self, porta: Porta, parede: Any) -> None:
+        """Duas folhas fechadas, encontrando-se no meio do vão, a 2,5 cm da face da parede do
+        lado de ``abre_para`` (sem ele, do ``de``); trilho em cima, por toda a corrida delas
+        (o vão e meia largura para cada lado), e puxadores no encontro."""
+        lado = porta.abre_para or porta.de
+        s_parede = 1 if parede.lado_a == self.comodo.id else -1
+        s_lado = 1 if parede.lado_a == lado else -1
+        # ``_no_vao`` mede para o lado deste cômodo; a folha fica do lado ``lado``
+        dentro = s_parede * s_lado * (parede.espessura.valor / 2 + 25)
+        d0, larg = float(porta.distancia_inicio.valor), float(porta.largura.valor)
+        alt = float(porta.altura.valor)
+        folha = larg / 2 + 20  # cobre 2 cm do batente de cada lado
+        mat = self.material("porta", CORES_PADRAO["porta"], rugosidade=0.5)
+        u, n = geometria.direcao(parede)
+        ang = math.degrees(math.atan2(u[1], u[0]))
+        alu = self.material("aluminio", CORES_PADRAO["aluminio"], rugosidade=0.3, metal=True)
+        metal = self.material("metal", CORES_PADRAO["metal"], rugosidade=0.3, metal=True)
+        for i, x in enumerate((d0 - 20 + folha / 2, d0 + larg + 20 - folha / 2)):
+            px = parede.inicio[0] + u[0] * x + n[0] * s_parede * dentro
+            py = parede.inicio[1] + u[1] * x + n[1] * s_parede * dentro
+            self.folha_porta(porta, (px, py), ang, folha, alt, mat, f"porta-{porta.id}-{i}")
+            # puxador vertical perto do encontro das folhas, dos dois lados do vidro
+            borda = x + (folha / 2 - 70) * (1 if i == 0 else -1)
+            for k in (1, -1):
+                self._no_vao(
+                    parede, borda, dentro + k * 30, 1050, (25, 25, 600),
+                    f"puxador-{porta.id}-{i}-{k}", metal, 8,
+                )  # fmt: skip
+        self._no_vao(
+            parede, d0 + larg / 2, dentro, alt + 35, (2 * larg + 40, 60, 70),
+            f"trilho-{porta.id}", alu, 4,
+        )  # fmt: skip
+
     def folha_porta(
         self, porta: Porta, meio: tuple[float, float], ang: float, larg: float, alt: float,
         mat: str, nome: str | None = None,
@@ -875,6 +970,10 @@ class _Cena:
         def em(ao_longo: float) -> tuple[float, float]:
             return mx + ux * ao_longo, my + uy * ao_longo
 
+        if estilo == "temperado":  # toda de vidro, sem caixilho
+            vidro = self.material("vidro", CORES_PADRAO["vidro"], vidro=True)
+            self.caixa(nome, (mx, my, alt / 2 + 5), (larg, 10, alt - 10), ang, vidro)
+            return
         if estilo != "vidro":
             self.caixa(nome, (mx, my, alt / 2), (larg, 35, alt), ang, mat, 3)
         m = min(120.0, larg * 0.15)
@@ -1401,7 +1500,7 @@ class _Cena:
     def direcao_sol(self) -> list[float]:
         """Sol entrando pela (primeira) janela do cômodo, a ~35° de altura; sem janela,
         uma direção fixa."""
-        for ab in self.pav.aberturas:
+        for ab in self.pav.vaos():
             parede = self.pav.parede(ab.parede)
             if isinstance(ab, Janela) and parede is not None and ab.parede in self.comodo.paredes:
                 _, n = geometria.direcao(parede)
@@ -2422,6 +2521,7 @@ def montar_cena_pavimento(
     materiais: dict[str, dict[str, Any]] = {}
     ocupado: BaseGeometry = Polygon()
     feitas: set[str] = set()
+    portas_feitas: set[str] = set()
     luzes: list[dict[str, Any]] = []
     cenas: list[_Cena] = []
     for comodo in pav.comodos:
@@ -2430,6 +2530,7 @@ def montar_cena_pavimento(
         cena.prismas, cena.caixas, cena.materiais = prismas, caixas, materiais
         cena.malhas = malhas
         cena.ocupado, cena.paredes_feitas = ocupado, feitas
+        cena.portas_feitas = portas_feitas
         cena.piso_teto()
         if not cenas:
             cena.pilares()  # uma vez só, para o pavimento inteiro

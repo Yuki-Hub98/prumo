@@ -297,6 +297,13 @@ def mover_vertice(projeto: Projeto, pavimento: str, de: Ponto, para: Ponto) -> E
     return _aplicar(projeto, mudar)
 
 
+def _vaos(pav: Dados) -> list[Dados]:
+    """Aberturas e envidraçamentos (esses ficam na estrutura): tudo preso a um trecho de
+    parede por ``parede`` + ``distancia_inicio`` + ``largura``."""
+    envs = [e for e in pav.get("estrutura", []) if e.get("tipo") == "envidracamento"]
+    return [*pav["aberturas"], *envs]
+
+
 def id_livre(usados: set[str], prefixo: str) -> str:
     """Primeiro ``<prefixo><n>`` livre, de 1 em diante (ex.: ``p`` → ``p8``)."""
     n = 1
@@ -324,7 +331,7 @@ def dividir_parede(
         nid = novo_id or id_livre({q["id"] for q in pav["paredes"]}, "p")
         corte = _no_eixo(p, distancia)
         segunda = {**copy.deepcopy(p), "id": nid, "inicio": corte}
-        for a in pav["aberturas"]:
+        for a in _vaos(pav):
             if a["parede"] != id_:
                 continue
             ini, larg = a["distancia_inicio"]["valor"], a["largura"]["valor"]
@@ -346,14 +353,14 @@ def dividir_parede(
 
 
 def remover_parede(projeto: Projeto, pavimento: str, id_: str, cascata: bool = False) -> Edicao:
-    """Remove a parede. Se ela tiver aberturas, cômodos ou instalações presas, só
-    remove com ``cascata=True`` (apaga as aberturas, tira a parede dos cômodos e
-    solta as instalações)."""
+    """Remove a parede. Se ela tiver aberturas (ou envidraçamento), cômodos ou instalações
+    presas, só remove com ``cascata=True`` (apaga as aberturas e o envidraçamento, tira a
+    parede dos cômodos e solta as instalações)."""
 
     def mudar(d: Dados) -> None:
         pav = _pav(d, pavimento)
         _item(pav["paredes"], id_, "parede")
-        aberturas = [a["id"] for a in pav["aberturas"] if a["parede"] == id_]
+        aberturas = [a["id"] for a in _vaos(pav) if a["parede"] == id_]
         comodos = [c["id"] for c in pav["comodos"] if id_ in c["paredes"]]
         instalacoes = [i for i in pav["instalacoes"] if i.get("parede") == id_]
         if not cascata and (aberturas or comodos or instalacoes):
@@ -368,6 +375,11 @@ def remover_parede(projeto: Projeto, pavimento: str, id_: str, cascata: bool = F
             )
         pav["paredes"] = [p for p in pav["paredes"] if p["id"] != id_]
         pav["aberturas"] = [a for a in pav["aberturas"] if a["parede"] != id_]
+        pav["estrutura"] = [
+            e
+            for e in pav.get("estrutura", [])
+            if not (e.get("tipo") == "envidracamento" and e["parede"] == id_)
+        ]
         for c in pav["comodos"]:
             c["paredes"] = [x for x in c["paredes"] if x != id_]
         for i in instalacoes:
@@ -435,6 +447,10 @@ CAMPOS_ESTRUTURA = {
     "escada": {
         "forma", "inicio", "direcao", "largura", "gira", "degraus_primeiro_lance", "desnivel",
         "piso", "guarda_corpo",
+    },
+    "envidracamento": {
+        "parede", "distancia_inicio", "largura", "guarda_corpo", "altura_guarda_corpo", "folhas",
+        "recolhe",
     },
 }  # fmt: skip
 

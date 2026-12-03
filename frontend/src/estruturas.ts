@@ -1,4 +1,5 @@
-/** Aba Estruturas: pilares, vigas e lajes do andar (o que se manda para a API).
+/** Aba Estruturas: pilares, vigas, lajes, escadas e envidraçamentos do andar (o que se manda
+ * para a API).
  *
  * Tamanho que ninguém mediu entra como chute ("estimada") com a obs dizendo de onde veio;
  * a pessoa ajusta depois (Medi / Quero assim / Chute).
@@ -10,12 +11,32 @@ export type Pilar = Esquemas["Pilar"];
 export type Viga = Esquemas["Viga"];
 export type Laje = Esquemas["Laje"];
 export type Escada = Esquemas["Escada"];
-export type Elemento = Pilar | Viga | Laje | Escada;
+export type Envidracamento = Esquemas["Envidracamento"];
+export type Elemento = Pilar | Viga | Laje | Escada | Envidracamento;
 type Pt = [number, number];
 
 const chute = (valor: number, obs: string) => ({ valor, origem: "estimada" as const, obs: `estimada: ${obs}` });
 
-export const NOMES: Record<Elemento["tipo"], string> = { laje: "Laje", escada: "Escada", viga: "Viga", pilar: "Pilar" };
+export const NOMES: Record<Elemento["tipo"], string> = {
+  laje: "Laje",
+  escada: "Escada",
+  envidracamento: "Envidraçamento",
+  viga: "Viga",
+  pilar: "Pilar",
+};
+export const GUARDAS: Record<NonNullable<Envidracamento["guarda_corpo"]>, string> = {
+  vidro: "De vidro, com corrimão",
+  alvenaria: "Mureta de alvenaria",
+  nenhum: "Nenhum (vidro desde o piso)",
+};
+export const RECOLHE: Record<NonNullable<Envidracamento["recolhe"]>, string> = {
+  inicio: "No início da parede",
+  fim: "No fim da parede",
+  ambos: "Metade para cada lado",
+};
+/** Largura de folha que o automático procura (igual ao core). */
+export const FOLHA_AUTO = 700;
+export const folhasAuto = (largura: number) => Math.max(1, Math.round(largura / FOLHA_AUTO));
 export const FORMAS: Record<NonNullable<Escada["forma"]>, string> = {
   reta: "Reta",
   L: "Em L (com patamar)",
@@ -64,6 +85,25 @@ export function novaEscada(id: string, inicio: Pt, forma: NonNullable<Escada["fo
     direcao: 0,
     largura: chute(900, "largura comum de escada de casa"),
   };
+}
+
+/** Trecho da parede inteira, de face a face (meia espessura em cada ponta, como chute). */
+export function paredeToda(parede: { eixo: readonly (readonly number[])[]; espessura: number }) {
+  const [a, b] = parede.eixo;
+  const tam = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]));
+  const borda = Math.round(parede.espessura / 2);
+  return {
+    distancia_inicio: chute(borda, "da face da parede do canto (meia espessura)"),
+    largura: chute(Math.max(tam - 2 * borda, 100), "a parede inteira, de face a face"),
+  };
+}
+
+/** Envidraçamento (varanda de vidro) na parede inteira, com guarda-corpo de vidro de 1,10 m. */
+export function novoEnvidracamento(
+  id: string,
+  parede: { id: string; eixo: readonly (readonly number[])[]; espessura: number },
+): Envidracamento {
+  return { id, tipo: "envidracamento", parede: parede.id, ...paredeToda(parede), guarda_corpo: "vidro", recolhe: "inicio" };
 }
 
 /** Gira a subida 90° no sentido anti-horário. */
@@ -118,9 +158,9 @@ export function furoNoCentro(centro: Pt, largura = 1000, comprimento = 2500): Pt
   return retanguloParaFuro({ x: r(centro[0] - largura / 2), y: r(centro[1] - comprimento / 2), largura, comprimento });
 }
 
-/** Lista na ordem da aba: lajes, escadas, vigas e pilares. */
+/** Lista na ordem da aba: lajes, escadas, envidraçamentos, vigas e pilares. */
 export function ordenar<T extends { tipo: string; id: string }>(itens: T[]): T[] {
-  const ordem = { laje: 0, escada: 1, viga: 2, pilar: 3 } as Record<string, number>;
+  const ordem = { laje: 0, escada: 1, envidracamento: 2, viga: 3, pilar: 4 } as Record<string, number>;
   return [...itens].sort((a, b) => (ordem[a.tipo] ?? 9) - (ordem[b.tipo] ?? 9) || a.id.localeCompare(b.id));
 }
 

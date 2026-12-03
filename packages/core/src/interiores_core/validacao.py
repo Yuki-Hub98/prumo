@@ -122,7 +122,7 @@ class _Validador:
     def pavimento(self, pav: Pavimento) -> None:
         for nome, ids in (
             ("parede", [p.id for p in pav.paredes]),
-            ("abertura", [a.id for a in pav.aberturas]),
+            ("abertura", [a.id for a in pav.vaos()]),  # envidraçamento também é vão
             ("estrutura", [e.id for e in pav.estrutura]),
             ("instalação", [i.id for i in pav.instalacoes]),
         ):
@@ -319,7 +319,7 @@ class _Validador:
 
     def aberturas(self, pav: Pavimento) -> None:
         por_parede: dict[str, list[tuple[int, int, str]]] = {}
-        for ab in pav.aberturas:
+        for ab in pav.vaos():
             onde = {"pavimento": pav.id, "elemento": ab.id}
             p = pav.parede(ab.parede)
             if p is None:
@@ -378,6 +378,8 @@ class _Validador:
             )
         if porta.folha == "embutida":
             self.embutida(pav, porta, parede, onde)
+        if porta.folha == "correr_central":
+            self.correr_central(pav, porta, parede, onde)
         if porta.folha == "pivotante" and porta.pivo and porta.pivo.valor > porta.largura.valor / 2:
             self.add(
                 Severidade.AVISO,
@@ -403,6 +405,31 @@ class _Validador:
                     **onde,
                 )
 
+    def correr_central(
+        self, pav: Pavimento, porta: Porta, parede: Parede, onde: dict[str, Any]
+    ) -> None:
+        """As duas folhas abrem uma para cada lado: cada uma corre meia largura por cima da
+        parede, que precisa estar lá (sem fim de parede nem outro vão no caminho)."""
+        d0 = porta.distancia_inicio.valor
+        d1 = d0 + porta.largura.valor
+        antes, depois = 0.0, geometria.comprimento(parede)
+        for outra in pav.vaos():
+            if outra.id == porta.id or outra.parede != parede.id:
+                continue
+            o0 = outra.distancia_inicio.valor
+            o1 = o0 + outra.largura.valor
+            if o1 <= d0:
+                antes = max(antes, o1)
+            elif o0 >= d1:
+                depois = min(depois, o0)
+        folha = porta.largura.valor / 2
+        for lado, livre in (("início", d0 - antes), ("fim", depois - d1)):
+            if livre < folha - 10:
+                self.add(Severidade.AVISO, "porta_correr_sem_parede",
+                         f"porta de correr que abre no meio: a folha do lado do {lado} corre "
+                         f"{folha:.0f} mm por cima da parede, mas só há {max(livre, 0):.0f} mm",
+                         **onde)  # fmt: skip
+
     def embutida(self, pav: Pavimento, porta: Porta, parede: Parede, onde: dict[str, Any]) -> None:
         """A folha embutida precisa de parede livre ao lado do vão: sem fim de parede, sem
         outra abertura e (aviso) sem tomada ou cano embutido no caminho dela."""
@@ -414,7 +441,7 @@ class _Validador:
                      "porta embutida: a parede acaba antes de a folha entrar toda "
                      f"({porta.largura.valor} mm para o lado do {porta.dobradica or 'inicio'})",
                      **onde)  # fmt: skip
-        for outra in pav.aberturas:
+        for outra in pav.vaos():
             if outra.id == porta.id or outra.parede != parede.id:
                 continue
             d0, d1 = (
@@ -457,6 +484,7 @@ class _Validador:
                         **onde,
                     )
                 self.lado_da_instalacao(pav, inst, onde)
+                self.instalacao_no_vao(pav, inst, onde)
             limite = self.pe_direito_em(pav, inst)
             if inst.altura.valor > limite:
                 self.add(
@@ -465,6 +493,31 @@ class _Validador:
                     f"altura {inst.altura.valor} mm acima do pé-direito ({limite} mm)",
                     **onde,
                 )
+
+    def instalacao_no_vao(
+        self, pav: Pavimento, inst: PontoInstalacao, onde: dict[str, Any]
+    ) -> None:
+        """Ponto numa parede, mas no trecho e na altura de um vão (porta, janela ou
+        envidraçamento): ali não há parede para ele."""
+        parede = pav.parede(inst.parede) if inst.parede else None
+        if parede is None or geometria.comprimento(parede) == 0:
+            return
+        u, _ = geometria.direcao(parede)
+        ao_longo = (inst.posicao[0] - parede.inicio[0]) * u[0] + (
+            inst.posicao[1] - parede.inicio[1]
+        ) * u[1]
+        z = inst.altura.valor
+        for ab in pav.vaos():
+            if ab.parede != parede.id:
+                continue
+            d0 = ab.distancia_inicio.valor
+            z0 = ab.peitoril.valor if isinstance(ab, Janela) else 0
+            if d0 < ao_longo < d0 + ab.largura.valor and z0 <= z <= z0 + ab.altura.valor:
+                qual = "envidraçamento" if pav.envidracamento(ab.id) else ab.tipo
+                self.add(Severidade.AVISO, "instalacao_no_vao",
+                         f"ponto a {z} mm de altura no vão do(a) {qual} '{ab.id}': ali não "
+                         "há parede", **onde)  # fmt: skip
+                return
 
     def lado_da_instalacao(
         self, pav: Pavimento, inst: PontoInstalacao, onde: dict[str, Any]

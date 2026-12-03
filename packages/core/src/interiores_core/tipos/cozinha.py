@@ -104,7 +104,7 @@ def _a_gas(fogao: Movel) -> bool:
 def _janelas(ctx: Contexto) -> list[tuple[Janela, LineString, float]]:
     """Janelas nas paredes do cômodo: (janela, trecho do vão no eixo, meia espessura)."""
     saida = []
-    for ab in ctx.pavimento.aberturas:
+    for ab in ctx.pavimento.vaos():
         if not isinstance(ab, Janela) or ab.parede not in ctx.comodo.paredes:
             continue
         parede = ctx.pavimento.parede(ab.parede)

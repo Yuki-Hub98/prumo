@@ -15,6 +15,7 @@ from interiores_core import escadas
 from interiores_core.modelo import (
     Comodo,
     ElementoEstrutural,
+    Envidracamento,
     Escada,
     Laje,
     Movel,
@@ -441,8 +442,9 @@ def contorno_pavimento(pavimento: Pavimento) -> Polygon | None:
 
 
 def poligono_estrutura(pavimento: Pavimento, e: ElementoEstrutural) -> Polygon | None:
-    """Projeção na planta: o pilar (retângulo), a viga (faixa da largura ao longo do eixo) ou
-    a laje (contorno menos os furos). ``None`` se não der para saber (laje sem paredes)."""
+    """Projeção na planta: o pilar (retângulo), a viga (faixa da largura ao longo do eixo), a
+    laje (contorno menos os furos) ou o envidraçamento (o trecho da parede). ``None`` se não
+    der para saber (laje sem paredes)."""
     if isinstance(e, Pilar):
         (x, y), w, d = e.centro, e.largura.valor / 2, e.profundidade.valor / 2
         return Polygon([(x - w, y - d), (x + w, y - d), (x + w, y + d), (x - w, y + d)])
@@ -456,6 +458,16 @@ def poligono_estrutura(pavimento: Pavimento, e: ElementoEstrutural) -> Polygon |
         for furo in [Polygon(f) for f in e.furos] + furos_de_escada(pavimento):
             resto = resto.difference(furo)
         return _maior_poligono(resto)
+    if isinstance(e, Envidracamento):  # o trecho da parede que vira vidro
+        parede = pavimento.parede(e.parede)
+        if parede is None or comprimento(parede) == 0:
+            return None
+        u, _ = direcao(parede)
+        d0, d1 = e.distancia_inicio.valor, e.distancia_inicio.valor + e.largura.valor
+        a = (parede.inicio[0] + u[0] * d0, parede.inicio[1] + u[1] * d0)
+        b = (parede.inicio[0] + u[0] * d1, parede.inicio[1] + u[1] * d1)
+        faixa = LineString([a, b]).buffer(parede.espessura.valor / 2, cap_style="flat")
+        return faixa if isinstance(faixa, Polygon) and not faixa.is_empty else None
     if e.inicio == e.fim:
         return None
     faixa = LineString([e.inicio, e.fim]).buffer(e.largura.valor / 2, cap_style="flat")

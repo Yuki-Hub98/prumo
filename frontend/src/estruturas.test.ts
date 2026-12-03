@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   fechaContorno,
+  folhasAuto,
   furoNoCentro,
   furoParaRetangulo,
   girar90,
@@ -10,6 +11,8 @@ import {
   novaEscada,
   novaLaje,
   novaViga,
+  novoEnvidracamento,
+  paredeToda,
   novoPilar,
   ordenar,
   resumoEscada,
@@ -91,5 +94,37 @@ describe("estruturas pela planta", () => {
     expect(lugarDoPilar(poligono, cantos, [], [2000, 1500])).toEqual([0, 0]);
     expect(lugarDoPilar(poligono, cantos, [[0, 0]], [2000, 1500])).toEqual([4000, 0]);
     expect(lugarDoPilar(poligono, cantos, cantos, [2000, 1500])).toEqual([2600, 1500]);
+  });
+});
+
+describe("envidraçamento", () => {
+  const parede = { id: "frente", eixo: [[0, 0], [8650, 0]] as number[][], espessura: 150 };
+
+  it("nasce ocupando a parede inteira de face a face, com guarda-corpo de vidro", () => {
+    const e = novoEnvidracamento("envidracamento-1", parede);
+    expect(e).toMatchObject({ tipo: "envidracamento", parede: "frente", guarda_corpo: "vidro", recolhe: "inicio" });
+    expect(e.distancia_inicio.valor).toBe(75);
+    expect(e.largura.valor).toBe(8500);
+    expect(e.largura.origem).toBe("estimada");
+  });
+
+  it("parede toda numa parede inclinada usa o comprimento do eixo", () => {
+    const t = paredeToda({ eixo: [[0, 0], [3000, 4000]], espessura: 100 });
+    expect(t.distancia_inicio.valor).toBe(50);
+    expect(t.largura.valor).toBe(4900);
+  });
+
+  it("folhas automáticas de ~70 cm", () => {
+    expect(folhasAuto(8500)).toBe(12);
+    expect(folhasAuto(300)).toBe(1);
+  });
+
+  it("fica depois das escadas na lista", () => {
+    const itens = [
+      { tipo: "pilar", id: "a" },
+      { tipo: "envidracamento", id: "b" },
+      { tipo: "escada", id: "c" },
+    ];
+    expect(ordenar(itens).map((x) => x.tipo)).toEqual(["escada", "envidracamento", "pilar"]);
   });
 });

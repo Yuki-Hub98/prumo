@@ -59,6 +59,7 @@ def vizinhos(cena: _Cena, carregado: ProjetoCarregado) -> list[dict[str, Any]]:
             continue
         viz.prismas, viz.caixas, viz.malhas = cena.prismas, cena.caixas, cena.malhas
         viz.ocupado, viz.paredes_feitas = cena.ocupado, cena.paredes_feitas
+        viz.portas_feitas = cena.portas_feitas  # folhas que só saem uma vez
         # materiais do vizinho com sufixo: não herdam a variação de cor do cômodo principal
         proprios: dict[str, dict[str, Any]] = {}
         viz.materiais = proprios
