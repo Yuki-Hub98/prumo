@@ -14,7 +14,7 @@ import {
   furoParaRetangulo,
   girar90,
   lugarDoPilar,
-  NOMES,
+  nomeElemento,
   novaEscada,
   novaLaje,
   novoEnvidracamento,
@@ -23,6 +23,7 @@ import {
   ordenar,
   paredeToda,
   RECOLHE,
+  EM_CIMA,
   type Retangulo,
   resumoEscada,
   retanguloParaFuro,
@@ -178,6 +179,7 @@ function PainelEnvidracamento({ e, paredes, unidade, ocupado, alterar }: {
 }) {
   const parede = paredes.find((p) => p.id === e.parede);
   const guarda = e.guarda_corpo ?? "vidro";
+  const emCima = e.em_cima ?? "retratil";
   return (
     <>
       <label className="flex items-center justify-between gap-2 py-1 text-sm">
@@ -226,6 +228,18 @@ function PainelEnvidracamento({ e, paredes, unidade, ocupado, alterar }: {
         />
       )}
       <label className="flex items-center justify-between gap-2 py-1 text-sm">
+        <span className="text-tinta-suave">Em cima</span>
+        <select className="rounded-md border text-sm" value={emCima} disabled={ocupado} onChange={(ev) => alterar({ em_cima: ev.target.value })} aria-label="em cima do guarda-corpo">
+          {Object.entries(EM_CIMA).map(([k, v]) => (
+            <option key={k} value={k}>
+              {v}
+            </option>
+          ))}
+        </select>
+      </label>
+      {emCima === "retratil" && (
+        <>
+      <label className="flex items-center justify-between gap-2 py-1 text-sm">
         <span className="text-tinta-suave">Folhas de vidro</span>
         <input
           type="number"
@@ -254,10 +268,14 @@ function PainelEnvidracamento({ e, paredes, unidade, ocupado, alterar }: {
           ))}
         </select>
       </label>
+        </>
+      )}
       <p className="mt-1 text-xs text-tinta-suave">
-        A parede some no trecho: fica o guarda-corpo e, em cima, as folhas de vidro até o teto. Na planta, as setas apontam para onde
-        elas recolhem.
+        {emCima === "aberto"
+          ? "A parede some no trecho e fica só o guarda-corpo (vidro entre montantes de alumínio, com corrimão): a sacada fica aberta em cima."
+          : "A parede some no trecho: fica o guarda-corpo e, em cima, as folhas de vidro até o teto. Na planta, as setas apontam para onde elas recolhem."}
       </p>
+      {emCima === "aberto" && guarda === "nenhum" && <p className="mt-1 text-xs text-erro">Sacada aberta sem guarda-corpo: vão livre até o piso.</p>}
     </>
   );
 }
@@ -348,7 +366,7 @@ export function PainelEstruturas({
                     onClick={() => aoSelecionar(x.id === sel ? null : x.id)}
                   >
                     <span>
-                      {NOMES[x.tipo]} <span className="text-tinta-suave">{x.id}</span>
+                      {nomeElemento(x)} <span className="text-tinta-suave">{x.id}</span>
                     </span>
                     {est && <span className="text-xs text-chute">chute</span>}
                   </button>
@@ -437,6 +455,17 @@ export function PainelEstruturas({
           >
             + Envidraçamento
           </button>
+          <button
+            className={botao}
+            disabled={editar.isPending || !paredeVidro}
+            title="Sacada aberta: só o guarda-corpo de vidro de 1,10 m (montantes e corrimão de alumínio) na parede inteira; ajuste depois"
+            onClick={() => {
+              const p = paredes.find((x) => x.id === paredeVidro);
+              if (p) criar(novoEnvidracamento(proximoId("sacada-", ids), p, "aberto"));
+            }}
+          >
+            + Sacada de vidro
+          </button>
         </div>
         {tracando && (
           <div className="mt-2 rounded-md border border-projeto bg-papel p-2 text-sm">
@@ -461,7 +490,7 @@ export function PainelEstruturas({
       {e && (
         <section className="border-b border-linha p-3">
           <h2 className={titulo}>
-            {NOMES[e.tipo]} {e.id}
+            {nomeElemento(e)} {e.id}
           </h2>
           {e.tipo === "pilar" && (
             <>

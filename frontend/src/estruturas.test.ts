@@ -12,6 +12,7 @@ import {
   novaLaje,
   novaViga,
   novoEnvidracamento,
+  nomeElemento,
   paredeToda,
   novoPilar,
   ordenar,
@@ -112,6 +113,13 @@ describe("envidraçamento", () => {
     const t = paredeToda({ eixo: [[0, 0], [3000, 4000]], espessura: 100 });
     expect(t.distancia_inicio.valor).toBe(50);
     expect(t.largura.valor).toBe(4900);
+  });
+
+  it("sacada de vidro: aberta em cima, com outro nome na lista", () => {
+    const e = novoEnvidracamento("sacada-1", parede, "aberto");
+    expect(e).toMatchObject({ em_cima: "aberto", guarda_corpo: "vidro", largura: { valor: 8500 } });
+    expect(nomeElemento(e)).toBe("Sacada de vidro");
+    expect(nomeElemento(novoEnvidracamento("envidracamento-1", parede))).toBe("Envidraçamento");
   });
 
   it("folhas automáticas de ~70 cm", () => {

@@ -450,7 +450,7 @@ CAMPOS_ESTRUTURA = {
     },
     "envidracamento": {
         "parede", "distancia_inicio", "largura", "guarda_corpo", "altura_guarda_corpo", "folhas",
-        "recolhe",
+        "recolhe", "em_cima",
     },
 }  # fmt: skip
 

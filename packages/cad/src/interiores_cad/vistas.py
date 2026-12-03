@@ -41,7 +41,7 @@ from interiores_cad.estilo import (
 )
 from interiores_cad.folha import DadosCarimbo, desenhar_folha, escolher_folha
 from interiores_cad.planta import LEGENDA, SIGLAS, Desenho
-from interiores_core import geometria
+from interiores_core import envidracamento, geometria
 from interiores_core.carregar import ProjetoCarregado
 from interiores_core.modelo import (
     Comodo,
@@ -55,7 +55,7 @@ from interiores_core.modelo import (
     TipoInstalacao,
 )
 
-VERSAO_VISTAS = f"interiores-cad {__version__} · vistas v2"
+VERSAO_VISTAS = f"interiores-cad {__version__} · vistas v3"
 DIST_ELEVACAO = 700.0
 """Distância (mm) do plano da elevação até a face da parede: o que estiver nessa
 faixa (móveis encostados) aparece."""
@@ -396,11 +396,17 @@ class _Desenhista:
 
     def envidracamento(self, e: Envidracamento, s0: float, s1: float, topo: float) -> None:
         """Folhas do envidraçamento (divisões verticais, do trilho de baixo ao de cima) e, no
-        guarda-corpo de vidro, o corrimão/trilho onde elas apoiam."""
+        guarda-corpo de vidro, os montantes e o corrimão/trilho em cima deles. Sacada aberta:
+        só o guarda-corpo."""
         cam = {"layer": "ABERTURA"}
         base = float(e.altura_base)
         if e.guarda_corpo == "vidro":
             self.ret(s0 + 40, base - 25, s1 - 40, base + 25, "ABERTURA")
+            escala = (s1 - s0) / e.largura.valor  # montantes na proporção do trecho desenhado
+            m = envidracamento.MONTANTE / 2
+            for x in envidracamento.montantes(e):
+                xs = s0 + x * escala
+                self.ret(max(s0, xs - m), 0, min(s1, xs + m), base - 25, "ABERTURA")
         n = e.n_folhas
         for i in range(1, n):
             x = s0 + (s1 - s0) * i / n

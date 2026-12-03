@@ -19,6 +19,7 @@ from shapely import LineString, Point, Polygon
 
 from interiores_core import catalogo, geometria
 from interiores_core.modelo import (
+    ALTURA_GUARDA_CORPO_PADRAO,
     EXTERNO,
     Comodo,
     DadosComodo,
@@ -318,6 +319,7 @@ class _Validador:
     # ------------------------------------------------------------ aberturas
 
     def aberturas(self, pav: Pavimento) -> None:
+        self.sacadas_abertas(pav)
         por_parede: dict[str, list[tuple[int, int, str]]] = {}
         for ab in pav.vaos():
             onde = {"pavimento": pav.id, "elemento": ab.id}
@@ -365,6 +367,22 @@ class _Validador:
                         pavimento=pav.id,
                         elemento=f"{id_a},{id_b}",
                     )
+
+    def sacadas_abertas(self, pav: Pavimento) -> None:
+        """Sacada aberta (sem vidro em cima): o guarda-corpo é a única proteção contra queda."""
+        for ab in pav.vaos():
+            e = pav.envidracamento(ab.id)
+            if e is None or e.em_cima != "aberto":
+                continue
+            onde = {"pavimento": pav.id, "elemento": e.id}
+            if e.guarda_corpo == "nenhum":
+                self.add(Severidade.AVISO, "sacada_sem_guarda_corpo",
+                         f"sacada aberta '{e.id}' sem guarda-corpo: vão livre até o piso",
+                         **onde)  # fmt: skip
+            elif e.altura_base < ALTURA_GUARDA_CORPO_PADRAO:
+                self.add(Severidade.AVISO, "guarda_corpo_baixo",
+                         f"guarda-corpo da sacada aberta '{e.id}' com {e.altura_base} mm, "
+                         f"abaixo de {ALTURA_GUARDA_CORPO_PADRAO} mm", **onde)  # fmt: skip
 
     def porta(self, pav: Pavimento, porta: Porta, parede: Parede) -> None:
         onde = {"pavimento": pav.id, "elemento": porta.id, "posicao": _meio(parede)}

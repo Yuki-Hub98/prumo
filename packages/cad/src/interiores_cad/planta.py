@@ -68,7 +68,7 @@ from interiores_core.regras import VERSAO_REGRAS, checar
 
 GUARDA_CORPO = 40
 """Espessura do guarda-corpo desenhado na planta (mm)."""
-VERSAO_GERADOR = f"interiores-cad {__version__} · planta v11 · {VERSAO_REGRAS}"
+VERSAO_GERADOR = f"interiores-cad {__version__} · planta v12 · {VERSAO_REGRAS}"
 """Entra na chave de cache das saídas: mudou o desenho, suba o ``planta vN``.
 
 Inclui a versão das regras porque as checagens são desenhadas na planta.
@@ -418,10 +418,13 @@ class _Planta:
             return
         guarda = {"vidro": "guarda-corpo de vidro", "alvenaria": "mureta", "nenhum": "do piso"}
         h = f" {e.altura_base}" if e.guarda_corpo != "nenhum" else ""
-        etiqueta = (
-            f"{e.id} envidraçamento {e.largura.valor} · {e.n_folhas} folhas · "
-            f"{guarda[e.guarda_corpo]}{h}"
-        )
+        if e.em_cima == "aberto":
+            etiqueta = f"{e.id} sacada aberta {e.largura.valor} · {guarda[e.guarda_corpo]}{h}"
+        else:
+            etiqueta = (
+                f"{e.id} envidraçamento {e.largura.valor} · {e.n_folhas} folhas · "
+                f"{guarda[e.guarda_corpo]}{h}"
+            )
         lado = -self.lado_do_comodo(parede)
         meio = t.em(t.comprimento / 2, lado * (t.meia + self.mm(3.5)))
         self.texto(etiqueta, meio, Texto.ABERTURA, "ABERTURA", _angulo_legivel(t.u))

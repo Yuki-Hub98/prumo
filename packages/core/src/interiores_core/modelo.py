@@ -204,17 +204,21 @@ class Escada(_Modelo):
 
 ALTURA_GUARDA_CORPO_PADRAO = 1100
 """mm: guarda-corpo de varanda/sacada (NBR 14718: no mínimo 1,10 m)."""
+LARGURA_PAINEL_GUARDA_CORPO = 1200
+"""mm: painel do guarda-corpo de vidro entre dois montantes."""
 LARGURA_FOLHA_ENVIDRACAMENTO = 700
 """mm: largura de folha que o envidraçamento procura quando o número de folhas é automático."""
 
 
 class Envidracamento(_Modelo):
-    """Envidraçamento retrátil (varanda/sacada de vidro) num trecho de parede.
+    """Varanda/sacada de vidro num trecho de parede.
 
-    Do trecho some a parede: embaixo fica o guarda-corpo (de vidro, de alvenaria — a mureta —
-    ou nenhum, e aí o vidro vai do piso) e dele até o alto da parede, folhas de vidro que
-    correm num trilho e recolhem num canto. Para os desenhos, as checagens e a tinta, o trecho
-    conta como um vão (ver :meth:`Pavimento.vaos`).
+    Do trecho some a parede: embaixo fica o guarda-corpo (de vidro, com montantes e corrimão
+    de alumínio, de alvenaria — a mureta — ou nenhum) e, em cima, ou folhas de vidro
+    retráteis até o alto da parede, que correm num trilho e recolhem num canto
+    (``em_cima="retratil"``), ou nada: a sacada aberta, só com o guarda-corpo
+    (``em_cima="aberto"``). Para os desenhos, as checagens e a tinta, o trecho conta como um
+    vão (ver :meth:`Pavimento.vaos`).
     """
 
     id: Id
@@ -237,6 +241,11 @@ class Envidracamento(_Modelo):
         "inicio",
         description="Para que canto as folhas correm e se empilham (no sentido da parede).",
     )
+    em_cima: Literal["retratil", "aberto"] = Field(
+        "retratil",
+        description="Acima do guarda-corpo: ``retratil`` (folhas de vidro até o alto da "
+        "parede) ou ``aberto`` (sacada aberta, só o guarda-corpo).",
+    )
 
     @property
     def altura_base(self) -> int:
@@ -251,7 +260,15 @@ class Envidracamento(_Modelo):
 
     @property
     def n_folhas(self) -> int:
+        """Folhas retráteis (0 na sacada aberta)."""
+        if self.em_cima == "aberto":
+            return 0
         return self.folhas or max(1, round(self.largura.valor / LARGURA_FOLHA_ENVIDRACAMENTO))
+
+    @property
+    def n_paineis_guarda_corpo(self) -> int:
+        """Painéis do guarda-corpo de vidro, entre montantes (~1,20 m cada)."""
+        return max(1, round(self.largura.valor / LARGURA_PAINEL_GUARDA_CORPO))
 
 
 ElementoEstrutural = Annotated[

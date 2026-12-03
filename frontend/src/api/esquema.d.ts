@@ -1843,12 +1843,14 @@ export interface components {
         };
         /**
          * Envidracamento
-         * @description Envidraçamento retrátil (varanda/sacada de vidro) num trecho de parede.
+         * @description Varanda/sacada de vidro num trecho de parede.
          *
-         *     Do trecho some a parede: embaixo fica o guarda-corpo (de vidro, de alvenaria — a mureta —
-         *     ou nenhum, e aí o vidro vai do piso) e dele até o alto da parede, folhas de vidro que
-         *     correm num trilho e recolhem num canto. Para os desenhos, as checagens e a tinta, o trecho
-         *     conta como um vão (ver :meth:`Pavimento.vaos`).
+         *     Do trecho some a parede: embaixo fica o guarda-corpo (de vidro, com montantes e corrimão
+         *     de alumínio, de alvenaria — a mureta — ou nenhum) e, em cima, ou folhas de vidro
+         *     retráteis até o alto da parede, que correm num trilho e recolhem num canto
+         *     (``em_cima="retratil"``), ou nada: a sacada aberta, só com o guarda-corpo
+         *     (``em_cima="aberto"``). Para os desenhos, as checagens e a tinta, o trecho conta como um
+         *     vão (ver :meth:`Pavimento.vaos`).
          */
         Envidracamento: {
             /** Id */
@@ -1885,6 +1887,13 @@ export interface components {
              * @enum {string}
              */
             recolhe?: "inicio" | "fim" | "ambos";
+            /**
+             * Em Cima
+             * @description Acima do guarda-corpo: ``retratil`` (folhas de vidro até o alto da parede) ou ``aberto`` (sacada aberta, só o guarda-corpo).
+             * @default retratil
+             * @enum {string}
+             */
+            em_cima?: "retratil" | "aberto";
         };
         /**
          * Escada

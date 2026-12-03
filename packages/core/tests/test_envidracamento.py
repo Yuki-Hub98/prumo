@@ -158,3 +158,36 @@ def test_porta_de_correr_que_abre_no_meio(
     # na p1, logo depois da janela (até 2500): a folha do início bateria nela
     porta.update(parede="p1", distancia_inicio=M(2600), largura=M(400))
     assert len(avisos()) == 1 and "lado do início" in avisos()[0]
+
+
+def test_sacada_aberta_so_guarda_corpo(montar: Callable[[], Projeto]) -> None:
+    """Sacada aberta: sem folhas nem setas; o guarda-corpo de vidro com os montantes."""
+    pv = _com(montar, em_cima="aberto").pavimentos[0]
+    e = pv.envidracamento("env-1")
+    assert e is not None and e.n_folhas == 0 and envidracamento.folhas(e) == []
+    assert e.n_paineis_guarda_corpo == 2  # 2485 / 1200
+    xs = envidracamento.montantes(e)
+    assert len(xs) == 3 and xs[0] == pytest.approx(20) and xs[-1] == pytest.approx(2465)
+    linhas = envidracamento.linhas_planta(pv, e)
+    assert len(linhas) == 2 + 3  # vidro do guarda-corpo + um quadrado por montante
+    vao = next(v for v in pv.vaos() if v.id == "env-1")  # a parede some do piso ao teto
+    assert isinstance(vao, Janela) and vao.peitoril.valor == 0
+    # mureta: sem vidro nem montantes, só as faces dela
+    m = _com(montar, em_cima="aberto", guarda_corpo="alvenaria").pavimentos[0]
+    em = m.envidracamento("env-1")
+    assert em is not None and envidracamento.montantes(em) == []
+    assert len(envidracamento.linhas_planta(m, em)) == 2
+
+
+def test_sacada_aberta_avisa_sem_protecao(montar: Callable[[], Projeto]) -> None:
+    assert not _codigos(_com(montar, em_cima="aberto")) & {
+        "sacada_sem_guarda_corpo",
+        "guarda_corpo_baixo",
+    }
+    assert "sacada_sem_guarda_corpo" in _codigos(
+        _com(montar, em_cima="aberto", guarda_corpo="nenhum")
+    )
+    baixo = _com(montar, em_cima="aberto", altura_guarda_corpo=M(900, "projeto"))
+    assert "guarda_corpo_baixo" in _codigos(baixo)
+    # com o vidro retrátil fechando em cima, guarda-corpo baixo não é aviso
+    assert "guarda_corpo_baixo" not in _codigos(_com(montar, altura_guarda_corpo=M(900)))

@@ -29,6 +29,10 @@ export const GUARDAS: Record<NonNullable<Envidracamento["guarda_corpo"]>, string
   alvenaria: "Mureta de alvenaria",
   nenhum: "Nenhum (vidro desde o piso)",
 };
+export const EM_CIMA: Record<NonNullable<Envidracamento["em_cima"]>, string> = {
+  retratil: "Vidro retrátil até o teto",
+  aberto: "Aberto (só o guarda-corpo)",
+};
 export const RECOLHE: Record<NonNullable<Envidracamento["recolhe"]>, string> = {
   inicio: "No início da parede",
   fim: "No fim da parede",
@@ -98,13 +102,18 @@ export function paredeToda(parede: { eixo: readonly (readonly number[])[]; espes
   };
 }
 
-/** Envidraçamento (varanda de vidro) na parede inteira, com guarda-corpo de vidro de 1,10 m. */
+/** Varanda de vidro na parede inteira, com guarda-corpo de vidro de 1,10 m: ``retratil`` com as
+ * folhas até o teto, ``aberto`` só com o guarda-corpo (sacada aberta). */
 export function novoEnvidracamento(
   id: string,
   parede: { id: string; eixo: readonly (readonly number[])[]; espessura: number },
+  emCima: NonNullable<Envidracamento["em_cima"]> = "retratil",
 ): Envidracamento {
-  return { id, tipo: "envidracamento", parede: parede.id, ...paredeToda(parede), guarda_corpo: "vidro", recolhe: "inicio" };
+  return { id, tipo: "envidracamento", parede: parede.id, ...paredeToda(parede), guarda_corpo: "vidro", recolhe: "inicio", em_cima: emCima };
 }
+
+/** Nome do elemento na lista: a sacada aberta não é "envidraçamento". */
+export const nomeElemento = (e: Elemento) => (e.tipo === "envidracamento" && e.em_cima === "aberto" ? "Sacada de vidro" : NOMES[e.tipo]);
 
 /** Gira a subida 90° no sentido anti-horário. */
 export const girar90 = (direcao: number | undefined) => ((direcao ?? 0) + 90) % 360;

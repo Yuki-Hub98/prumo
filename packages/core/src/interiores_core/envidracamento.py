@@ -1,12 +1,14 @@
-"""Envidraçamento retrátil (varanda/sacada de vidro): onde ficam as folhas e o símbolo.
+"""Envidraçamento (varanda/sacada de vidro): onde ficam as folhas, os montantes e o símbolo.
 
 O modelo é :class:`~interiores_core.modelo.Envidracamento` (na estrutura do pavimento, preso
 a uma parede). Aqui ficam as contas que a planta (DXF), a tela do editor e o 3D dividem:
 
 - :func:`trecho`: o pedaço do eixo da parede ocupado, com a direção e a normal;
-- :func:`folhas`: de onde a onde vai cada folha, ao longo da parede (mm do início dela);
-- :func:`linhas_planta`: o símbolo na planta (vidro, juntas das folhas, setas para o canto
-  onde elas recolhem e, com mureta, as faces dela).
+- :func:`folhas`: de onde a onde vai cada folha retrátil (mm do começo do envidraçamento);
+- :func:`montantes`: onde ficam os montantes de alumínio do guarda-corpo de vidro;
+- :func:`linhas_planta`: o símbolo na planta (vidro, juntas das folhas e setas para o canto
+  onde elas recolhem; na sacada aberta, o vidro do guarda-corpo e os montantes; com mureta,
+  as faces dela).
 """
 
 from __future__ import annotations
@@ -25,6 +27,8 @@ JUNTA = 40.0
 """mm: meio comprimento do risco de junta entre folhas, na planta."""
 SETA = 600.0
 """mm: comprimento da seta que mostra para onde as folhas recolhem, na planta."""
+MONTANTE = 40.0
+"""mm: lado do montante (perfil quadrado de alumínio) do guarda-corpo de vidro."""
 
 
 @dataclass(frozen=True)
@@ -64,10 +68,24 @@ def trecho(pav: Pavimento, e: Envidracamento) -> Trecho | None:
 
 
 def folhas(e: Envidracamento) -> list[tuple[float, float]]:
-    """De onde a onde (mm, a partir do começo do envidraçamento) vai cada folha fechada."""
+    """De onde a onde (mm, a partir do começo do envidraçamento) vai cada folha fechada
+    (nenhuma na sacada aberta)."""
     n = e.n_folhas
+    if n == 0:
+        return []
     larg = e.largura.valor / n
     return [(i * larg, (i + 1) * larg) for i in range(n)]
+
+
+def montantes(e: Envidracamento) -> list[float]:
+    """Centro de cada montante do guarda-corpo de vidro (mm do começo do envidraçamento): um
+    em cada ponta, junto da parede, e um entre cada painel. Vazio sem guarda-corpo de vidro."""
+    if e.guarda_corpo != "vidro":
+        return []
+    n = e.n_paineis_guarda_corpo
+    c = float(e.largura.valor)
+    meio = MONTANTE / 2
+    return [meio + (c - MONTANTE) * i / n for i in range(n + 1)]
 
 
 def _seta(t: Trecho, de: float, ate: float, lado: float) -> Linhas:
@@ -90,11 +108,20 @@ def linhas_planta(pav: Pavimento, e: Envidracamento) -> Linhas:
     if t is None:
         return []
     c = t.comprimento
-    saida: Linhas = [[t.em(0, lado), t.em(c, lado)] for lado in (-VIDRO, VIDRO)]
+    aberto = e.em_cima == "aberto"
+    saida: Linhas = []
+    if not aberto or e.guarda_corpo == "vidro":  # o vidro (das folhas ou do guarda-corpo)
+        saida += [[t.em(0, lado), t.em(c, lado)] for lado in (-VIDRO, VIDRO)]
     for x0, _ in folhas(e)[1:]:
         saida.append([t.em(x0, -JUNTA), t.em(x0, JUNTA)])
     if e.guarda_corpo == "alvenaria":  # mureta abaixo do corte: as faces dela
         saida += [[t.em(0, lado), t.em(c, lado)] for lado in (-t.meia, t.meia)]
+    if aberto:  # sacada aberta: os montantes do guarda-corpo e nada recolhe
+        m = MONTANTE / 2
+        for x in montantes(e):
+            saida.append([t.em(x - m, -m), t.em(x + m, -m), t.em(x + m, m), t.em(x - m, m),
+                          t.em(x - m, -m)])  # fmt: skip
+        return saida
     # setas para o canto onde as folhas recolhem (no meio do comprimento, junto do vidro)
     lado = t.meia * 0.55
     meio = c / 2

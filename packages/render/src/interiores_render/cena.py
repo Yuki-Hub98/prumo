@@ -21,6 +21,7 @@ import math
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
+from itertools import pairwise
 from typing import Any
 
 from shapely import LineString, Point, Polygon
@@ -58,7 +59,7 @@ from interiores_core.modelo import (
 from interiores_core.partes import ALTURA_MIN_CAIXA, CORPO, eh_cooktop, parte_da_peca
 from interiores_render import arredores, decoracao
 
-VERSAO_CENA = 27
+VERSAO_CENA = 28
 GUARDA_CORPO = 40
 """Largura do corrimão do guarda-corpo (mm)."""
 CORRIMAO = 50
@@ -669,9 +670,10 @@ class _Cena:
     def envidracamento(
         self, e: Envidracamento, parede: Any, vao_aqui: BaseGeometry, mat: str, mat_vidro: str
     ) -> None:
-        """Varanda de vidro no trecho: guarda-corpo (vidro fixo com perfil embaixo e o
-        corrimão/trilho em cima, ou a mureta), as folhas retráteis fechadas no eixo (vidro
-        sem caixilho, perfil fino embaixo e em cima) e o trilho de cima, no alto da parede."""
+        """Varanda de vidro no trecho: guarda-corpo (painéis de vidro entre montantes de
+        alumínio, perfil embaixo e corrimão em cima, ou a mureta) e, se não for sacada aberta,
+        as folhas retráteis fechadas no eixo (vidro sem caixilho, perfil fino embaixo e em
+        cima) e o trilho de cima, no alto da parede."""
         alu = self.material("aluminio", CORES_PADRAO["aluminio"], rugosidade=0.3, metal=True)
         topo = float(parede.altura.valor) if parede.altura else float(self.pe)
         d0, larg = float(e.distancia_inicio.valor) + 2, float(e.largura.valor) - 4
@@ -684,13 +686,28 @@ class _Cena:
             base = h
         elif e.guarda_corpo == "vidro":
             self._no_vao(parede, meio, 0, 15, (larg, 40, 30), f"perfil-{e.id}-base", alu, 3)
-            self._no_vao(
-                parede, meio, 0, (30 + h - 25) / 2, (larg - 2, vidro, h - 55),
-                f"guarda-corpo-{e.id}-vidro", mat_vidro,
-            )  # fmt: skip
+            lado = envidracamento.MONTANTE
+            postes = [float(e.distancia_inicio.valor) + x for x in envidracamento.montantes(e)]
+            for i, x in enumerate(postes):
+                self._no_vao(
+                    parede, x, 0, (30 + h) / 2, (lado, lado, h - 30), f"montante-{e.id}-{i}",
+                    alu, 3,
+                )  # fmt: skip
+            for i, (xa, xb) in enumerate(pairwise(postes)):
+                x0, x1 = xa + lado / 2 + 15, xb - lado / 2 - 15  # 15 mm de folga p/ o montante
+                self._no_vao(
+                    parede, (x0 + x1) / 2, 0, (30 + h - 50) / 2 + 10, (x1 - x0, vidro, h - 100),
+                    f"guarda-corpo-{e.id}-vidro-{i}", mat_vidro,
+                )  # fmt: skip
             base = h - 25
         else:
             base = 0.0
+        if e.em_cima == "aberto":  # sacada aberta: só o corrimão em cima do guarda-corpo
+            if e.guarda_corpo == "vidro":
+                self._no_vao(
+                    parede, meio, 0, base, (larg, 70, 50), f"perfil-{e.id}-corrimao", alu, 8
+                )
+            return
         # trilho de baixo das folhas (no guarda-corpo de vidro, é o corrimão)
         alto_trilho = 50.0 if e.guarda_corpo == "vidro" else 30.0
         self._no_vao(
