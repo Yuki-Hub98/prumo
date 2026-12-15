@@ -2615,7 +2615,7 @@ export interface components {
              * Acabamento
              * @description Material da caixa (só visual); sem valor = o padrão do tipo.
              */
-            acabamento?: ("madeira_clara" | "madeira_escura" | "amadeirado" | "branco_fosco" | "laca_brilho" | "preto_fosco") | null;
+            acabamento?: ("madeira_clara" | "madeira_escura" | "amadeirado" | "branco_fosco" | "laca_brilho" | "preto_fosco" | "nogueira" | "fendi_brilho" | "inox" | "reflecta") | null;
             /**
              * Puxador
              * @description Tipo de puxador das portas e gavetas (só visual); sem valor = barra.
@@ -2670,7 +2670,7 @@ export interface components {
             /** Cor */
             cor?: string | null;
             /** Acabamento */
-            acabamento?: ("madeira_clara" | "madeira_escura" | "amadeirado" | "branco_fosco" | "laca_brilho" | "preto_fosco") | null;
+            acabamento?: ("madeira_clara" | "madeira_escura" | "amadeirado" | "branco_fosco" | "laca_brilho" | "preto_fosco" | "nogueira" | "fendi_brilho" | "inox" | "reflecta") | null;
             /** Puxador */
             puxador?: ("barra" | "botao" | "perfil" | "cava") | null;
             /** Pes */
