@@ -1,10 +1,12 @@
 import { opcao } from "../estilo";
 import { Line, OrbitControls } from "@react-three/drei";
-import { RotateCw } from "lucide-react";
-import { Canvas, type ThreeEvent, useThree } from "@react-three/fiber";
+import { Hand, Lightbulb, LightbulbOff, Moon, RotateCw, Sun } from "lucide-react";
+import { Canvas, type ThreeEvent, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Box3, Color, Mesh, MeshStandardMaterial, Plane, Vector3, type Object3D } from "three";
 import type { Cores } from "../api/cliente";
+import { type Acao, alternar, Animador, convite, type Estados, ligada, type Modo, MODO_PARADO, todas } from "./acoes";
+import { Agua, Luzes } from "./Efeitos";
 import { arestas, ehTeto, enquadrar, VISTAS_3D, type Vista3D } from "./enquadrar";
 import { type Cena3D, descartar, montarCena } from "./montarCena";
 import { acimaDoMostrado, caixasMostradas, mostrar } from "./mostrados";
@@ -107,7 +109,17 @@ function Modelo({
   moveis,
   andares,
   ate,
+  interagir,
+  estados,
+  aoAcionar,
+  aoApontar,
 }: {
+  /** Modo interagir: o clique aciona a peça em vez de selecionar o móvel. */
+  interagir: boolean;
+  estados: Estados;
+  aoAcionar: (a: Acao) => void;
+  /** Mouse em cima de algo que se mexe (``null``: saiu). */
+  aoApontar: (a: Acao | null) => void;
   moveis: string[];
   andares: string[];
   ate: string | null;
@@ -139,6 +151,20 @@ function Modelo({
     pintar(scene, pintura);
   }, [scene, pintura]);
 
+  const acoes = useMemo(() => new Map((cena.acoes ?? []).map((a) => [a.id, a])), [cena]);
+  const animador = useMemo(() => new Animador(scene, cena.acoes ?? []), [scene, cena]);
+  // cena remontada com o modo ligado: o que estava aberto volta aberto, sem animar de novo
+  const novo = useRef<Animador | null>(null);
+  useEffect(() => {
+    if (!interagir) animador.desfazer();
+  }, [animador, interagir]);
+  useFrame((_, dt) => {
+    if (!interagir) return;
+    animador.andar(estados, Math.min(dt, 0.05), novo.current !== animador);
+    novo.current = animador;
+  });
+  const acaoDe = (o: Object3D): Acao | null => acoes.get(o.userData.acao as string) ?? null;
+
   // teto e luminárias: escondidos por padrão, para ver o cômodo por dentro de cima. Na casa
   // toda, os andares acima do "mostrar até" somem e só o teto (laje) do último mostrado segue
   // o botão: os de baixo ficam (são o piso do de cima)
@@ -148,10 +174,11 @@ function Modelo({
       const pav = o.userData.pavimento as string | undefined;
       const i = pav ? andares.indexOf(pav) : -1;
       if (acimaDoMostrado(o, andares, ate)) mostrar(o, false);
-      else if (ehTeto(o.name, o.userData)) mostrar(o, teto || (topo >= 0 && i < topo));
+      // no modo interagir as lâmpadas aparecem mesmo sem o teto: é nelas que se clica
+      else if (ehTeto(o.name, o.userData)) mostrar(o, teto || (topo >= 0 && i < topo) || (interagir && !!o.userData.acao));
       else if (o.userData.pavimento) mostrar(o, true);
     });
-  }, [scene, teto, ate, andares]);
+  }, [scene, teto, ate, andares, interagir]);
 
   // a câmera só volta para a vista pronta quando ela muda (ou outro cômodo): editar o projeto
   // não pode tirar a câmera de onde a pessoa girou
@@ -173,11 +200,11 @@ function Modelo({
 
   return (
     <>
-    <Contorno scene={scene} selecionado={selecionado} versao={andou} />
+    <Contorno scene={scene} selecionado={interagir ? null : selecionado} versao={andou} />
     <primitive
       object={scene}
       onPointerDown={(e: ThreeEvent<PointerEvent>) => {
-        if (!aoArrastar || !selecionado || e.button !== 0) return;
+        if (interagir || !aoArrastar || !selecionado || e.button !== 0) return;
         const id = movelDe(e.object, moveis);
         if (id !== selecionado) return;
         const ini = e.ray.intersectPlane(PISO, new Vector3());
@@ -200,7 +227,14 @@ function Modelo({
         if (dx || dy) aoArrastar?.(a.id, [dx, dy]);
       }}
       onClick={(e: ThreeEvent<MouseEvent>) => {
-        if (e.delta > 4 || !aoMovel) return; // arrastou para girar: não é clique
+        if (e.delta > 4) return; // arrastou para girar: não é clique
+        if (interagir) {
+          e.stopPropagation(); // só a peça da frente: não abre a gaveta atrás da porta
+          const a = acaoDe(e.object);
+          if (a) aoAcionar(a);
+          return;
+        }
+        if (!aoMovel) return;
         const id = movelDe(e.object, moveis);
         if (id) {
           e.stopPropagation();
@@ -221,11 +255,18 @@ function Modelo({
           gl.domElement.style.cursor = "grabbing";
           return;
         }
+        if (interagir) {
+          const x = acaoDe(e.object);
+          gl.domElement.style.cursor = x ? "pointer" : "";
+          aoApontar(x);
+          return;
+        }
         const id = movelDe(e.object, moveis);
         gl.domElement.style.cursor = !id || !aoMovel ? "" : id === selecionado && aoArrastar ? "grab" : "pointer";
       }}
       onPointerOut={() => {
         gl.domElement.style.cursor = "";
+        if (interagir) aoApontar(null);
       }}
     />
     </>
@@ -249,7 +290,13 @@ export default function Visor3D({
   moveis = [],
   andares = [],
   ate = null,
+  modo,
+  aoModo,
 }: {
+  /** Interagir, noite e o que está aberto: guardado por quem chama, para não se perder ao
+   * trocar de cômodo (o visor é remontado). */
+  modo: Modo;
+  aoModo: (m: (antes: Modo) => Modo) => void;
   /** Casa toda: os andares, de baixo para cima, e até qual mostrar. */
   andares?: string[];
   ate?: string | null;
@@ -270,6 +317,23 @@ export default function Visor3D({
 }) {
   const [vista, setVista] = useState<Vista3D>("cima");
   const [teto, setTeto] = useState(false);
+  const { interagir, noite, estados } = modo;
+  const setEstados = (f: (e: Estados) => Estados) => aoModo((m) => ({ ...m, estados: f(m.estados) }));
+  const [sobre, setApontada] = useState<Acao | null>(null);
+  const acoes = cena.acoes ?? [];
+  const apontada = sobre && acoes.find((a) => a.id === sobre.id); // trocou de cômodo: some
+  // casa toda: o que é de um andar escondido não acende nem molha
+  const visiveis = acoes.filter((a) => {
+    const i = andares.indexOf(a.extras?.pavimento ?? "");
+    return !ate || i < 0 || i <= andares.indexOf(ate);
+  });
+  const acesas = acoes.some((a) => a.tipo === "luz" && ligada(a, estados));
+  const temLuz = acoes.some((a) => a.tipo === "luz");
+  const escuro = interagir && noite;
+  const trocarModo = () => {
+    setApontada(null);
+    aoModo(() => ({ ...MODO_PARADO, interagir: !interagir })); // ao sair, tudo como no desenho
+  };
   return (
     <div className="relative h-full w-full bg-visor">
       <div className="absolute left-3 top-3 z-10 flex flex-wrap gap-1">
@@ -282,21 +346,63 @@ export default function Visor3D({
           <input type="checkbox" checked={teto} onChange={(e) => setTeto(e.target.checked)} />
           Teto
         </label>
-        {selecionado && aoGirar && (
+        {acoes.length > 0 && (
+          <button
+            className={`ml-2 px-2 py-0.5 text-sm ${opcao(interagir)}`}
+            aria-pressed={interagir}
+            onClick={trocarModo}
+            title="Clique nas portas, gavetas, torneiras e luzes para usá-las"
+          >
+            <Hand size={14} className="mr-1 inline" />
+            Interagir
+          </button>
+        )}
+        {interagir && (
+          <>
+            {([true, false] as const).map((abre) => (
+              <button
+                key={String(abre)}
+                className={botao(false)}
+                onClick={() => setEstados((e) => todas(acoes, e, "abrir", abre))}
+              >
+                {abre ? "Abrir tudo" : "Fechar tudo"}
+              </button>
+            ))}
+            {temLuz && (
+              <button className={botao(false)} onClick={() => setEstados((e) => todas(acoes, e, "luz", !acesas))}>
+                {acesas ? <LightbulbOff size={14} className="mr-1 inline" /> : <Lightbulb size={14} className="mr-1 inline" />}
+                {acesas ? "Apagar luzes" : "Acender luzes"}
+              </button>
+            )}
+            <button className={botao(false)} onClick={() => aoModo((m) => ({ ...m, noite: !noite }))}>
+              {noite ? <Sun size={14} className="mr-1 inline" /> : <Moon size={14} className="mr-1 inline" />}
+              {noite ? "Dia" : "Noite"}
+            </button>
+          </>
+        )}
+        {selecionado && aoGirar && !interagir && (
           <button className={`ml-2 px-2 py-0.5 text-sm ${opcao(false)}`} onClick={() => aoGirar(selecionado)} title="Girar o móvel selecionado 90°">
             <RotateCw size={14} className="mr-1 inline" />
             Girar 90°
           </button>
         )}
       </div>
-      <p className="absolute bottom-3 left-3 z-10 text-xs text-tinta-suave">
-        Clique num móvel para selecionar{aoArrastar && " · arraste o selecionado para mover"} · arraste o fundo para girar · roda para zoom · botão direito para deslocar a vista
+      <p className={`absolute bottom-3 left-3 z-10 text-xs ${escuro ? "text-white/80" : "text-tinta-suave"}`}>
+        {interagir
+          ? apontada
+            ? convite(apontada, estados)
+            : "Clique em portas, gavetas, torneiras, luzes, TV e sofá-cama"
+          : `Clique num móvel para selecionar${aoArrastar ? " · arraste o selecionado para mover" : ""}`}{" "}
+        · arraste o fundo para girar · roda para zoom · botão direito para deslocar a vista
         {vista !== "cima" && vista !== "perspectiva" && " · parede da frente cortada"}
       </p>
       <Canvas camera={{ fov: 45, near: 0.05, far: 200 }} gl={{ localClippingEnabled: true, logarithmicDepthBuffer: true }}>
-        <ambientLight intensity={0.7} />
-        <hemisphereLight args={["#ffffff", "#b9a88f", 0.6]} />
-        <directionalLight position={[4, 9, 6]} intensity={1.4} />
+        {escuro && <color attach="background" args={["#141922"]} />}
+        <ambientLight intensity={escuro ? 0.12 : 0.7} />
+        <hemisphereLight args={["#ffffff", "#b9a88f", escuro ? 0.08 : 0.6]} />
+        <directionalLight position={[4, 9, 6]} intensity={escuro ? 0.08 : 1.4} />
+        {interagir && <Luzes acoes={visiveis} estados={estados} noite={noite} />}
+        {interagir && <Agua acoes={visiveis} estados={estados} />}
         <Modelo
           cena={cena}
           chave={chave}
@@ -309,6 +415,10 @@ export default function Visor3D({
           moveis={moveis}
           andares={andares}
           ate={ate}
+          interagir={interagir}
+          estados={estados}
+          aoAcionar={(a) => setEstados((e) => alternar(a, e))}
+          aoApontar={setApontada}
         />
         <OrbitControls makeDefault enableDamping={false} />
       </Canvas>

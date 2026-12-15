@@ -11,9 +11,10 @@ import itertools
 import re
 
 from interiores_core.catalogo import Simbolo, item_do_tipo
-from interiores_core.cozinha_planejada import tem_armarios
+from interiores_core.cozinha_planejada import eh_bar, tem_armarios
 from interiores_core.lavanderia import eh_organizador
 from interiores_core.modelo import Movel
+from interiores_core.planejado import com_pes
 
 CORPO = "corpo"
 """Tudo o que não é uma parte com cor própria: usa a cor geral do móvel."""
@@ -93,6 +94,7 @@ POR_SIMBOLO: dict[Simbolo, tuple[str, ...]] = {
     Simbolo.CESTOS: (),
     Simbolo.VARAO: ("cabides",),
     Simbolo.QUADROS: ("moldura",),
+    Simbolo.ENFEITE: (),
 }
 PLANEJADO: tuple[str, ...] = ("portas", "gavetas", "puxadores", "prateleiras")
 """Móvel planejado (com ``construcao``): caixa = corpo; portas, frentes de gaveta,
@@ -154,7 +156,7 @@ def parte_da_peca(peca: str) -> str:
 def partes_do_movel(m: Movel) -> tuple[str, ...]:
     """Partes com cor própria que este móvel tem (sem o corpo)."""
     if m.construcao is not None:
-        return PLANEJADO
+        return (*PLANEJADO, "pes") if com_pes(m) else PLANEJADO
     if m.bancada is not None:  # tampo, pernas/painéis e o que os módulos tiverem
         return ("tampo", "pes", *_partes_dos_modulos(m))
     item = item_do_tipo(m.tipo)
@@ -165,6 +167,8 @@ def partes_do_movel(m: Movel) -> tuple[str, ...]:
         return ("cuba", "torneira")  # a bancada e o gabinete são de outro móvel
     if simbolo is Simbolo.VASO and m.altura.valor < ALTURA_MIN_CAIXA:
         return ("assento",)  # suspenso: caixa embutida na parede
+    if eh_bar(m):
+        return ("tampo", "ripas")
     if simbolo is Simbolo.BALCAO and tem_armarios(m):
         return ("tampo", "revestimento", "portas", "puxadores")
     if simbolo is Simbolo.CESTOS and eh_organizador(m):

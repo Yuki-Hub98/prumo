@@ -89,13 +89,16 @@ class Contexto:
                 achados.append(LineString(i.caminho))
         return achados
 
-    def obstaculos(self, exceto: str | None = None) -> BaseGeometry:
-        """Paredes/exterior, pilares/escadas e os móveis apoiados no piso, menos o indicado."""
-        outros = [p for mid, p in self.no_piso.items() if mid != exceto]
+    def obstaculos(self, exceto: str | frozenset[str] | None = None) -> BaseGeometry:
+        """Paredes/exterior, pilares/escadas e os móveis apoiados no piso, menos os indicados."""
+        fora = {exceto} if isinstance(exceto, str) else exceto or frozenset()
+        outros = [p for mid, p in self.no_piso.items() if mid not in fora]
         fixos = [p for _, p in self.estrutura.values()]
         return unary_union([self.fora, *fixos, *outros])
 
-    def folga(self, lado: Lado, direcao: Ponto, exceto: str | None = None) -> float:
+    def folga(
+        self, lado: Lado, direcao: Ponto, exceto: str | frozenset[str] | None = None
+    ) -> float:
         """Distância livre (mm) à frente de ``lado`` na ``direcao``, em toda a largura do lado.
 
         Mede numa faixa perpendicular ao lado: é a menor distância até a primeira

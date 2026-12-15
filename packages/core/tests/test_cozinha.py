@@ -227,3 +227,14 @@ def test_catalogo_e_partes_da_cozinha() -> None:
     assert {m.id: m.energia for m in fogao.modelos}["cooktop"] == "eletrico"
     pia = Movel.model_validate(_movel("pia", "pia", [0, 0], 1200, 550, 900))
     assert {"bancada", "cuba", "torneira"} <= set(partes_do_movel(pia))
+
+
+def test_nichos_e_spots_acompanham_o_tamanho() -> None:
+    from interiores_core import cozinha_planejada as cp
+
+    col = Movel.model_validate(catalogo.novo_movel("nicho_iluminado", "n", (0, 0)))
+    vaos = cp.nichos_iluminados(col)
+    assert len(vaos) == 3
+    assert vaos[0][1] == cp.MOLDURA_NICHO and vaos[-1][3] == 1500 - cp.MOLDURA_NICHO
+    forro = Movel.model_validate(catalogo.novo_movel("forro_spots", "f", (0, 0)))
+    assert cp.spots(forro) == [(0.0, y) for y in (-1050, -350, 350, 1050)]

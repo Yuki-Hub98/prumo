@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from shapely import LineString, Point, Polygon
 from shapely.geometry.base import BaseGeometry
-from shapely.ops import nearest_points
+from shapely.ops import nearest_points, unary_union
 
-from interiores_core import bancada, catalogo, geometria, planejado
+from interiores_core import bancada, catalogo, cozinha_planejada, enfeites, geometria, planejado
 from interiores_core.modelo import Movel, PontoInstalacao, TipoInstalacao
 from interiores_core.regras.contexto import Contexto, Regra, lado_local
 from interiores_core.validacao import Severidade
@@ -238,14 +238,89 @@ def _cabe_embaixo(mesa: Movel, outro: Movel) -> bool:
     return _faixa_altura(outro)[1] <= _faixa_altura(mesa)[1] - TAMPO_MESA
 
 
+ASSENTO_CADEIRA = 510
+"""mm: altura do assento de cadeira comum ou giratória (fora a banqueta alta)."""
+
+
+def _cadeira_na_mesa(mesa: Movel, cadeira: Movel) -> bool:
+    """Cadeira encaixada: o assento entra no vão da mesa e o encosto fica para fora."""
+    item_m, item_c = (catalogo.item_do_tipo(m.tipo) for m in (mesa, cadeira))
+    if item_m is None or item_m.simbolo is not catalogo.Simbolo.MESA or mesa.construcao:
+        return False
+    cadeiras = (catalogo.Simbolo.CADEIRA, catalogo.Simbolo.CADEIRA_GIRATORIA)
+    if item_c is None or item_c.simbolo not in cadeiras:
+        return False
+    if cozinha_planejada.eh_banqueta(cadeira):
+        return False
+    if _faixa_altura(mesa)[1] - TAMPO_MESA < ASSENTO_CADEIRA:
+        return False
+    w, d = cadeira.largura.valor / 2, cadeira.profundidade.valor / 2
+    cantos = ((-w, -d), (w, -d), (w, -d + ENCOSTO_CADEIRA), (-w, -d + ENCOSTO_CADEIRA))
+    encosto = Polygon([geometria.girar_movel(cadeira, x, y) for x, y in cantos])
+    return encosto.intersection(geometria.poligono_movel(mesa)).area < 1
+
+
+ENCOSTO_CADEIRA = 80
+"""mm: faixa das costas da cadeira ocupada pelo encosto."""
+
+
 def _cabe_dentro(guarda: Movel, outro: Movel) -> bool:
-    """``outro`` são cestos/organizadores nos nichos de um planejado ou de uma bancada."""
+    """``outro`` são cestos/organizadores nos nichos de um planejado ou de uma bancada, ou um
+    enfeite apoiado num nicho."""
+    if enfeites.superficie_de(guarda, outro) is not None:
+        return True
     item = catalogo.item_do_tipo(outro.tipo)
     if item is None or item.simbolo is not catalogo.Simbolo.CESTOS:
         return False
     if guarda.construcao is None and guarda.bancada is None:
         return False
     return geometria.poligono_movel(guarda).buffer(1).contains(geometria.poligono_movel(outro))
+
+
+def _sob_beiral(balcao: Movel, outro: Movel) -> bool:
+    """``outro`` é uma banqueta alta com o assento sob o beiral do balcão de refeições: não
+    bate na base nem encosta o espaldar (mais alto que o tampo) na pedra."""
+    if not cozinha_planejada.eh_bar(balcao) or not cozinha_planejada.eh_banqueta(outro):
+        return False
+    vao = balcao.altura.valor - cozinha_planejada.PEDRA_BAR
+    if vao < cozinha_planejada.ASSENTO_BANQUETA:
+        return False
+
+    def no_pavimento(m: Movel, x0: float, y0: float, x1: float, y1: float) -> Polygon:
+        cantos = ((x0, y0), (x1, y0), (x1, y1), (x0, y1))
+        return Polygon([geometria.girar_movel(m, x, y) for x, y in cantos])
+
+    base = no_pavimento(balcao, *cozinha_planejada.mureta(balcao))
+    w, d = outro.largura.valor / 2, outro.profundidade.valor / 2
+    espaldar = no_pavimento(outro, -w, -d, w, -d + ESPALDAR)
+    return (
+        base.intersection(geometria.poligono_movel(outro)).area < 1
+        and espaldar.intersection(geometria.poligono_movel(balcao)).area < 1
+    )
+
+
+ESPALDAR = 60
+"""mm: faixa das costas da banqueta ocupada pelo encosto."""
+
+
+def _vaos_abertos(ctx: Contexto) -> BaseGeometry:
+    """Faixa da parede nos vãos largos sem folha de giro (ambientes integrados): um balcão,
+    ou peça no alto, pode ocupar a espessura da parede ali."""
+    faixas = []
+    for porta in ctx.portas:
+        parede = ctx.pavimento.parede(porta.parede)
+        if parede is None or porta.folha != "correr" or porta.largura.valor < VAO_INTEGRADO:
+            continue
+        u, _ = geometria.direcao(parede)
+        a, b = porta.distancia_inicio.valor, porta.distancia_inicio.valor + porta.largura.valor
+        x, y = parede.inicio
+        eixo = LineString([(x + u[0] * a, y + u[1] * a), (x + u[0] * b, y + u[1] * b)])
+        faixas.append(eixo.buffer(parede.espessura.valor / 2, cap_style="flat"))
+    return unary_union(faixas)
+
+
+VAO_INTEGRADO = 2400
+"""mm: a partir desta largura o vão "de correr" é a abertura entre ambientes integrados."""
 
 
 def moveis_no_lugar(ctx: Contexto) -> None:
@@ -256,6 +331,8 @@ def moveis_no_lugar(ctx: Contexto) -> None:
     """
     for movel in ctx.moveis:
         fora = ctx.poligonos[movel.id].intersection(ctx.fora)
+        if movel.tipo == "balcao" or not movel.ocupa_piso:  # e o que fica em cima dele
+            fora = fora.difference(_vaos_abertos(ctx))
         if fora.area > SOBRA:
             ctx.add(
                 Severidade.ERRO,
@@ -272,8 +349,12 @@ def moveis_no_lugar(ctx: Contexto) -> None:
                 continue  # um acima do outro (ex.: TV na parede sobre o rack)
             if _cabe_embaixo(a, b) or _cabe_embaixo(b, a):
                 continue  # debaixo da mesa (ex.: gabinete sob a escrivaninha)
+            if _cadeira_na_mesa(a, b) or _cadeira_na_mesa(b, a):
+                continue
             if _cabe_dentro(a, b) or _cabe_dentro(b, a):
                 continue  # cestos no nicho da bancada
+            if _sob_beiral(a, b) or _sob_beiral(b, a):
+                continue  # banqueta encostada no balcão de refeições
             junto = ctx.poligonos[a.id].intersection(ctx.poligonos[b.id])
             if junto.area > SOBRA:
                 ctx.add(
@@ -376,8 +457,37 @@ def movel_na_estrutura(ctx: Contexto) -> None:
                 )
 
 
+def enfeite_no_ar(ctx: Contexto) -> None:
+    """Enfeite de apoiar (taça, vaso, livros) elevado sem nada embaixo: sobrou no ar porque o
+    móvel saiu, mudou de altura ou a peça foi arrastada para fora dele. O de parede, na frente
+    de porta ou janela: não há onde pendurar."""
+    for m in ctx.moveis:
+        item = catalogo.item_do_tipo(m.tipo)
+        if item is None or m.ocupa_piso:
+            continue
+        if item.lugar == "parede" and (vao := enfeites.vao_atras(ctx.pavimento, m)):
+            ctx.add(
+                Severidade.AVISO,
+                "enfeite_no_vao",
+                f"'{m.nome or item.nome}' está pendurado na frente de '{vao}': ali não há parede",
+                elemento=m.id,
+            )
+        if item.lugar != "apoio":
+            continue
+        if any(enfeites.superficie_de(o, m) is not None for o in ctx.moveis):
+            continue
+        ctx.add(
+            Severidade.AVISO,
+            "enfeite_no_ar",
+            f"'{m.nome or item.nome}' está a {_faixa_altura(m)[0]} mm do piso sem nada embaixo: "
+            "apoie num móvel",
+            elemento=m.id,
+        )
+
+
 REGRAS: list[Regra] = [
     moveis_no_lugar,
+    enfeite_no_ar,
     movel_na_estrutura,
     planejados,
     passagem_livre,

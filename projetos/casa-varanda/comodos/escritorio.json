@@ -86,7 +86,7 @@
       "modelo": "padrao",
       "nome": "Cadeira 1",
       "centro": [
-        4475,
+        4175,
         9200
       ],
       "rotacao": 90,
@@ -112,7 +112,7 @@
       "modelo": "padrao",
       "nome": "Cadeira 2",
       "centro": [
-        5385,
+        5685,
         9910
       ],
       "rotacao": 270,

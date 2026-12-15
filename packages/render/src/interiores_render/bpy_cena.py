@@ -356,6 +356,9 @@ def caixa(c, mats):
 def malha(m, mats):
     verts = [(x * MM, y * MM, z * MM) for x, y, z in m["vertices"]]
     obj = _objeto(m["nome"], verts, m["faces"], mats[m["material"]])
+    if m.get("suave"):  # louça, vasos: curva lisa, com as quinas do perfil vivas
+        obj.data.shade_smooth()
+        obj.data.set_sharp_from_angle(angle=math.radians(40))
     return obj
 
 

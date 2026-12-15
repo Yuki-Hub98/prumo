@@ -551,6 +551,7 @@ def adicionar_movel(
             p, comodo, d, pedido.tipo, modelo=pedido.modelo, id_=pedido.id, nome=pedido.nome,
             centro=pedido.centro, rotacao=pedido.rotacao, parede=pedido.parede,
             distancia=pedido.distancia, medidas=pedido.medidas, regras=r, base=base,
+            sobre=pedido.sobre.par() if pedido.sobre else None,
         ),
     )  # fmt: skip
 
@@ -577,6 +578,7 @@ def mover_movel(
         lambda p, d, r: em.mover_movel(
             p, comodo, d, id_, centro=pedido.centro, rotacao=pedido.rotacao,
             parede=pedido.parede, distancia=pedido.distancia, regras=r,
+            sobre=pedido.sobre.par() if pedido.sobre else None,
         ),
     )  # fmt: skip
 

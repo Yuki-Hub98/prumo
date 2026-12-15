@@ -18,7 +18,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from interiores_core import bancada, catalogo, geometria, planejado
+from interiores_core import bancada, catalogo, enfeites, geometria, planejado
 from interiores_core.edicao import (
     Alteracao,
     EdicaoInvalidaError,
@@ -129,6 +129,48 @@ def _posicionar(
         movel["rotacao"] = rotacao
 
 
+def _apoiar(d: Dados, movel: Dados, suporte_id: str, nivel: int) -> None:
+    """Põe ``movel`` num lugar livre da superfície ``nivel`` do suporte, girado como ele."""
+    suporte = Movel.model_validate(d["moveis"][_indice(d, suporte_id)])
+    niveis = enfeites.superficies(suporte)
+    nome = suporte.nome or suporte.id
+    if not 0 <= nivel < len(niveis):
+        raise EdicaoInvalidaError(f"'{nome}' não tem onde apoiar a peça (nível {nivel})")
+    movel["rotacao"] = suporte.rotacao
+    peca = Movel.model_validate(movel)
+    outros = [Movel.model_validate(m) for m in d["moveis"]]
+    try:
+        movel["centro"] = list(enfeites.lugar_livre(suporte, niveis[nivel], peca, outros))
+    except ValueError as e:
+        raise EdicaoInvalidaError(str(e)) from e
+    movel["elevacao"] = {
+        "valor": round(niveis[nivel].z),
+        "origem": "estimada",
+        "obs": f"estimada: apoiado em '{nome}' ({niveis[nivel].nome})",
+    }
+
+
+def _apoiados(d: Dados, suporte: Movel) -> list[Dados]:
+    """Enfeites em cima (ou nos nichos) do ``suporte``."""
+    return [
+        m
+        for m in d["moveis"]
+        if enfeites.superficie_de(suporte, Movel.model_validate(m)) is not None
+    ]
+
+
+def _levar_junto(antes: Movel, depois: Movel, pecas: list[Dados]) -> None:
+    giro = (depois.rotacao - antes.rotacao) % 360
+    cos, sen = {0: (1, 0), 90: (0, 1), 180: (-1, 0), 270: (0, -1)}[giro]
+    for m in pecas:
+        dx, dy = m["centro"][0] - antes.centro[0], m["centro"][1] - antes.centro[1]
+        m["centro"] = [
+            depois.centro[0] + dx * cos - dy * sen,
+            depois.centro[1] + dx * sen + dy * cos,
+        ]
+        m["rotacao"] = (m.get("rotacao", 0) + giro) % 360
+
+
 def id_livre(dados: DadosComodo | None, base: str) -> str:
     """``base`` se livre; senão ``base-2``, ``base-3``..."""
     usados = {m.id for m in dados.moveis} if dados else set()
@@ -152,10 +194,11 @@ def adicionar_movel(
     centro: tuple[int, int] | None = None,
     rotacao: int | None = None,
     parede: str | None = None,
-    distancia: int = 0,
+    distancia: int | None = 0,
     medidas: Mapping[str, Medida | Mapping[str, Any]] | None = None,
     regras: Mapping[str, object] | None = None,
     base: Mapping[str, Any] | None = None,
+    sobre: tuple[str, int] | None = None,
 ) -> EdicaoMoveis:
     """Põe um móvel do catálogo no cômodo, pelo centro (e giro) ou preso numa parede.
 
@@ -163,9 +206,11 @@ def adicionar_movel(
     (largura, profundidade, altura, elevacao, largura_porta) as substituem, cada
     uma com a sua origem. ``base``: um modelo próprio (``modelos_proprios``) no lugar do
     catálogo — o móvel sai igual a ele, com as medidas e as origens que ele tinha.
+    ``distancia`` vazia (``None``): o trecho livre da parede mais perto do meio.
+    ``sobre``: apoiado num móvel do cômodo (id e nível, ver ``enfeites.superficies``).
     """
-    if (centro is None) == (parede is None):
-        raise EdicaoInvalidaError("informe a posição: centro (x, y) ou parede")
+    if sum(x is not None for x in (centro, parede, sobre)) != 1:
+        raise EdicaoInvalidaError("informe a posição: centro (x, y), parede ou sobre um móvel")
     medidas = dict(medidas or {})
     fora = set(medidas) - CAMPOS_MEDIDA
     if fora:
@@ -186,9 +231,21 @@ def adicionar_movel(
         valor = m.model_dump(mode="json", exclude_none=True) if isinstance(m, Medida) else dict(m)
         movel[campo] = registrar_anterior(movel.get(campo), valor)
     if parede is not None:
+        if distancia is None:
+            pav = projeto.pavimento_do_comodo(comodo)
+            assert pav is not None
+            peca = Movel.model_validate(movel)
+            try:
+                distancia = enfeites.trecho_livre(
+                    pav, comodo, parede, peca, dados.moveis if dados else ()
+                )
+            except ValueError as e:
+                raise EdicaoInvalidaError(str(e)) from e
         _posicionar(projeto, comodo, movel, None, None, parede, distancia)
 
     def mudar(d: Dados) -> None:
+        if sobre is not None:
+            _apoiar(d, movel, *sobre)
         d["moveis"].append(movel)
 
     return _aplicar(projeto, comodo, dados, regras, mudar)
@@ -204,13 +261,23 @@ def mover_movel(
     rotacao: int | None = None,
     parede: str | None = None,
     distancia: int = 0,
+    sobre: tuple[str, int] | None = None,
     regras: Mapping[str, object] | None = None,
 ) -> EdicaoMoveis:
-    """Arrastar (``centro``), girar (``rotacao``) ou prender numa parede."""
+    """Arrastar (``centro``), girar (``rotacao``) ou prender numa parede, ou apoiar
+    ``sobre`` outro móvel. Os enfeites que estão em cima do móvel vão junto com ele."""
 
     def mudar(d: Dados) -> None:
         movel = d["moveis"][_indice(d, id_)]
+        if sobre is not None:
+            if centro is not None or rotacao is not None or parede is not None:
+                raise EdicaoInvalidaError("apoiado num móvel, a posição é calculada")
+            _apoiar(d, movel, *sobre)
+            return
+        antes = Movel.model_validate(movel)
+        em_cima = _apoiados(d, antes)
         _posicionar(projeto, comodo, movel, centro, rotacao, parede, distancia)
+        _levar_junto(antes, Movel.model_validate(movel), em_cima)
 
     return _aplicar(projeto, comodo, dados, regras, mudar)
 

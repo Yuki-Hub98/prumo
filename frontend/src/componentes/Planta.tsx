@@ -755,7 +755,8 @@ export function Planta({
       )}
 
       {/* móveis */}
-      {geometria.moveis.map((m) => {
+      {/* enfeites por último: ficam em cima do móvel que os segura e continuam clicáveis */}
+      {[...geometria.moveis].sort((a, b) => Number(a.enfeite ?? false) - Number(b.enfeite ?? false)).map((m) => {
         const d =
           arrasto?.id === m.id
             ? arrasto.alvo
@@ -806,7 +807,7 @@ export function Planta({
               fillOpacity={m.elevado ? 0.6 : 1}
               stroke={sel ? SEL : "var(--tinta-suave)"}
               strokeWidth={sel ? 3 : 1}
-              strokeDasharray={m.elevado ? "6 4" : undefined}
+              strokeDasharray={m.elevado && !m.enfeite ? "6 4" : undefined}
               vectorEffect="non-scaling-stroke"
             />
             {(m.detalhes ?? []).map((d, i) => (
@@ -821,7 +822,7 @@ export function Planta({
                 pointerEvents="none"
               />
             ))}
-            {!fino && <line
+            {!fino && !m.enfeite && <line
               x1={ini[0]}
               y1={-ini[1]}
               x2={fim[0]}
@@ -831,9 +832,9 @@ export function Planta({
               vectorEffect="non-scaling-stroke"
               markerEnd="url(#seta)"
             />}
-            <text x={rotulo[0]} y={-rotulo[1]} fontSize={90} textAnchor="middle" dy={30} fill="var(--tinta)">
+            {(!m.enfeite || sel) && <text x={rotulo[0]} y={-rotulo[1]} fontSize={90} textAnchor="middle" dy={30} fill="var(--tinta)">
               {m.nome ?? m.tipo}
-            </text>
+            </text>}
           </g>
         );
       })}

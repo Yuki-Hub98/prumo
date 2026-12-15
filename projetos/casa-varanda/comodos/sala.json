@@ -37,245 +37,481 @@
     {
       "id": "sofa",
       "tipo": "sofa",
-      "modelo": "2_lugares",
-      "nome": "Sofá",
+      "modelo": "sofa_cama_3",
+      "nome": "Sofá-cama 3 lugares",
       "centro": [
-        4830,
-        4030
+        3905,
+        4690
       ],
       "rotacao": 90,
       "largura": {
-        "valor": 1600,
+        "valor": 2200,
         "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (sofá 2 lugares), escolha do usuário em 2026-12-02"
+        "obs": "estimada: pela foto de referência da sala (img.png), 2026-12-15"
       },
       "profundidade": {
         "valor": 900,
         "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (sofá 2 lugares)"
+        "obs": "estimada: sofá recolhido no dia a dia (usuário, 2026-12-15); pontas esticadas 1200"
       },
       "altura": {
-        "valor": 850,
+        "valor": 900,
         "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (sofá 2 lugares)"
+        "obs": "estimada: pela foto de referência da sala (img.png), 2026-12-15"
       }
     },
     {
-      "id": "mesa-jantar",
-      "tipo": "mesa",
-      "modelo": "4_lugares",
-      "nome": "Mesa de jantar",
+      "id": "rack-tv",
+      "tipo": "rack",
+      "modelo": "tv_portas",
+      "nome": "Armário da TV",
       "centro": [
-        4550,
-        5500
-      ],
-      "rotacao": 90,
-      "largura": {
-        "valor": 1200,
-        "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (mesa 4 lugares), escolha do usuário em 2026-12-02"
-      },
-      "profundidade": {
-        "valor": 800,
-        "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (mesa 4 lugares)"
-      },
-      "altura": {
-        "valor": 750,
-        "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (mesa 4 lugares)"
-      },
-      "acabamento": "laca_brilho"
-    },
-    {
-      "id": "cadeira-jantar-1",
-      "tipo": "cadeira",
-      "modelo": "estofada",
-      "nome": "Cadeira",
-      "centro": [
-        3865,
-        5800
+        2490,
+        4560
       ],
       "rotacao": 270,
       "largura": {
-        "valor": 480,
+        "valor": 1800,
         "origem": "estimada",
-        "obs": "estimada: pela foto de referência da cozinha"
+        "obs": "estimada: pela foto de referência da sala (img.png), 2026-12-15"
       },
       "profundidade": {
-        "valor": 560,
+        "valor": 350,
         "origem": "estimada",
-        "obs": "estimada: pela foto de referência da cozinha"
+        "obs": "estimada: pela foto de referência da sala (img.png), 2026-12-15"
       },
       "altura": {
-        "valor": 960,
+        "valor": 500,
         "origem": "estimada",
-        "obs": "estimada: pela foto de referência da cozinha"
+        "obs": "estimada: pela foto de referência da sala (img.png), 2026-12-15"
       },
-      "acabamento": "fendi_brilho"
-    },
-    {
-      "id": "cadeira-jantar-2",
-      "tipo": "cadeira",
-      "modelo": "estofada",
-      "nome": "Cadeira",
-      "centro": [
-        3865,
-        5200
-      ],
-      "rotacao": 270,
-      "largura": {
-        "valor": 480,
-        "origem": "estimada",
-        "obs": "estimada: pela foto de referência da cozinha"
-      },
-      "profundidade": {
-        "valor": 560,
-        "origem": "estimada",
-        "obs": "estimada: pela foto de referência da cozinha"
-      },
-      "altura": {
-        "valor": 960,
-        "origem": "estimada",
-        "obs": "estimada: pela foto de referência da cozinha"
-      },
-      "acabamento": "fendi_brilho"
-    },
-    {
-      "id": "cadeira-jantar-3",
-      "tipo": "cadeira",
-      "modelo": "estofada",
-      "nome": "Cadeira",
-      "centro": [
-        5235,
-        5800
-      ],
-      "rotacao": 90,
-      "largura": {
-        "valor": 480,
-        "origem": "estimada",
-        "obs": "estimada: pela foto de referência da cozinha"
-      },
-      "profundidade": {
-        "valor": 560,
-        "origem": "estimada",
-        "obs": "estimada: pela foto de referência da cozinha"
-      },
-      "altura": {
-        "valor": 960,
-        "origem": "estimada",
-        "obs": "estimada: pela foto de referência da cozinha"
-      },
-      "acabamento": "fendi_brilho"
-    },
-    {
-      "id": "cadeira-jantar-4",
-      "tipo": "cadeira",
-      "modelo": "estofada",
-      "nome": "Cadeira",
-      "centro": [
-        5235,
-        5200
-      ],
-      "rotacao": 90,
-      "largura": {
-        "valor": 480,
-        "origem": "estimada",
-        "obs": "estimada: pela foto de referência da cozinha"
-      },
-      "profundidade": {
-        "valor": 560,
-        "origem": "estimada",
-        "obs": "estimada: pela foto de referência da cozinha"
-      },
-      "altura": {
-        "valor": 960,
-        "origem": "estimada",
-        "obs": "estimada: pela foto de referência da cozinha"
-      },
-      "acabamento": "fendi_brilho"
+      "portas": "abrir",
+      "acabamento": "fendi_brilho",
+      "puxador": "cava",
+      "construcao": {
+        "chapa": {
+          "material": "MDF fendi",
+          "espessura": {
+            "valor": 18,
+            "origem": "estimada",
+            "obs": "estimada: MDF 18 mm, padrão de móvel"
+          }
+        },
+        "fundo": {
+          "material": "HDF branco",
+          "espessura": {
+            "valor": 6,
+            "origem": "estimada",
+            "obs": "estimada: fundo em HDF 6 mm"
+          }
+        },
+        "rodape": {
+          "valor": 50,
+          "origem": "estimada",
+          "obs": "estimada: rodapé de 100 mm"
+        },
+        "vaos": [
+          {
+            "largura": {
+              "valor": 540,
+              "origem": "estimada",
+              "obs": "estimada: proporção do modelo pronto"
+            },
+            "espacos": [
+              {
+                "tipo": "nicho"
+              }
+            ],
+            "porta": true
+          },
+          {
+            "espacos": [
+              {
+                "tipo": "gaveta"
+              },
+              {
+                "tipo": "nicho"
+              }
+            ],
+            "porta": false
+          },
+          {
+            "largura": {
+              "valor": 540,
+              "origem": "estimada",
+              "obs": "estimada: proporção do modelo pronto"
+            },
+            "espacos": [
+              {
+                "tipo": "nicho"
+              }
+            ],
+            "porta": true
+          }
+        ]
+      }
     },
     {
       "id": "balcao",
       "tipo": "balcao",
-      "modelo": "280",
-      "nome": "Balcão da cozinha",
+      "modelo": "bar_280",
+      "nome": "Balcão de refeições",
       "centro": [
         5775,
-        4430
+        5290
       ],
       "rotacao": 90,
       "largura": {
         "valor": 2840,
         "origem": "estimada",
-        "obs": "estimada: pela foto de referência da cozinha"
+        "obs": "estimada: pela foto de referência da sala (img_2.png), 2026-12-15"
       },
       "profundidade": {
-        "valor": 300,
+        "valor": 600,
         "origem": "estimada",
-        "obs": "estimada: pela foto de referência da cozinha"
+        "obs": "estimada: pela foto de referência da sala (img_2.png), 2026-12-15"
       },
       "altura": {
         "valor": 1050,
         "origem": "estimada",
-        "obs": "estimada: pela foto de referência da cozinha"
+        "obs": "estimada: pela foto de referência da sala (img_2.png), 2026-12-15"
       }
     },
     {
-      "id": "ripado-parede",
-      "tipo": "painel_ripado",
-      "modelo": "parede",
-      "nome": "Ripado na parede",
+      "id": "banqueta-1",
+      "tipo": "cadeira",
+      "modelo": "banqueta_alta",
+      "nome": "Banqueta",
       "centro": [
-        5810,
-        2895
+        5520,
+        4194
       ],
-      "rotacao": 0,
+      "rotacao": 270,
       "largura": {
-        "valor": 230,
+        "valor": 420,
         "origem": "estimada",
-        "obs": "estimada: pela foto de referência da cozinha"
+        "obs": "estimada: pela foto de referência da sala (img_2.png), 2026-12-15"
       },
       "profundidade": {
-        "valor": 40,
+        "valor": 450,
         "origem": "estimada",
-        "obs": "estimada: pela foto de referência da cozinha"
+        "obs": "estimada: pela foto de referência da sala (img_2.png), 2026-12-15"
       },
       "altura": {
-        "valor": 2660,
+        "valor": 1050,
         "origem": "estimada",
-        "obs": "estimada: pela foto de referência da cozinha"
+        "obs": "estimada: pela foto de referência da sala (img_2.png), 2026-12-15"
       }
     },
     {
-      "id": "ripado-teto",
-      "tipo": "painel_ripado",
-      "modelo": "teto",
-      "nome": "Ripado no teto",
+      "id": "banqueta-2",
+      "tipo": "cadeira",
+      "modelo": "banqueta_alta",
+      "nome": "Banqueta",
       "centro": [
-        5810,
-        4382
+        5520,
+        4841
       ],
-      "rotacao": 0,
+      "rotacao": 270,
       "largura": {
-        "valor": 230,
+        "valor": 420,
         "origem": "estimada",
-        "obs": "estimada: pela foto de referência da cozinha"
+        "obs": "estimada: pela foto de referência da sala (img_2.png), 2026-12-15"
       },
       "profundidade": {
-        "valor": 2935,
+        "valor": 450,
         "origem": "estimada",
-        "obs": "estimada: pela foto de referência da cozinha"
+        "obs": "estimada: pela foto de referência da sala (img_2.png), 2026-12-15"
       },
       "altura": {
-        "valor": 40,
+        "valor": 1050,
         "origem": "estimada",
-        "obs": "estimada: pela foto de referência da cozinha"
+        "obs": "estimada: pela foto de referência da sala (img_2.png), 2026-12-15"
+      }
+    },
+    {
+      "id": "banqueta-3",
+      "tipo": "cadeira",
+      "modelo": "banqueta_alta",
+      "nome": "Banqueta",
+      "centro": [
+        5520,
+        5489
+      ],
+      "rotacao": 270,
+      "largura": {
+        "valor": 420,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da sala (img_2.png), 2026-12-15"
+      },
+      "profundidade": {
+        "valor": 450,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da sala (img_2.png), 2026-12-15"
+      },
+      "altura": {
+        "valor": 1050,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da sala (img_2.png), 2026-12-15"
+      }
+    },
+    {
+      "id": "banqueta-4",
+      "tipo": "cadeira",
+      "modelo": "banqueta_alta",
+      "nome": "Banqueta",
+      "centro": [
+        5520,
+        6136
+      ],
+      "rotacao": 270,
+      "largura": {
+        "valor": 420,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da sala (img_2.png), 2026-12-15"
+      },
+      "profundidade": {
+        "valor": 450,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da sala (img_2.png), 2026-12-15"
+      },
+      "altura": {
+        "valor": 1050,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da sala (img_2.png), 2026-12-15"
+      }
+    },
+    {
+      "id": "nichos-balcao",
+      "tipo": "nicho_iluminado",
+      "modelo": "balcao",
+      "nome": "Nichos iluminados",
+      "centro": [
+        5775,
+        6585
+      ],
+      "rotacao": 180,
+      "largura": {
+        "valor": 600,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da sala (img_2.png), 2026-12-15"
+      },
+      "profundidade": {
+        "valor": 250,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da sala (img_2.png), 2026-12-15"
+      },
+      "altura": {
+        "valor": 1500,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da sala (img_2.png), 2026-12-15"
       },
       "elevacao": {
-        "valor": 2660,
+        "valor": 1050,
         "origem": "estimada",
-        "obs": "estimada: pela foto de referência da cozinha"
+        "obs": "estimada: pela foto de referência da sala (img_2.png), 2026-12-15"
+      }
+    },
+    {
+      "id": "coluna-balcao",
+      "tipo": "fechamento",
+      "modelo": "grafite",
+      "nome": "Fechamento da coluna",
+      "centro": [
+        5700,
+        6818
+      ],
+      "rotacao": 180,
+      "largura": {
+        "valor": 450,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da sala (img_2.png), 2026-12-15"
+      },
+      "profundidade": {
+        "valor": 214,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da sala (img_2.png), 2026-12-15"
+      },
+      "altura": {
+        "valor": 2700,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da sala (img_2.png), 2026-12-15"
+      }
+    },
+    {
+      "id": "forro-balcao",
+      "tipo": "forro_spots",
+      "modelo": "280",
+      "nome": "Forro com spots",
+      "centro": [
+        5775,
+        5290
+      ],
+      "rotacao": 0,
+      "largura": {
+        "valor": 600,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da sala (img_2.png), 2026-12-15"
+      },
+      "profundidade": {
+        "valor": 2840,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da sala (img_2.png), 2026-12-15"
+      },
+      "altura": {
+        "valor": 150,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da sala (img_2.png), 2026-12-15"
+      },
+      "elevacao": {
+        "valor": 2550,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da sala (img_2.png), 2026-12-15"
+      }
+    },
+    {
+      "id": "movel-atras-sofa",
+      "tipo": "aparador",
+      "modelo": "atras_sofa",
+      "nome": "Móvel atrás do sofá",
+      "centro": [
+        4520,
+        4690
+      ],
+      "rotacao": 270,
+      "largura": {
+        "valor": 2200,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da sala (img_1.png), 2026-12-15"
+      },
+      "profundidade": {
+        "valor": 330,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da sala (img_1.png), 2026-12-15"
+      },
+      "altura": {
+        "valor": 650,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da sala (img_1.png), 2026-12-15"
+      },
+      "portas": "abrir",
+      "acabamento": "nogueira",
+      "pes": "metalico",
+      "construcao": {
+        "chapa": {
+          "material": "MDF nogueira",
+          "espessura": {
+            "valor": 18,
+            "origem": "estimada",
+            "obs": "estimada: MDF 18 mm, padrão de móvel"
+          }
+        },
+        "fundo": {
+          "material": "HDF branco",
+          "espessura": {
+            "valor": 6,
+            "origem": "estimada",
+            "obs": "estimada: fundo em HDF 6 mm"
+          }
+        },
+        "rodape": {
+          "valor": 100,
+          "origem": "estimada",
+          "obs": "estimada: rodapé de 100 mm"
+        },
+        "vaos": [
+          {
+            "largura": {
+              "valor": 420,
+              "origem": "estimada",
+              "obs": "estimada: proporção do modelo pronto"
+            },
+            "espacos": [
+              {
+                "tipo": "nicho"
+              },
+              {
+                "tipo": "nicho"
+              }
+            ],
+            "porta": false
+          },
+          {
+            "largura": {
+              "valor": 260,
+              "origem": "estimada",
+              "obs": "estimada: proporção do modelo pronto"
+            },
+            "espacos": [
+              {
+                "tipo": "nicho"
+              },
+              {
+                "tipo": "nicho"
+              }
+            ],
+            "porta": true
+          },
+          {
+            "largura": {
+              "valor": 240,
+              "origem": "estimada",
+              "obs": "estimada: proporção do modelo pronto"
+            },
+            "espacos": [
+              {
+                "tipo": "nicho"
+              },
+              {
+                "tipo": "nicho"
+              }
+            ],
+            "porta": false
+          },
+          {
+            "largura": {
+              "valor": 590,
+              "origem": "estimada",
+              "obs": "estimada: proporção do modelo pronto"
+            },
+            "espacos": [
+              {
+                "tipo": "nicho"
+              },
+              {
+                "tipo": "nicho"
+              }
+            ],
+            "porta": true
+          },
+          {
+            "largura": {
+              "valor": 240,
+              "origem": "estimada",
+              "obs": "estimada: proporção do modelo pronto"
+            },
+            "espacos": [
+              {
+                "tipo": "nicho"
+              },
+              {
+                "tipo": "nicho"
+              }
+            ],
+            "porta": false
+          },
+          {
+            "espacos": [
+              {
+                "tipo": "gaveta"
+              },
+              {
+                "tipo": "gaveta"
+              }
+            ],
+            "porta": false
+          }
+        ]
       }
     }
   ]

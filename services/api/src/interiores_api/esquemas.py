@@ -153,6 +153,7 @@ class Malha3D(_Esquema):
     vertices: list[tuple[float, float, float]]
     faces: list[list[int]]
     material: str
+    suave: bool = Field(False, description="Superfície curva: a luz passa lisa entre as faces.")
     oculto_em: list[str] = Field(default_factory=list)
     extras: dict[str, str] = Field(default_factory=dict, description="estrutura, pavimento...")
 
@@ -171,6 +172,33 @@ class Material3D(_Esquema):
     )
 
 
+class Movimento3D(_Esquema):
+    """Do desenho parado até o outro estado: giro em volta do eixo e depois deslocamento."""
+
+    pivo: tuple[float, float, float]
+    eixo: tuple[float, float, float]
+    angulo: float = Field(description="Graus, anti-horário olhando contra o eixo.")
+    vetor: tuple[float, float, float]
+
+
+class Acao3D(_Esquema):
+    """O que se mexe ou liga no 3D. As peças dela trazem ``extras.acao`` (este id) e
+    ``extras.mov`` (o índice em ``movimentos``)."""
+
+    id: str
+    rotulo: str
+    tipo: Literal["abrir", "luz", "fogo", "tela", "agua", "girar"]
+    aberta: bool = Field(False, description="O desenho parado já é o estado aberto/ligado.")
+    movimentos: list[Movimento3D] = Field(default_factory=list)
+    pontos: list[tuple[float, float, float]] = Field(
+        default_factory=list, description="Luz e fogo: onde brilha. Água: de onde sai."
+    )
+    ate: float = Field(0.0, description="Água: altura em que ela cai (mm).")
+    raio: float = Field(0.0, description="Água: raio do jato (mm).")
+    cor: str | None = None
+    extras: dict[str, str] = Field(default_factory=dict, description="movel, pavimento...")
+
+
 class Cena3D(_Esquema):
     """Cena calculada pelo core (a mesma que vai para o Blender, sem câmeras e luzes), para o
     visor montar o 3D ao vivo: muda junto com a planta, a cada versão (rascunho incluído)."""
@@ -179,6 +207,7 @@ class Cena3D(_Esquema):
     prismas: list[Prisma3D]
     caixas: list[Caixa3D]
     malhas: list[Malha3D] = Field(default_factory=list)
+    acoes: list[Acao3D] = Field(default_factory=list)
     materiais: dict[str, Material3D]
     aviso: str | None = None
     andares: list[str] = Field(
@@ -387,6 +416,16 @@ class NovoComodo(_Esquema):
     ajustar_lados: bool = True
 
 
+class Apoio(_Esquema):
+    """Em cima de outro móvel do cômodo, ou dentro de um nicho dele."""
+
+    movel: str
+    nivel: int = Field(0, ge=0, description="Índice em ``superficies`` do móvel (0 = a de cima).")
+
+    def par(self) -> tuple[str, int]:
+        return self.movel, self.nivel
+
+
 class NovoMovel(_Esquema):
     """Móvel do catálogo. Posição: ``centro`` (+ ``rotacao``) **ou** ``parede`` (+ ``distancia``).
 
@@ -401,7 +440,12 @@ class NovoMovel(_Esquema):
     centro: tuple[int, int] | None = None
     rotacao: Literal[0, 90, 180, 270] | None = None
     parede: str | None = None
-    distancia: int = Field(0, ge=0, description="mm do início da parede até a borda do móvel")
+    distancia: int | None = Field(
+        0,
+        ge=0,
+        description="mm do início da parede até a borda do móvel; null = um trecho livre",
+    )
+    sobre: Apoio | None = None
     medidas: dict[str, Medida] = Field(
         default_factory=dict, description="largura, profundidade, altura, elevacao, largura_porta"
     )
@@ -520,6 +564,7 @@ class MoverMovel(_Esquema):
     rotacao: Literal[0, 90, 180, 270] | None = None
     parede: str | None = None
     distancia: int = Field(0, ge=0)
+    sobre: Apoio | None = None
 
 
 NovaAbertura = Porta | Janela

@@ -32,6 +32,7 @@ const PINTURA: Record<string, { fill: string; stroke: string }> = {
   divisoria: { fill: "var(--superficie-2)", stroke: "var(--tinta-suave)" },
   prateleira: { fill: "var(--superficie-2)", stroke: "var(--tinta-suave)" },
   rodape: { fill: "var(--linha-forte)", stroke: "var(--tinta-suave)" },
+  pe: { fill: "var(--tinta-suave)", stroke: "var(--tinta)" },
   perna: { fill: "var(--tinta-suave)", stroke: "var(--tinta)" },
   painel: { fill: "var(--superficie-2)", stroke: "var(--tinta-suave)" },
   gaveta: { fill: "var(--superficie)", stroke: "var(--tinta)" },

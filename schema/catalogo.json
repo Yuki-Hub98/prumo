@@ -11,6 +11,7 @@
         "direita",
         "frente"
       ],
+      "lugar": "piso",
       "assento": true,
       "modelos": [
         {
@@ -89,6 +90,7 @@
       "lados_uso": [
         "frente"
       ],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -115,6 +117,7 @@
       "lados_uso": [
         "frente"
       ],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -154,6 +157,7 @@
       "lados_uso": [
         "frente"
       ],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -219,6 +223,7 @@
       "lados_uso": [
         "frente"
       ],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -271,6 +276,7 @@
       "lados_uso": [
         "frente"
       ],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -297,6 +303,7 @@
       "lados_uso": [
         "frente"
       ],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -336,6 +343,7 @@
       "lados_uso": [
         "frente"
       ],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -362,6 +370,7 @@
       "lados_uso": [
         "frente"
       ],
+      "lugar": "piso",
       "assento": true,
       "modelos": [
         {
@@ -404,6 +413,32 @@
           "forma": null
         },
         {
+          "id": "sofa_cama_3",
+          "nome": "Sofá-cama 3 lugares, pontas esticadas",
+          "largura": 2300,
+          "profundidade": 1200,
+          "altura": 900,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "sofa_cama_3_aberto",
+          "nome": "Sofá-cama 3 lugares, aberto como cama",
+          "largura": 2300,
+          "profundidade": 1700,
+          "altura": 900,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
           "id": "canto",
           "nome": "De canto em L (260 × 160)",
           "largura": 2600,
@@ -427,6 +462,7 @@
       "lados_uso": [
         "frente"
       ],
+      "lugar": "piso",
       "assento": true,
       "modelos": [
         {
@@ -455,6 +491,7 @@
         "esquerda",
         "direita"
       ],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -495,6 +532,19 @@
           "polegadas": null,
           "energia": null,
           "forma": null
+        },
+        {
+          "id": "banqueta_alta",
+          "nome": "Banqueta alta de balcão (42 × 45)",
+          "largura": 420,
+          "profundidade": 450,
+          "altura": 1050,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
         }
       ],
       "modelo_padrao": "padrao"
@@ -507,6 +557,7 @@
       "lados_uso": [
         "frente"
       ],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -549,6 +600,7 @@
         "esquerda",
         "direita"
       ],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -640,6 +692,7 @@
       "lados_uso": [
         "frente"
       ],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -718,6 +771,7 @@
       "lados_uso": [
         "frente"
       ],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -742,6 +796,7 @@
       "categoria": "eletronicos",
       "simbolo": "tela",
       "lados_uso": [],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -820,6 +875,7 @@
       "lados_uso": [
         "frente"
       ],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -847,6 +903,19 @@
           "polegadas": null,
           "energia": null,
           "forma": null
+        },
+        {
+          "id": "tv_portas",
+          "nome": "Planejado: portas e nicho (190 × 35)",
+          "largura": 1900,
+          "profundidade": 350,
+          "altura": 500,
+          "elevacao": null,
+          "portas": "abrir",
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
         }
       ],
       "modelo_padrao": "padrao"
@@ -861,6 +930,7 @@
         "direita",
         "frente"
       ],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -900,6 +970,7 @@
       "lados_uso": [
         "frente"
       ],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -927,6 +998,19 @@
           "polegadas": null,
           "energia": null,
           "forma": null
+        },
+        {
+          "id": "atras_sofa",
+          "nome": "Baixo, para trás do sofá: nichos, portas e gavetas (230 × 35)",
+          "largura": 2300,
+          "profundidade": 350,
+          "altura": 650,
+          "elevacao": null,
+          "portas": "abrir",
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
         }
       ],
       "modelo_padrao": "120"
@@ -937,6 +1021,7 @@
       "categoria": "eletronicos",
       "simbolo": "generico",
       "lados_uso": [],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -978,6 +1063,7 @@
         "esquerda",
         "direita"
       ],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -1015,6 +1101,7 @@
       "categoria": "escritorio",
       "simbolo": "monitor",
       "lados_uso": [],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -1065,6 +1152,7 @@
       "categoria": "escritorio",
       "simbolo": "notebook",
       "lados_uso": [],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -1102,6 +1190,7 @@
       "categoria": "escritorio",
       "simbolo": "gabinete",
       "lados_uso": [],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -1152,6 +1241,7 @@
       "categoria": "escritorio",
       "simbolo": "teclado",
       "lados_uso": [],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -1191,6 +1281,7 @@
       "lados_uso": [
         "frente"
       ],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -1228,6 +1319,7 @@
       "categoria": "sentar",
       "simbolo": "generico",
       "lados_uso": [],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -1267,6 +1359,7 @@
       "lados_uso": [
         "frente"
       ],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -1306,6 +1399,7 @@
       "lados_uso": [
         "frente"
       ],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -1345,6 +1439,7 @@
       "lados_uso": [
         "frente"
       ],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -1382,6 +1477,7 @@
       "categoria": "area_servico",
       "simbolo": "cestos",
       "lados_uso": [],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -1419,6 +1515,7 @@
       "categoria": "area_servico",
       "simbolo": "varao",
       "lados_uso": [],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -1443,6 +1540,7 @@
       "categoria": "sob_medida",
       "simbolo": "quadros",
       "lados_uso": [],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -1467,6 +1565,7 @@
       "categoria": "sob_medida",
       "simbolo": "generico",
       "lados_uso": [],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -1506,6 +1605,7 @@
       "lados_uso": [
         "frente"
       ],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -1571,6 +1671,7 @@
       "lados_uso": [
         "frente"
       ],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -1623,6 +1724,7 @@
       "lados_uso": [
         "frente"
       ],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -1673,6 +1775,7 @@
       "categoria": "cozinha",
       "simbolo": "coifa",
       "lados_uso": [],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -1712,6 +1815,7 @@
       "lados_uso": [
         "frente"
       ],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -1749,6 +1853,7 @@
       "categoria": "cozinha",
       "simbolo": "balcao",
       "lados_uso": [],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -1769,6 +1874,19 @@
           "nome": "Balcão 280 × 35",
           "largura": 2800,
           "profundidade": 350,
+          "altura": 1050,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "bar_280",
+          "nome": "Balcão de refeições 280 × 60, ripado e com beiral",
+          "largura": 2800,
+          "profundidade": 600,
           "altura": 1050,
           "elevacao": null,
           "portas": null,
@@ -1799,6 +1917,7 @@
       "categoria": "sob_medida",
       "simbolo": "generico",
       "lados_uso": [],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -1807,6 +1926,19 @@
           "largura": 20,
           "profundidade": 650,
           "altura": 2400,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "grafite",
+          "nome": "Coluna grafite até o teto",
+          "largura": 450,
+          "profundidade": 215,
+          "altura": 2700,
           "elevacao": null,
           "portas": null,
           "largura_porta": null,
@@ -1836,6 +1968,7 @@
       "categoria": "sob_medida",
       "simbolo": "ripado",
       "lados_uso": [],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -1868,6 +2001,56 @@
       "modelo_padrao": "parede"
     },
     {
+      "tipo": "nicho_iluminado",
+      "nome": "Coluna de nichos iluminados",
+      "categoria": "sob_medida",
+      "simbolo": "generico",
+      "lados_uso": [],
+      "lugar": "piso",
+      "assento": false,
+      "modelos": [
+        {
+          "id": "balcao",
+          "nome": "Sobre o balcão 60 × 25 × 150",
+          "largura": 600,
+          "profundidade": 250,
+          "altura": 1500,
+          "elevacao": 1050,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        }
+      ],
+      "modelo_padrao": "balcao"
+    },
+    {
+      "tipo": "forro_spots",
+      "nome": "Forro rebaixado com spots",
+      "categoria": "sob_medida",
+      "simbolo": "generico",
+      "lados_uso": [],
+      "lugar": "piso",
+      "assento": false,
+      "modelos": [
+        {
+          "id": "280",
+          "nome": "Faixa 60 × 280, 15 cm de altura",
+          "largura": 600,
+          "profundidade": 2800,
+          "altura": 150,
+          "elevacao": 2550,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        }
+      ],
+      "modelo_padrao": "280"
+    },
+    {
       "tipo": "vaso",
       "nome": "Vaso sanitário",
       "categoria": "banheiro",
@@ -1875,6 +2058,7 @@
       "lados_uso": [
         "frente"
       ],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -1927,6 +2111,7 @@
       "lados_uso": [
         "frente"
       ],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -1979,6 +2164,7 @@
       "lados_uso": [
         "frente"
       ],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -2031,6 +2217,7 @@
       "lados_uso": [
         "frente"
       ],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -2107,6 +2294,7 @@
       "categoria": "eletronicos",
       "simbolo": "ar_condicionado",
       "lados_uso": [],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -2170,6 +2358,7 @@
       "categoria": "eletronicos",
       "simbolo": "ventilador_teto",
       "lados_uso": [],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -2207,6 +2396,7 @@
       "categoria": "eletronicos",
       "simbolo": "ventilador",
       "lados_uso": [],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -2246,6 +2436,7 @@
       "lados_uso": [
         "frente"
       ],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {
@@ -2304,6 +2495,564 @@
       "modelo_padrao": "alvenaria_100"
     },
     {
+      "tipo": "taca",
+      "nome": "Taças e copos",
+      "categoria": "enfeites",
+      "simbolo": "enfeite",
+      "lados_uso": [],
+      "lugar": "apoio",
+      "assento": false,
+      "modelos": [
+        {
+          "id": "vinho",
+          "nome": "Taça de vinho (1)",
+          "largura": 85,
+          "profundidade": 85,
+          "altura": 220,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "jogo_vinho",
+          "nome": "4 taças de vinho em fila",
+          "largura": 380,
+          "profundidade": 85,
+          "altura": 220,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "espumante",
+          "nome": "Taça de espumante (1)",
+          "largura": 65,
+          "profundidade": 65,
+          "altura": 240,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "copo",
+          "nome": "Copo baixo (1)",
+          "largura": 80,
+          "profundidade": 80,
+          "altura": 95,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        }
+      ],
+      "modelo_padrao": "vinho"
+    },
+    {
+      "tipo": "prato",
+      "nome": "Pratos",
+      "categoria": "enfeites",
+      "simbolo": "enfeite",
+      "lados_uso": [],
+      "lugar": "apoio",
+      "assento": false,
+      "modelos": [
+        {
+          "id": "jantar",
+          "nome": "Prato raso com sobremesa em cima",
+          "largura": 270,
+          "profundidade": 270,
+          "altura": 35,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "pilha",
+          "nome": "Pilha de 6 pratos",
+          "largura": 270,
+          "profundidade": 270,
+          "altura": 85,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "tigela",
+          "nome": "Tigela / fruteira",
+          "largura": 280,
+          "profundidade": 280,
+          "altura": 100,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        }
+      ],
+      "modelo_padrao": "jantar"
+    },
+    {
+      "tipo": "talheres",
+      "nome": "Talheres",
+      "categoria": "enfeites",
+      "simbolo": "enfeite",
+      "lados_uso": [],
+      "lugar": "apoio",
+      "assento": false,
+      "modelos": [
+        {
+          "id": "jogo",
+          "nome": "Garfo, faca e colher",
+          "largura": 130,
+          "profundidade": 215,
+          "altura": 8,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "porta_talheres",
+          "nome": "Porta-talheres com talheres",
+          "largura": 120,
+          "profundidade": 120,
+          "altura": 260,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        }
+      ],
+      "modelo_padrao": "jogo"
+    },
+    {
+      "tipo": "lugar_posto",
+      "nome": "Lugar posto à mesa",
+      "categoria": "enfeites",
+      "simbolo": "enfeite",
+      "lados_uso": [],
+      "lugar": "apoio",
+      "assento": false,
+      "modelos": [
+        {
+          "id": "completo",
+          "nome": "Prato, talheres e taça",
+          "largura": 460,
+          "profundidade": 330,
+          "altura": 220,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        }
+      ],
+      "modelo_padrao": "completo"
+    },
+    {
+      "tipo": "livros",
+      "nome": "Livros",
+      "categoria": "enfeites",
+      "simbolo": "enfeite",
+      "lados_uso": [],
+      "lugar": "apoio",
+      "assento": false,
+      "modelos": [
+        {
+          "id": "em_pe",
+          "nome": "Fila em pé (30 cm)",
+          "largura": 300,
+          "profundidade": 160,
+          "altura": 235,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "pilha",
+          "nome": "Pilha deitada",
+          "largura": 240,
+          "profundidade": 170,
+          "altura": 120,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        }
+      ],
+      "modelo_padrao": "em_pe"
+    },
+    {
+      "tipo": "vaso_decorativo",
+      "nome": "Vasos",
+      "categoria": "enfeites",
+      "simbolo": "enfeite",
+      "lados_uso": [],
+      "lugar": "apoio",
+      "assento": false,
+      "modelos": [
+        {
+          "id": "classico",
+          "nome": "Vaso bojudo",
+          "largura": 180,
+          "profundidade": 180,
+          "altura": 280,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "garrafa",
+          "nome": "Vaso garrafa",
+          "largura": 110,
+          "profundidade": 110,
+          "altura": 340,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "flores",
+          "nome": "Vaso com flores",
+          "largura": 240,
+          "profundidade": 240,
+          "altura": 420,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "folhagem",
+          "nome": "Vaso com folhagem",
+          "largura": 320,
+          "profundidade": 320,
+          "altura": 420,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "piso",
+          "nome": "Vaso alto de piso",
+          "largura": 350,
+          "profundidade": 350,
+          "altura": 800,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        }
+      ],
+      "modelo_padrao": "classico"
+    },
+    {
+      "tipo": "escultura",
+      "nome": "Esculturas",
+      "categoria": "enfeites",
+      "simbolo": "enfeite",
+      "lados_uso": [],
+      "lugar": "apoio",
+      "assento": false,
+      "modelos": [
+        {
+          "id": "argola",
+          "nome": "Argola sobre base",
+          "largura": 200,
+          "profundidade": 70,
+          "altura": 240,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "esferas",
+          "nome": "Trio de esferas",
+          "largura": 260,
+          "profundidade": 110,
+          "altura": 110,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        }
+      ],
+      "modelo_padrao": "argola"
+    },
+    {
+      "tipo": "vela",
+      "nome": "Velas",
+      "categoria": "enfeites",
+      "simbolo": "enfeite",
+      "lados_uso": [],
+      "lugar": "apoio",
+      "assento": false,
+      "modelos": [
+        {
+          "id": "trio",
+          "nome": "Trio de velas",
+          "largura": 270,
+          "profundidade": 80,
+          "altura": 200,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        }
+      ],
+      "modelo_padrao": "trio"
+    },
+    {
+      "tipo": "porta_retrato",
+      "nome": "Porta-retrato",
+      "categoria": "enfeites",
+      "simbolo": "enfeite",
+      "lados_uso": [],
+      "lugar": "apoio",
+      "assento": false,
+      "modelos": [
+        {
+          "id": "15x20",
+          "nome": "Foto 15 × 20",
+          "largura": 180,
+          "profundidade": 50,
+          "altura": 230,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        }
+      ],
+      "modelo_padrao": "15x20"
+    },
+    {
+      "tipo": "quadro",
+      "nome": "Quadro",
+      "categoria": "enfeites",
+      "simbolo": "enfeite",
+      "lados_uso": [],
+      "lugar": "parede",
+      "assento": false,
+      "modelos": [
+        {
+          "id": "60x80",
+          "nome": "Em pé 60 × 80",
+          "largura": 600,
+          "profundidade": 30,
+          "altura": 800,
+          "elevacao": 1200,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "40x50",
+          "nome": "Em pé 40 × 50",
+          "largura": 400,
+          "profundidade": 30,
+          "altura": 500,
+          "elevacao": 1350,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "120x80",
+          "nome": "Deitado 120 × 80",
+          "largura": 1200,
+          "profundidade": 30,
+          "altura": 800,
+          "elevacao": 1200,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        }
+      ],
+      "modelo_padrao": "60x80"
+    },
+    {
+      "tipo": "espelho",
+      "nome": "Espelho",
+      "categoria": "enfeites",
+      "simbolo": "enfeite",
+      "lados_uso": [],
+      "lugar": "parede",
+      "assento": false,
+      "modelos": [
+        {
+          "id": "redondo_60",
+          "nome": "Redondo 60",
+          "largura": 600,
+          "profundidade": 30,
+          "altura": 600,
+          "elevacao": 1250,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "retangular",
+          "nome": "Retangular 60 × 120",
+          "largura": 600,
+          "profundidade": 30,
+          "altura": 1200,
+          "elevacao": 700,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        }
+      ],
+      "modelo_padrao": "redondo_60"
+    },
+    {
+      "tipo": "relogio_parede",
+      "nome": "Relógio de parede",
+      "categoria": "enfeites",
+      "simbolo": "enfeite",
+      "lados_uso": [],
+      "lugar": "parede",
+      "assento": false,
+      "modelos": [
+        {
+          "id": "35",
+          "nome": "Redondo 35",
+          "largura": 350,
+          "profundidade": 45,
+          "altura": 350,
+          "elevacao": 1700,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        }
+      ],
+      "modelo_padrao": "35"
+    },
+    {
+      "tipo": "prato_parede",
+      "nome": "Pratos de parede",
+      "categoria": "enfeites",
+      "simbolo": "enfeite",
+      "lados_uso": [],
+      "lugar": "parede",
+      "assento": false,
+      "modelos": [
+        {
+          "id": "trio",
+          "nome": "Trio de pratos",
+          "largura": 720,
+          "profundidade": 35,
+          "altura": 230,
+          "elevacao": 1500,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        }
+      ],
+      "modelo_padrao": "trio"
+    },
+    {
+      "tipo": "prateleira_parede",
+      "nome": "Prateleira de parede",
+      "categoria": "enfeites",
+      "simbolo": "enfeite",
+      "lados_uso": [],
+      "lugar": "parede",
+      "assento": false,
+      "modelos": [
+        {
+          "id": "80",
+          "nome": "80 × 20",
+          "largura": 800,
+          "profundidade": 200,
+          "altura": 35,
+          "elevacao": 1400,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "120",
+          "nome": "120 × 25",
+          "largura": 1200,
+          "profundidade": 250,
+          "altura": 35,
+          "elevacao": 1400,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        }
+      ],
+      "modelo_padrao": "80"
+    },
+    {
       "tipo": "sob_medida",
       "nome": "Móvel sob medida",
       "categoria": "sob_medida",
@@ -2311,6 +3060,7 @@
       "lados_uso": [
         "frente"
       ],
+      "lugar": "piso",
       "assento": false,
       "modelos": [
         {

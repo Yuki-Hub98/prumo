@@ -18,6 +18,7 @@ import {
   MeshStandardMaterial,
   Shape,
 } from "three";
+import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import type { Esquemas } from "../api/cliente";
 
@@ -74,8 +75,12 @@ function caixa(c: Caixa, mat: Material): Mesh {
   return malha;
 }
 
-/** Malha livre (corrimão inclinado): cada face (vista de fora) vira triângulos em leque;
- * sem vértices repartidos entre faces, a luz fica chapada em cada face (quina viva). */
+/** Quina viva da peça curva: o mesmo ângulo do render (``bpy_cena.malha``). */
+const QUINA = (40 * Math.PI) / 180;
+
+/** Malha livre (corrimão inclinado, louça, vasos): cada face (vista de fora) vira triângulos em leque;
+ * sem vértices repartidos entre faces, a luz fica chapada em cada face (quina viva). Com
+ * ``suave`` a curva fica lisa, menos nas quinas. */
 export function malha(m: Malha, mat: Material): Mesh {
   const pos: number[] = [];
   for (const f of m.faces)
@@ -87,7 +92,7 @@ export function malha(m: Malha, mat: Material): Mesh {
   const geo = new BufferGeometry();
   geo.setAttribute("position", new Float32BufferAttribute(pos, 3));
   geo.computeVertexNormals();
-  return new Mesh(geo, mat);
+  return new Mesh(m.suave ? toCreasedNormals(geo, QUINA) : geo, mat);
 }
 
 /** Grupo three com tudo da cena. Quem chama descarta o anterior com :func:`descartar`. */

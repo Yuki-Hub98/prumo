@@ -22,11 +22,13 @@ from interiores_core import (
     churrasqueira,
     cotas,
     cozinha_planejada,
+    enfeites,
     envidracamento,
     escadas,
     geometria,
     lavanderia,
     planejado,
+    sala_planejada,
 )
 from interiores_core.medidas import medidas_estimadas
 from interiores_core.modelo import (
@@ -102,6 +104,14 @@ class ParteTela(_Tela):
     nome: str
 
 
+class SuperficieTela(_Tela):
+    nome: str
+    altura: int
+    """mm do piso."""
+    vao: int | None = None
+    """Altura livre, se for um nicho."""
+
+
 class MovelTela(_Tela):
     id: str
     comodo: str
@@ -116,6 +126,8 @@ class MovelTela(_Tela):
     """Não ocupa o piso (TV na parede, armário aéreo)."""
     partes: list[ParteTela] = []
     """Partes com cor própria (portas, gavetas...), além do corpo."""
+    enfeite: bool = False
+    """Louça, livros, vasos, peças de parede: a tela desenha por cima, sem nome."""
     planejavel: bool = False
     """Dá para montar por dentro (vãos, gavetas, portas, prateleiras)."""
     contorno: list[Pt] = []
@@ -127,6 +139,8 @@ class MovelTela(_Tela):
     """Já tem construção (é planejado)."""
     bancada: bool = False
     """Bancada/mesa planejada (tampo, pernas e módulos)."""
+    superficies: list[SuperficieTela] = []
+    """Onde dá para apoiar um enfeite: o tampo e os nichos abertos."""
     detalhes: list[list[Pt]] = []
     """Contornos de dentro, para a planta (bancada: pernas, painéis e módulos)."""
 
@@ -383,6 +397,11 @@ def pavimento_para_tela(
             formas=list(geometria.formas_possiveis(m)),
             planejado=m.construcao is not None,
             bancada=m.bancada is not None,
+            enfeite=enfeites.eh_enfeite(m),
+            superficies=[
+                SuperficieTela(nome=s.nome, altura=round(s.z), vao=round(s.vao) if s.vao else None)
+                for s in enfeites.superficies(m)
+            ],
             detalhes=_detalhes_bancada(m) or _detalhes_simbolo(m),
         )
         for c in pav.comodos
@@ -497,6 +516,8 @@ def _detalhes_simbolo(m: Movel) -> list[list[Pt]]:
             aparelhos.linhas_planta(m)
             or cozinha_planejada.linhas_planta(m)
             or lavanderia.linhas_planta(m)
+            or sala_planejada.linhas_planta(m)
+            or enfeites.linhas_planta(m)
         )
     return [_pts([geometria.girar_movel(m, x, y) for x, y in pl]) for pl in linhas]
 
