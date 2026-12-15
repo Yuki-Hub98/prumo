@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import type { Cores, PavimentoTela } from "../api/cliente";
 import { useCena } from "../dados";
+import { MODO_PARADO } from "../visor/acoes";
 import type { Pintura } from "../visor/Visor3D";
 
 // three.js é pesado: só baixa quando a pessoa abre o 3D
@@ -46,6 +47,7 @@ export function Tela3D({
   const [modo, setModo] = useState<"comodo" | "pavimento" | "casa">("comodo");
   const inteiro = modo === "pavimento";
   const casa = modo === "casa";
+  const [interacao, setInteracao] = useState(MODO_PARADO);
   const [ate, setAte] = useState<string | null>(null);
   const atual = comodo ?? comodos[0]?.id ?? null;
   // no 3D não dá para clicar no cômodo: o da lista fica selecionado (abre o painel de cores)
@@ -116,6 +118,8 @@ export function Tela3D({
               chave={casa ? "casa" : inteiro ? `pavimento:${pavimento}` : `comodo:${atual}`}
               andares={ordem}
               ate={ateEfetivo}
+              modo={interacao}
+              aoModo={setInteracao}
               pintura={pintura}
               selecionado={selecionado}
               aoMovel={aoSelecionarMovel}

@@ -16,6 +16,8 @@ type ItemCatalogo = {
   tipo: string;
   nome: string;
   categoria: string;
+  /** Onde a peça fica: no piso, apoiada num móvel ou na parede (enfeites). */
+  lugar: "piso" | "apoio" | "parede";
   modelos: { id: string; nome: string; largura: number; profundidade: number; altura: number }[];
   modelo_padrao: string;
 };
@@ -54,13 +56,14 @@ export function PainelMovel({
   const [parede, setParede] = useState("");
   const [distancia, setDistancia] = useState("0");
   const [detalhe, setDetalhe] = useState(false);
+  const [apoio, setApoio] = useState("");
   const movel = projeto?.comodos[comodo]?.moveis?.find((m) => m.id === id);
   if (!movel) return null;
   const caminho = { codigo, comodo, id_: id };
   const formas = geometria.moveis.find((m) => m.id === id)?.formas;
   const paredesDoComodo = geometria.paredes.filter((p) => p.lado_a === comodo || p.lado_b === comodo);
 
-  const mover = (corpo: { rotacao?: 0 | 90 | 180 | 270; parede?: string; distancia?: number }) =>
+  const mover = (corpo: { rotacao?: 0 | 90 | 180 | 270; parede?: string; distancia?: number; sobre?: { movel: string; nivel: number } }) =>
     editar.mutate((versao) =>
       ou(
         api.POST("/projetos/{codigo}/comodos/{comodo}/moveis/{id_}/mover", {
@@ -159,6 +162,14 @@ export function PainelMovel({
           Ok
         </button>
       </form>
+      {catalogo?.itens.find((i) => i.tipo === movel.tipo)?.lugar === "apoio" && (
+        <div className="mb-2 flex flex-wrap items-center gap-1 text-sm">
+          <SeletorApoio geometria={geometria} comodo={comodo} fora={id} valor={apoio} aoMudar={setApoio} />
+          <button className={botao} disabled={!apoio || editar.isPending} onClick={() => mover({ sobre: lerApoio(apoio)! })}>
+            Apoiar
+          </button>
+        </div>
+      )}
       {(["largura", "profundidade", "altura", "elevacao"] as const).map((campo) => (
         <CampoMedida
           key={campo}
@@ -517,6 +528,43 @@ function SalvarComoModelo({ codigo, comodo, movel, nomeAtual }: { codigo: string
   );
 }
 
+/** "movel|nivel" de todos os lugares do cômodo onde dá para apoiar um enfeite. */
+function SeletorApoio({
+  geometria,
+  comodo,
+  fora,
+  valor,
+  aoMudar,
+}: {
+  geometria: PavimentoTela;
+  comodo: string;
+  /** Peça que está sendo apoiada (não se apoia nela mesma). */
+  fora?: string;
+  valor: string;
+  aoMudar: (v: string) => void;
+}) {
+  const suportes = geometria.moveis.filter((m) => m.comodo === comodo && m.id !== fora && m.superficies?.length);
+  return (
+    <select aria-label="Apoiar em" className="min-w-0 flex-1 rounded-md border" value={valor} onChange={(e) => aoMudar(e.target.value)}>
+      <option value="">{suportes.length ? "Apoiar em…" : "Nenhum móvel com tampo aqui"}</option>
+      {suportes.map((m) => (
+        <optgroup key={m.id} label={m.nome ?? m.id}>
+          {m.superficies!.map((s, i) => (
+            <option key={i} value={`${m.id}|${i}`}>
+              {m.nome ?? m.id}: {s.nome}
+            </option>
+          ))}
+        </optgroup>
+      ))}
+    </select>
+  );
+}
+
+function lerApoio(v: string): { movel: string; nivel: number } | null {
+  const i = v.lastIndexOf("|");
+  return i < 0 ? null : { movel: v.slice(0, i), nivel: Number(v.slice(i + 1)) };
+}
+
 export function AdicionarMovel({
   codigo,
   geometria,
@@ -544,14 +592,32 @@ export function AdicionarMovel({
       cliente.invalidateQueries({ queryKey: ["modelos-proprios"] });
     },
   });
+  const [apoio, setApoio] = useState("");
+  const [parede, setParede] = useState("");
   const item = catalogo?.itens.find((i) => i.tipo === tipo);
+  const lugar = item?.lugar ?? "piso";
   const alvo = comodo || comodos[0]?.id || "";
   const centro = comodos.find((c) => c.id === alvo)?.centro;
+  const paredes = geometria.paredes.filter((p) => p.lado_a === alvo || p.lado_b === alvo);
+  /** Onde a peça entra; ``null`` enquanto falta escolher. */
+  const posicao = () => {
+    if (lugar === "apoio" && apoio) return { sobre: lerApoio(apoio)! };
+    if (lugar === "parede") {
+      return parede ? { parede, distancia: null } : null;
+    }
+    return centro ? { centro: [Math.round(centro[0]), Math.round(centro[1])] as [number, number] } : null;
+  };
 
   return (
     <Caixa titulo="Adicionar móvel">
       <div className="flex flex-col gap-1 text-sm">
-        <select className="rounded-md border" value={alvo} onChange={(e) => setComodo(e.target.value)}>
+        <select className="rounded-md border" value={alvo}
+          onChange={(e) => {
+            setComodo(e.target.value);
+            setApoio("");
+            setParede("");
+          }}
+        >
           {comodos.map((c) => (
             <option key={c.id} value={c.id}>
               {c.nome}
@@ -577,7 +643,21 @@ export function AdicionarMovel({
             </optgroup>
           )}
           <optgroup label="Catálogo">
-            {catalogo?.itens.map((i) => (
+            {catalogo?.itens.filter((i) => i.categoria !== "enfeites").map((i) => (
+              <option key={i.tipo} value={i.tipo}>
+                {i.nome}
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label="Enfeites de apoiar">
+            {catalogo?.itens.filter((i) => i.categoria === "enfeites" && i.lugar === "apoio").map((i) => (
+              <option key={i.tipo} value={i.tipo}>
+                {i.nome}
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label="Enfeites de parede">
+            {catalogo?.itens.filter((i) => i.categoria === "enfeites" && i.lugar === "parede").map((i) => (
               <option key={i.tipo} value={i.tipo}>
                 {i.nome}
               </option>
@@ -607,9 +687,20 @@ export function AdicionarMovel({
             ))}
           </select>
         )}
+        {lugar === "apoio" && <SeletorApoio geometria={geometria} comodo={alvo} valor={apoio} aoMudar={setApoio} />}
+        {lugar === "parede" && (
+          <select aria-label="Parede" className="rounded-md border" value={parede} onChange={(e) => setParede(e.target.value)}>
+            <option value="">Pendurar na parede…</option>
+            {paredes.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.id}
+              </option>
+            ))}
+          </select>
+        )}
         <button
           className={botao}
-          disabled={!(item || proprio) || !centro || editar.isPending}
+          disabled={!(item || proprio) || !centro || (lugar === "parede" && !parede) || editar.isPending}
           onClick={() =>
             editar.mutate((versao) =>
               ou(
@@ -620,14 +711,14 @@ export function AdicionarMovel({
                     : {
                         tipo,
                         modelo: modelo || null,
-                        centro: [Math.round(centro![0]), Math.round(centro![1])],
+                        ...posicao(),
                       },
                 }),
               ),
             )
           }
         >
-          Pôr no centro do cômodo
+          {lugar === "apoio" && apoio ? "Pôr em cima" : lugar === "parede" ? "Pendurar na parede" : lugar === "apoio" ? "Pôr no chão, no centro do cômodo" : "Pôr no centro do cômodo"}
         </button>
         <p className="text-xs text-tinta-suave">
           {proprio

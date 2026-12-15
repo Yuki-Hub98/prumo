@@ -1428,6 +1428,60 @@ export interface components {
              */
             estimada?: boolean;
         };
+        /**
+         * Acao3D
+         * @description O que se mexe ou liga no 3D. As peças dela trazem ``extras.acao`` (este id) e
+         *     ``extras.mov`` (o índice em ``movimentos``).
+         */
+        Acao3D: {
+            /** Id */
+            id: string;
+            /** Rotulo */
+            rotulo: string;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "abrir" | "luz" | "fogo" | "tela" | "agua" | "girar";
+            /**
+             * Aberta
+             * @description O desenho parado já é o estado aberto/ligado.
+             * @default false
+             */
+            aberta?: boolean;
+            /** Movimentos */
+            movimentos?: components["schemas"]["Movimento3D"][];
+            /**
+             * Pontos
+             * @description Luz e fogo: onde brilha. Água: de onde sai.
+             */
+            pontos?: [
+                number,
+                number,
+                number
+            ][];
+            /**
+             * Ate
+             * @description Água: altura em que ela cai (mm).
+             * @default 0
+             */
+            ate?: number;
+            /**
+             * Raio
+             * @description Água: raio do jato (mm).
+             * @default 0
+             */
+            raio?: number;
+            /** Cor */
+            cor?: string | null;
+            /**
+             * Extras
+             * @description movel, pavimento...
+             */
+            extras?: {
+                [key: string]: string;
+            };
+        };
         /** AdicionarPavimento */
         AdicionarPavimento: {
             pavimento: components["schemas"]["NovoPavimento"];
@@ -1503,6 +1557,20 @@ export interface components {
              * @description A pasta não é apagada: vai para projetos/_apagados/ (fotos, croquis).
              */
             pasta_movida_para: string | null;
+        };
+        /**
+         * Apoio
+         * @description Em cima de outro móvel do cômodo, ou dentro de um nicho dele.
+         */
+        Apoio: {
+            /** Movel */
+            movel: string;
+            /**
+             * Nivel
+             * @description Índice em ``superficies`` do móvel (0 = a de cima).
+             * @default 0
+             */
+            nivel?: number;
         };
         /**
          * Bancada
@@ -1598,6 +1666,8 @@ export interface components {
             caixas: components["schemas"]["Caixa3D"][];
             /** Malhas */
             malhas?: components["schemas"]["Malha3D"][];
+            /** Acoes */
+            acoes?: components["schemas"]["Acao3D"][];
             /** Materiais */
             materiais: {
                 [key: string]: components["schemas"]["Material3D"];
@@ -2346,6 +2416,12 @@ export interface components {
             faces: number[][];
             /** Material */
             material: string;
+            /**
+             * Suave
+             * @description Superfície curva: a luz passa lisa entre as faces.
+             * @default false
+             */
+            suave?: boolean;
             /** Oculto Em */
             oculto_em?: string[];
             /**
@@ -2711,6 +2787,11 @@ export interface components {
              */
             partes?: components["schemas"]["ParteTela"][];
             /**
+             * Enfeite
+             * @default false
+             */
+            enfeite?: boolean;
+            /**
              * Planejavel
              * @default false
              */
@@ -2744,6 +2825,11 @@ export interface components {
              */
             bancada?: boolean;
             /**
+             * Superficies
+             * @default []
+             */
+            superficies?: components["schemas"]["SuperficieTela"][];
+            /**
              * Detalhes
              * @default []
              */
@@ -2771,6 +2857,7 @@ export interface components {
              * @default 0
              */
             distancia?: number;
+            sobre?: components["schemas"]["Apoio"] | null;
         };
         /** MoverVertice */
         MoverVertice: {
@@ -2781,6 +2868,35 @@ export interface components {
             ];
             /** Para */
             para: [
+                number,
+                number
+            ];
+        };
+        /**
+         * Movimento3D
+         * @description Do desenho parado até o outro estado: giro em volta do eixo e depois deslocamento.
+         */
+        Movimento3D: {
+            /** Pivo */
+            pivo: [
+                number,
+                number,
+                number
+            ];
+            /** Eixo */
+            eixo: [
+                number,
+                number,
+                number
+            ];
+            /**
+             * Angulo
+             * @description Graus, anti-horário olhando contra o eixo.
+             */
+            angulo: number;
+            /** Vetor */
+            vetor: [
+                number,
                 number,
                 number
             ];
@@ -2889,10 +3005,11 @@ export interface components {
             parede?: string | null;
             /**
              * Distancia
-             * @description mm do início da parede até a borda do móvel
+             * @description mm do início da parede até a borda do móvel; null = um trecho livre
              * @default 0
              */
-            distancia?: number;
+            distancia?: number | null;
+            sobre?: components["schemas"]["Apoio"] | null;
             /**
              * Medidas
              * @description largura, profundidade, altura, elevacao, largura_porta
@@ -3551,6 +3668,15 @@ export interface components {
             nome_valor: string;
             /** Motivo */
             motivo: string;
+        };
+        /** SuperficieTela */
+        SuperficieTela: {
+            /** Nome */
+            nome: string;
+            /** Altura */
+            altura: number;
+            /** Vao */
+            vao?: number | null;
         };
         /** SuperficieTinta */
         SuperficieTinta: {

@@ -23,7 +23,12 @@ export const MINIMO_MM = 100;
 /** Só as peças do móvel ``id`` (prismas e caixas marcados com ``movel``). */
 export function cenaDoMovel(cena: Cena3D, id: string): Cena3D {
   const doMovel = (p: { extras?: Record<string, string> | null }) => p.extras?.movel === id;
-  return { ...cena, prismas: cena.prismas.filter(doMovel), caixas: cena.caixas.filter(doMovel) };
+  return {
+    ...cena,
+    prismas: cena.prismas.filter(doMovel),
+    caixas: cena.caixas.filter(doMovel),
+    malhas: cena.malhas?.filter(doMovel), // louça, vasos, tambor da máquina
+  };
 }
 
 /** Onde fica cada alça (m): no meio da face que ela puxa, na caixa atual do móvel. */

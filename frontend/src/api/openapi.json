@@ -5144,6 +5144,104 @@
         ],
         "title": "AberturaTela"
       },
+      "Acao3D": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "rotulo": {
+            "type": "string",
+            "title": "Rotulo"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "abrir",
+              "luz",
+              "fogo",
+              "tela",
+              "agua",
+              "girar"
+            ],
+            "title": "Tipo"
+          },
+          "aberta": {
+            "type": "boolean",
+            "title": "Aberta",
+            "description": "O desenho parado já é o estado aberto/ligado.",
+            "default": false
+          },
+          "movimentos": {
+            "items": {
+              "$ref": "#/components/schemas/Movimento3D"
+            },
+            "type": "array",
+            "title": "Movimentos"
+          },
+          "pontos": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array",
+              "maxItems": 3,
+              "minItems": 3
+            },
+            "type": "array",
+            "title": "Pontos",
+            "description": "Luz e fogo: onde brilha. Água: de onde sai."
+          },
+          "ate": {
+            "type": "number",
+            "title": "Ate",
+            "description": "Água: altura em que ela cai (mm).",
+            "default": 0.0
+          },
+          "raio": {
+            "type": "number",
+            "title": "Raio",
+            "description": "Água: raio do jato (mm).",
+            "default": 0.0
+          },
+          "cor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cor"
+          },
+          "extras": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Extras",
+            "description": "movel, pavimento..."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "rotulo",
+          "tipo"
+        ],
+        "title": "Acao3D",
+        "description": "O que se mexe ou liga no 3D. As peças dela trazem ``extras.acao`` (este id) e\n``extras.mov`` (o índice em ``movimentos``)."
+      },
       "AdicionarPavimento": {
         "properties": {
           "pavimento": {
@@ -5305,6 +5403,28 @@
           "pasta_movida_para"
         ],
         "title": "Apagado"
+      },
+      "Apoio": {
+        "properties": {
+          "movel": {
+            "type": "string",
+            "title": "Movel"
+          },
+          "nivel": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Nivel",
+            "description": "Índice em ``superficies`` do móvel (0 = a de cima).",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "movel"
+        ],
+        "title": "Apoio",
+        "description": "Em cima de outro móvel do cômodo, ou dentro de um nicho dele."
       },
       "Bancada": {
         "properties": {
@@ -5496,6 +5616,13 @@
             },
             "type": "array",
             "title": "Malhas"
+          },
+          "acoes": {
+            "items": {
+              "$ref": "#/components/schemas/Acao3D"
+            },
+            "type": "array",
+            "title": "Acoes"
           },
           "materiais": {
             "additionalProperties": {
@@ -7349,6 +7476,12 @@
             "type": "string",
             "title": "Material"
           },
+          "suave": {
+            "type": "boolean",
+            "title": "Suave",
+            "description": "Superfície curva: a luz passa lisa entre as faces.",
+            "default": false
+          },
           "oculto_em": {
             "items": {
               "type": "string"
@@ -8339,6 +8472,11 @@
             "title": "Partes",
             "default": []
           },
+          "enfeite": {
+            "type": "boolean",
+            "title": "Enfeite",
+            "default": false
+          },
           "planejavel": {
             "type": "boolean",
             "title": "Planejavel",
@@ -8384,6 +8522,14 @@
             "type": "boolean",
             "title": "Bancada",
             "default": false
+          },
+          "superficies": {
+            "items": {
+              "$ref": "#/components/schemas/SuperficieTela"
+            },
+            "type": "array",
+            "title": "Superficies",
+            "default": []
           },
           "detalhes": {
             "items": {
@@ -8477,6 +8623,16 @@
             "minimum": 0.0,
             "title": "Distancia",
             "default": 0
+          },
+          "sobre": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Apoio"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -8522,6 +8678,76 @@
           "para"
         ],
         "title": "MoverVertice"
+      },
+      "Movimento3D": {
+        "properties": {
+          "pivo": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Pivo"
+          },
+          "eixo": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Eixo"
+          },
+          "angulo": {
+            "type": "number",
+            "title": "Angulo",
+            "description": "Graus, anti-horário olhando contra o eixo."
+          },
+          "vetor": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Vetor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "pivo",
+          "eixo",
+          "angulo",
+          "vetor"
+        ],
+        "title": "Movimento3D",
+        "description": "Do desenho parado até o outro estado: giro em volta do eixo e depois deslocamento."
       },
       "Mudanca": {
         "properties": {
@@ -8787,11 +9013,28 @@
             "title": "Parede"
           },
           "distancia": {
-            "type": "integer",
-            "minimum": 0.0,
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Distancia",
-            "description": "mm do início da parede até a borda do móvel",
+            "description": "mm do início da parede até a borda do móvel; null = um trecho livre",
             "default": 0
+          },
+          "sobre": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Apoio"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "medidas": {
             "additionalProperties": {
@@ -10473,6 +10716,35 @@
         ],
         "title": "Sugestao",
         "description": "Trocar um campo de um móvel do cômodo para ficar como na foto."
+      },
+      "SuperficieTela": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "altura": {
+            "type": "integer",
+            "title": "Altura"
+          },
+          "vao": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vao"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "altura"
+        ],
+        "title": "SuperficieTela"
       },
       "SuperficieTinta": {
         "properties": {
