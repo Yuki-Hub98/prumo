@@ -11,6 +11,8 @@ import itertools
 import re
 
 from interiores_core.catalogo import Simbolo, item_do_tipo
+from interiores_core.cozinha_planejada import tem_armarios
+from interiores_core.lavanderia import eh_organizador
 from interiores_core.modelo import Movel
 
 CORPO = "corpo"
@@ -49,6 +51,11 @@ PARTES: dict[str, str] = {
     "pas": "Pás",
     "grade": "Grade",
     "coifa": "Coifa e chaminé",
+    "revestimento": "Revestimento",
+    "ripas": "Ripas",
+    "visor": "Frente de vidro",
+    "cabides": "Cabides",
+    "toalhas": "Toalhas",
 }
 """Id → nome para a tela, na ordem em que aparecem."""
 
@@ -79,6 +86,13 @@ POR_SIMBOLO: dict[Simbolo, tuple[str, ...]] = {
     Simbolo.AR_CONDICIONADO: ("frente",),
     Simbolo.VENTILADOR_TETO: ("pas",),
     Simbolo.VENTILADOR: ("pas", "grade", "base"),
+    Simbolo.COIFA: ("coifa",),
+    Simbolo.FORNO: ("visor",),
+    Simbolo.RIPADO: ("ripas",),
+    Simbolo.BALCAO: ("tampo", "revestimento"),
+    Simbolo.CESTOS: (),
+    Simbolo.VARAO: ("cabides",),
+    Simbolo.QUADROS: ("moldura",),
 }
 PLANEJADO: tuple[str, ...] = ("portas", "gavetas", "puxadores", "prateleiras")
 """Móvel planejado (com ``construcao``): caixa = corpo; portas, frentes de gaveta,
@@ -119,6 +133,12 @@ _REGRAS: tuple[tuple[re.Pattern[str], str], ...] = tuple(
         (r"^pa\d+$", "pas"),
         (r"^fio\d+$", "grade"),  # "grade" é do beliche (estrutura)
         (r"^(coifa|chamine)\d*$", "coifa"),
+        (r"^revestimento$", "revestimento"),
+        (r"^ripa\d+$", "ripas"),
+        (r"^visor$", "visor"),
+        (r"^cabide\d+$", "cabides"),
+        (r"^toalha\d+$", "toalhas"),
+        (r"^moldura\d+$", "moldura"),
     )
 )
 
@@ -141,8 +161,14 @@ def partes_do_movel(m: Movel) -> tuple[str, ...]:
     simbolo = item.simbolo if item else Simbolo.GENERICO
     if simbolo is Simbolo.FOGAO and eh_cooktop(m):
         return ("tampo", "bocas")  # sem forno: sem porta nem puxador
+    if simbolo is Simbolo.PIA and eh_cuba(m):
+        return ("cuba", "torneira")  # a bancada e o gabinete são de outro móvel
     if simbolo is Simbolo.VASO and m.altura.valor < ALTURA_MIN_CAIXA:
         return ("assento",)  # suspenso: caixa embutida na parede
+    if simbolo is Simbolo.BALCAO and tem_armarios(m):
+        return ("tampo", "revestimento", "portas", "puxadores")
+    if simbolo is Simbolo.CESTOS and eh_organizador(m):
+        return ("toalhas",)
     partes = POR_SIMBOLO[simbolo]
     if m.pes == "rodape":  # sem pé: o rodapé recuado é do corpo
         partes = tuple(p for p in partes if p != "pes")
@@ -158,6 +184,14 @@ ALTURA_MAX_COOKTOP = 200
 
 def eh_cooktop(m: Movel) -> bool:
     return m.altura.valor < ALTURA_MAX_COOKTOP
+
+
+ALTURA_MAX_CUBA = 100
+"""Pia mais baixa que isto (mm) é só a cuba com a torneira, embutida numa bancada."""
+
+
+def eh_cuba(m: Movel) -> bool:
+    return m.altura.valor < ALTURA_MAX_CUBA
 
 
 def _partes_dos_modulos(m: Movel) -> tuple[str, ...]:

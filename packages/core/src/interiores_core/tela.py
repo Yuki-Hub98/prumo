@@ -21,9 +21,11 @@ from interiores_core import (
     catalogo,
     churrasqueira,
     cotas,
+    cozinha_planejada,
     envidracamento,
     escadas,
     geometria,
+    lavanderia,
     planejado,
 )
 from interiores_core.medidas import medidas_estimadas
@@ -491,7 +493,11 @@ def _detalhes_simbolo(m: Movel) -> list[list[Pt]]:
     if item.simbolo is catalogo.Simbolo.CHURRASQUEIRA:
         linhas = churrasqueira.linhas_planta(m)
     else:
-        linhas = aparelhos.linhas_planta(m)
+        linhas = (
+            aparelhos.linhas_planta(m)
+            or cozinha_planejada.linhas_planta(m)
+            or lavanderia.linhas_planta(m)
+        )
     return [_pts([geometria.girar_movel(m, x, y) for x, y in pl]) for pl in linhas]
 
 

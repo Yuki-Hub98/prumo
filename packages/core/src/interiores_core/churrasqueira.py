@@ -7,6 +7,9 @@ Referencial do móvel (costas em -y, frente em +y, x de lado a lado, z do piso),
 - **boca do fogo**: laterais e fundo de tijolo, braseiro e grelha;
 - **viga** em cima da boca, **coifa** em degraus afinando até a **chaminé**, encostada atrás.
 
+O modelo **revestido** é uma torre reta: a mesma base e boca, e daí até o teto na largura
+toda, sem viga nem coifa em degraus.
+
 Abaixo de ``ALTURA_REFERENCIA`` as alturas encolhem na mesma proporção.
 """
 
@@ -32,6 +35,10 @@ DEGRAUS_COIFA = 4
 
 Retangulo = tuple[float, float, float, float]
 """x0, y0, x1, y1."""
+
+
+def eh_revestida(m: Movel) -> bool:
+    return (m.modelo or "").startswith("revestida")
 
 
 @dataclass(frozen=True)

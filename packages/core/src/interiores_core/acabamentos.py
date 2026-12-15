@@ -20,6 +20,7 @@ class Acabamento:
     textura: str | None
     """``madeira`` (com veios), ``madeira_lisa`` (MDF amadeirado, sem tábuas) ou nenhuma."""
     rugosidade: float
+    metal: bool = False
 
 
 ACABAMENTOS: dict[str, Acabamento] = {
@@ -29,7 +30,29 @@ ACABAMENTOS: dict[str, Acabamento] = {
     "branco_fosco": Acabamento("Branco fosco", "#F2F0EC", None, 0.65),
     "laca_brilho": Acabamento("Laca com brilho", "#F7F7F5", None, 0.12),
     "preto_fosco": Acabamento("Preto fosco", "#2B2B2B", None, 0.6),
+    "nogueira": Acabamento("MDF nogueira", "#7B4F30", "madeira_lisa", 0.45),
+    "fendi_brilho": Acabamento("Fendi com brilho", "#A0968A", None, 0.15),
+    "inox": Acabamento("Inox", "#B9BCC0", None, 0.28, metal=True),
+    "reflecta": Acabamento("Vidro reflecta bronze", "#8F857A", None, 0.06, metal=True),
 }
+PEDRAS: dict[str, str] = {
+    "bege": "#CFC7BA",
+    "branc": "#E9E6E0",
+    "pret": "#141415",
+    "cinza": "#8D8C8A",
+}
+"""Cor da pedra pelo que está escrito no material do tampo ("Granito preto São Gabriel")."""
+PEDRA_PADRAO = "#2E2B29"
+
+
+def cor_da_pedra(material: str) -> str | None:
+    """Cor do tampo se o material for pedra (granito, mármore, quartzo...); senão ``None``."""
+    texto = material.lower()
+    if not any(p in texto for p in ("granito", "mármore", "marmore", "quartz", "pedra")):
+        return None
+    return next((cor for chave, cor in PEDRAS.items() if chave in texto), PEDRA_PADRAO)
+
+
 PUXADORES: dict[str, str] = {
     "barra": "Barra",
     "botao": "Botão",
