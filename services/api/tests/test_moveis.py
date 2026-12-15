@@ -267,3 +267,23 @@ def test_baixar_desenho_e_lista_de_corte(api: TestClient) -> None:
     assert any(p["nome"] == "Tampo" and p["fita"] == "2C2L" for p in vista["lista"])
     assert api.get(f"{MOVEIS}/{mesa}/planejado.png").status_code == 404
     assert api.get(f"{MOVEIS}/cama/planejado.pdf").status_code == 422  # não é planejado
+
+
+def test_enfeite_apoiado_e_pendurado(api: TestClient) -> None:
+    r = api.post(MOVEIS, params={"versao": 1}, json={"tipo": "mesa", "centro": [1500, 1500]})
+    assert r.status_code == 200, r.text
+    r = api.post(MOVEIS, params={"versao": 2}, json={"tipo": "taca", "sobre": {"movel": "mesa"}})
+    assert r.status_code == 200, r.text
+    geo = api.get("/projetos/casa/pavimentos/terreo/geometria").json()
+    por_id = {m["id"]: m for m in geo["moveis"]}
+    assert por_id["mesa"]["superficies"][0]["nome"] == "em cima"
+    assert por_id["taca"]["enfeite"] and por_id["taca"]["elevado"]
+    ruim = {"tipo": "taca", "sobre": {"movel": "mesa", "nivel": 9}}
+    assert api.post(MOVEIS, params={"versao": 3}, json=ruim).status_code == 422
+    r = api.post(MOVEIS, params={"versao": 3}, json={"tipo": "quadro", "parede": "p2"})
+    assert r.status_code == 200, r.text
+    cena = api.get("/projetos/casa/pavimentos/terreo/comodos/quarto/cena")
+    if cena.status_code == 200:
+        assert any(m["suave"] for m in cena.json()["malhas"])
+    r = api.post(f"{MOVEIS}/taca/mover", params={"versao": 4}, json={"sobre": {"movel": "mesa"}})
+    assert r.status_code == 200, r.text

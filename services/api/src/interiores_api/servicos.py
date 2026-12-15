@@ -666,7 +666,7 @@ class Servico:
             pasta=Path(), projeto=c.projeto, dados_comodos=c.comodos, variacoes=c.variacoes
         )
         cena = montar_cena_casa(carregado)
-        campos = ("prismas", "caixas", "malhas", "materiais", "aviso", "andares")
+        campos = ("prismas", "caixas", "malhas", "acoes", "materiais", "aviso", "andares")
         return Cena3D.model_validate({"versao": versao, **{k: cena[k] for k in campos}})
 
     def cena(self, codigo: str, comodo: str | None = None, pavimento: str | None = None) -> Cena3D:
@@ -684,7 +684,7 @@ class Servico:
         else:
             assert comodo is not None
             cena = montar_cena(carregado, comodo, vistas=())
-        campos = ("prismas", "caixas", "malhas", "materiais", "aviso")
+        campos = ("prismas", "caixas", "malhas", "acoes", "materiais", "aviso")
         return Cena3D.model_validate({"versao": versao, **{k: cena[k] for k in campos}})
 
     def _carregado(self, codigo: str) -> tuple[ProjetoCarregado, int]:
