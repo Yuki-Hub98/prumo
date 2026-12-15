@@ -8,9 +8,9 @@
       "nome": "Lateral da torre",
       "centro": [
         6085,
-        3245
+        6555
       ],
-      "rotacao": 0,
+      "rotacao": 180,
       "largura": {
         "valor": 20,
         "origem": "estimada",
@@ -35,9 +35,9 @@
       "nome": "Geladeira inverse",
       "centro": [
         6475,
-        3255
+        6545
       ],
-      "rotacao": 0,
+      "rotacao": 180,
       "largura": {
         "valor": 750,
         "origem": "estimada",
@@ -61,9 +61,9 @@
       "nome": "Armário sobre a geladeira",
       "centro": [
         6475,
-        3200
+        6600
       ],
-      "rotacao": 0,
+      "rotacao": 180,
       "largura": {
         "valor": 760,
         "origem": "estimada",
@@ -122,9 +122,9 @@
       "nome": "Torre: gavetas",
       "centro": [
         7155,
-        3185
+        6615
       ],
-      "rotacao": 0,
+      "rotacao": 180,
       "largura": {
         "valor": 600,
         "origem": "estimada",
@@ -186,9 +186,9 @@
       "nome": "Forno de embutir",
       "centro": [
         7155,
-        3185
+        6615
       ],
-      "rotacao": 0,
+      "rotacao": 180,
       "largura": {
         "valor": 600,
         "origem": "estimada",
@@ -217,9 +217,9 @@
       "nome": "Micro-ondas de embutir",
       "centro": [
         7155,
-        3185
+        6615
       ],
-      "rotacao": 0,
+      "rotacao": 180,
       "largura": {
         "valor": 600,
         "origem": "estimada",
@@ -247,9 +247,9 @@
       "nome": "Nichos de garrafas",
       "centro": [
         7155,
-        3185
+        6615
       ],
-      "rotacao": 0,
+      "rotacao": 180,
       "largura": {
         "valor": 600,
         "origem": "estimada",
@@ -330,9 +330,9 @@
       "nome": "Torre: armário de cima",
       "centro": [
         7155,
-        3185
+        6615
       ],
-      "rotacao": 0,
+      "rotacao": 180,
       "largura": {
         "valor": 600,
         "origem": "estimada",
@@ -391,7 +391,7 @@
       "nome": "Bancada em L",
       "centro": [
         8015,
-        4675
+        5125
       ],
       "rotacao": 90,
       "largura": {
@@ -426,7 +426,7 @@
             "id": "gavetas",
             "trecho": "costas",
             "distancia": {
-              "valor": 0,
+              "valor": 3100,
               "origem": "estimada",
               "obs": "estimada: pela foto de referência da cozinha"
             },
@@ -479,7 +479,7 @@
             "id": "temperos",
             "trecho": "costas",
             "distancia": {
-              "valor": 500,
+              "valor": 2800,
               "origem": "estimada",
               "obs": "estimada: pela foto de referência da cozinha"
             },
@@ -530,7 +530,7 @@
             "id": "pia",
             "trecho": "costas",
             "distancia": {
-              "valor": 800,
+              "valor": 2000,
               "origem": "estimada",
               "obs": "estimada: pela foto de referência da cozinha"
             },
@@ -578,7 +578,7 @@
             "id": "gavetoes",
             "trecho": "costas",
             "distancia": {
-              "valor": 1600,
+              "valor": 1200,
               "origem": "estimada",
               "obs": "estimada: pela foto de referência da cozinha"
             },
@@ -628,7 +628,7 @@
             "id": "panelas",
             "trecho": "costas",
             "distancia": {
-              "valor": 2400,
+              "valor": 600,
               "origem": "estimada",
               "obs": "estimada: pela foto de referência da cozinha"
             },
@@ -679,7 +679,7 @@
             "id": "canto",
             "trecho": "costas",
             "distancia": {
-              "valor": 3000,
+              "valor": 0,
               "origem": "estimada",
               "obs": "estimada: pela foto de referência da cozinha"
             },
@@ -784,7 +784,7 @@
         "origem": "estimada",
         "obs": "estimada: pela foto de referência da cozinha"
       },
-      "lado_l": "direita"
+      "lado_l": "esquerda"
     },
     {
       "id": "fogao",
@@ -793,9 +793,9 @@
       "nome": "Cooktop",
       "centro": [
         7770,
-        3175
+        6625
       ],
-      "rotacao": 0,
+      "rotacao": 180,
       "largura": {
         "valor": 600,
         "origem": "estimada",
@@ -824,7 +824,7 @@
       "nome": "Cuba de inox",
       "centro": [
         8270,
-        5275
+        4525
       ],
       "rotacao": 90,
       "largura": {
@@ -855,9 +855,9 @@
       "nome": "Coifa",
       "centro": [
         7770,
-        3115
+        6685
       ],
-      "rotacao": 0,
+      "rotacao": 180,
       "largura": {
         "valor": 600,
         "origem": "estimada",
@@ -885,9 +885,9 @@
       "nome": "Nicho ao lado da coifa",
       "centro": [
         8150,
-        3050
+        6750
       ],
-      "rotacao": 0,
+      "rotacao": 180,
       "largura": {
         "valor": 150,
         "origem": "estimada",
@@ -950,7 +950,7 @@
       "nome": "Aéreo: fechamento do canto",
       "centro": [
         8400,
-        3050
+        6750
       ],
       "rotacao": 90,
       "largura": {
@@ -981,7 +981,7 @@
       "nome": "Aéreo de porta inteira",
       "centro": [
         8400,
-        3525
+        6275
       ],
       "rotacao": 90,
       "largura": {
@@ -1045,7 +1045,7 @@
       "nome": "Aéreo de baixo",
       "centro": [
         8400,
-        4125
+        5675
       ],
       "rotacao": 90,
       "largura": {
@@ -1106,7 +1106,7 @@
       "nome": "Aéreo de cima",
       "centro": [
         8400,
-        4125
+        5675
       ],
       "rotacao": 90,
       "largura": {
@@ -1167,7 +1167,7 @@
       "nome": "Aéreo sobre a janela (vidro reflecta)",
       "centro": [
         8400,
-        5275
+        4525
       ],
       "rotacao": 90,
       "largura": {
@@ -1244,7 +1244,7 @@
       "nome": "Nichos ao lado da janela",
       "centro": [
         8400,
-        6300
+        3500
       ],
       "rotacao": 90,
       "largura": {

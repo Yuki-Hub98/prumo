@@ -341,6 +341,27 @@
               },
               "vaos": [
                 {
+                  "largura": {
+                    "valor": 382,
+                    "origem": "estimada",
+                    "obs": "estimada: divisória para a prateleira não envergar (usuário, 2026-12-15)"
+                  },
+                  "espacos": [
+                    {
+                      "tipo": "nicho",
+                      "altura": {
+                        "valor": 480,
+                        "origem": "estimada",
+                        "obs": "estimada: lavanderia pela foto de referência (img_4), 2026-12-15"
+                      }
+                    },
+                    {
+                      "tipo": "nicho"
+                    }
+                  ],
+                  "porta": false
+                },
+                {
                   "espacos": [
                     {
                       "tipo": "nicho",
@@ -430,14 +451,45 @@
       "modelo": "roupa",
       "nome": "Cestos de roupa",
       "centro": [
-        7975,
+        7584,
         2385
       ],
       "rotacao": 180,
       "largura": {
-        "valor": 1100,
+        "valor": 360,
+        "origem": "estimada",
+        "obs": "estimada: divisória para a prateleira não envergar (usuário, 2026-12-15)"
+      },
+      "profundidade": {
+        "valor": 420,
         "origem": "estimada",
         "obs": "estimada: padrão do catálogo (cestos e organizadores 3 cestos de roupa (110 × 42))"
+      },
+      "altura": {
+        "valor": 440,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cestos e organizadores 3 cestos de roupa (110 × 42))"
+      },
+      "elevacao": {
+        "valor": 80,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cestos e organizadores 3 cestos de roupa (110 × 42))"
+      }
+    },
+    {
+      "id": "cestos-roupa-2",
+      "tipo": "cestos",
+      "modelo": "roupa",
+      "nome": "Cestos de roupa",
+      "centro": [
+        8175,
+        2385
+      ],
+      "rotacao": 180,
+      "largura": {
+        "valor": 740,
+        "origem": "estimada",
+        "obs": "estimada: divisória para a prateleira não envergar (usuário, 2026-12-15)"
       },
       "profundidade": {
         "valor": 420,
@@ -461,14 +513,45 @@
       "modelo": "organizadores",
       "nome": "Organizadores",
       "centro": [
-        7975,
+        7584,
         2355
       ],
       "rotacao": 180,
       "largura": {
-        "valor": 1100,
+        "valor": 360,
+        "origem": "estimada",
+        "obs": "estimada: divisória para a prateleira não envergar (usuário, 2026-12-15)"
+      },
+      "profundidade": {
+        "valor": 350,
         "origem": "estimada",
         "obs": "estimada: padrão do catálogo (cestos e organizadores Organizadores com toalhas)"
+      },
+      "altura": {
+        "valor": 200,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cestos e organizadores Organizadores com toalhas)"
+      },
+      "elevacao": {
+        "valor": 580,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cestos e organizadores Organizadores com toalhas)"
+      }
+    },
+    {
+      "id": "organizadores-2",
+      "tipo": "cestos",
+      "modelo": "organizadores",
+      "nome": "Organizadores",
+      "centro": [
+        8175,
+        2355
+      ],
+      "rotacao": 180,
+      "largura": {
+        "valor": 740,
+        "origem": "estimada",
+        "obs": "estimada: divisória para a prateleira não envergar (usuário, 2026-12-15)"
       },
       "profundidade": {
         "valor": 350,

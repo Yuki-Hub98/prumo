@@ -841,9 +841,9 @@
           "id": "porta-varanda",
           "parede": "varanda-sala",
           "distancia_inicio": {
-            "valor": 1200,
+            "valor": 830,
             "origem": "estimada",
-            "obs": "estimada: porta de correr varanda → sala, fora do vão da escada"
+            "obs": "estimada: porta mais para a esquerda na planta, para o lado da TV (usuário, 2026-12-15); antes 1200"
           },
           "largura": {
             "valor": 1500,
@@ -885,6 +885,8 @@
             "origem": "estimada",
             "obs": "estimada: basculante do desenho"
           },
+          "abertura": "basculante",
+          "folhas": 1,
           "veneziana": false
         },
         {
@@ -911,6 +913,8 @@
             "origem": "estimada",
             "obs": "estimada: basculante do desenho"
           },
+          "abertura": "basculante",
+          "folhas": 1,
           "veneziana": false
         },
         {
@@ -942,9 +946,9 @@
           "id": "janela-cozinha",
           "parede": "ext-cozinha-dir",
           "distancia_inicio": {
-            "valor": 1700,
+            "valor": 950,
             "origem": "estimada",
-            "obs": "estimada: pela foto de referência da cozinha"
+            "obs": "estimada: cozinha espelhada, a janela acompanha a pia (usuário, 2026-12-15); antes 1700"
           },
           "largura": {
             "valor": 1550,
@@ -999,7 +1003,7 @@
           "tipo": "agua_fria",
           "posicao": [
             8650,
-            5275
+            4525
           ],
           "altura": {
             "valor": 600,
@@ -1014,7 +1018,7 @@
           "tipo": "esgoto",
           "posicao": [
             8650,
-            5275
+            4525
           ],
           "altura": {
             "valor": 500,
@@ -1245,7 +1249,7 @@
           "tipo": "ponto_luz",
           "posicao": [
             7000,
-            4500
+            5300
           ],
           "altura": {
             "valor": 2700,
@@ -1260,7 +1264,7 @@
           "tipo": "ponto_luz",
           "posicao": [
             7000,
-            5900
+            3900
           ],
           "altura": {
             "valor": 2700,
