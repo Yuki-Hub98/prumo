@@ -393,3 +393,14 @@ def test_imovel_e_codigo(casa: Projeto) -> None:
     assert edicao.renomear_projeto(casa, "casa-praia").projeto.projeto == "casa-praia"
     with pytest.raises(EdicaoInvalidaError, match="dados inválidos"):
         edicao.renomear_projeto(casa, "Casa Praia")
+
+
+def test_remover_parede_que_desmonta_o_comodo_explica_o_caminho() -> None:
+    """Com 3 paredes, tirar mais uma não vira erro cru do modelo: diz para remover o cômodo."""
+    raiz = Path(__file__).resolve().parents[3] / "projetos" / "casa"
+    projeto = edicao.ler_projeto(raiz)
+    pav = projeto.pavimentos[0]
+    alvo = pav.comodos[0]
+    with pytest.raises(edicao.EdicaoInvalidaError, match="remover cômodo"):
+        for pid in list(alvo.paredes):
+            projeto = edicao.remover_parede(projeto, pav.id, pid, cascata=True).projeto
