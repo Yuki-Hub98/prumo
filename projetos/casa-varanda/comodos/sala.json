@@ -66,10 +66,10 @@
       "modelo": "4_lugares",
       "nome": "Mesa de jantar",
       "centro": [
-        4835,
-        5975
+        4550,
+        5500
       ],
-      "rotacao": 0,
+      "rotacao": 90,
       "largura": {
         "valor": 1200,
         "origem": "estimada",
@@ -84,110 +84,198 @@
         "valor": 750,
         "origem": "estimada",
         "obs": "estimada: padrão do catálogo (mesa 4 lugares)"
-      }
+      },
+      "acabamento": "laca_brilho"
     },
     {
       "id": "cadeira-jantar-1",
       "tipo": "cadeira",
-      "modelo": "padrao",
+      "modelo": "estofada",
       "nome": "Cadeira",
       "centro": [
-        4505,
-        6635
+        3865,
+        5800
       ],
-      "rotacao": 180,
+      "rotacao": 270,
       "largura": {
-        "valor": 450,
+        "valor": 480,
         "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+        "obs": "estimada: pela foto de referência da cozinha"
       },
       "profundidade": {
-        "valor": 500,
+        "valor": 560,
         "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+        "obs": "estimada: pela foto de referência da cozinha"
       },
       "altura": {
-        "valor": 900,
+        "valor": 960,
         "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
-      }
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "acabamento": "fendi_brilho"
     },
     {
       "id": "cadeira-jantar-2",
       "tipo": "cadeira",
-      "modelo": "padrao",
+      "modelo": "estofada",
       "nome": "Cadeira",
       "centro": [
-        4505,
-        5305
+        3865,
+        5200
       ],
-      "rotacao": 0,
+      "rotacao": 270,
       "largura": {
-        "valor": 450,
+        "valor": 480,
         "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+        "obs": "estimada: pela foto de referência da cozinha"
       },
       "profundidade": {
-        "valor": 500,
+        "valor": 560,
         "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+        "obs": "estimada: pela foto de referência da cozinha"
       },
       "altura": {
-        "valor": 900,
+        "valor": 960,
         "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
-      }
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "acabamento": "fendi_brilho"
     },
     {
       "id": "cadeira-jantar-3",
       "tipo": "cadeira",
-      "modelo": "padrao",
+      "modelo": "estofada",
       "nome": "Cadeira",
       "centro": [
-        5115,
-        6595
+        5235,
+        5800
       ],
-      "rotacao": 180,
+      "rotacao": 90,
       "largura": {
-        "valor": 450,
+        "valor": 480,
         "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+        "obs": "estimada: pela foto de referência da cozinha"
       },
       "profundidade": {
-        "valor": 500,
+        "valor": 560,
         "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+        "obs": "estimada: pela foto de referência da cozinha"
       },
       "altura": {
-        "valor": 900,
+        "valor": 960,
         "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
-      }
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "acabamento": "fendi_brilho"
     },
     {
       "id": "cadeira-jantar-4",
       "tipo": "cadeira",
-      "modelo": "padrao",
+      "modelo": "estofada",
       "nome": "Cadeira",
       "centro": [
-        5115,
-        5315
+        5235,
+        5200
+      ],
+      "rotacao": 90,
+      "largura": {
+        "valor": 480,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "profundidade": {
+        "valor": 560,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "altura": {
+        "valor": 960,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "acabamento": "fendi_brilho"
+    },
+    {
+      "id": "balcao",
+      "tipo": "balcao",
+      "modelo": "280",
+      "nome": "Balcão da cozinha",
+      "centro": [
+        5775,
+        4430
+      ],
+      "rotacao": 90,
+      "largura": {
+        "valor": 2840,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "profundidade": {
+        "valor": 300,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "altura": {
+        "valor": 1050,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      }
+    },
+    {
+      "id": "ripado-parede",
+      "tipo": "painel_ripado",
+      "modelo": "parede",
+      "nome": "Ripado na parede",
+      "centro": [
+        5810,
+        2895
       ],
       "rotacao": 0,
       "largura": {
-        "valor": 450,
+        "valor": 230,
         "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+        "obs": "estimada: pela foto de referência da cozinha"
       },
       "profundidade": {
-        "valor": 500,
+        "valor": 40,
         "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+        "obs": "estimada: pela foto de referência da cozinha"
       },
       "altura": {
-        "valor": 900,
+        "valor": 2660,
         "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+        "obs": "estimada: pela foto de referência da cozinha"
+      }
+    },
+    {
+      "id": "ripado-teto",
+      "tipo": "painel_ripado",
+      "modelo": "teto",
+      "nome": "Ripado no teto",
+      "centro": [
+        5810,
+        4382
+      ],
+      "rotacao": 0,
+      "largura": {
+        "valor": 230,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "profundidade": {
+        "valor": 2935,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "altura": {
+        "valor": 40,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "elevacao": {
+        "valor": 2660,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
       }
     }
   ]
