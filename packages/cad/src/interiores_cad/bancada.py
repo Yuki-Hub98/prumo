@@ -22,7 +22,7 @@ from interiores_core.modelo import Movel
 from interiores_core.planejado import Retangulo
 from interiores_core.regras import checar
 
-CHEIO = {"tampo", "perna", "painel", "lateral", "base", "divisoria", "rodape", "prateleira"}
+CHEIO = {"tampo", "perna", "painel", "lateral", "base", "divisoria", "rodape", "prateleira", "pe"}
 NOME_TRECHO = {"costas": "TRECHO DAS COSTAS", "braco": "BRAÇO DO L"}
 
 

@@ -41,7 +41,7 @@ from interiores_cad.estilo import (
 )
 from interiores_cad.folha import DadosCarimbo, desenhar_folha, escolher_folha
 from interiores_cad.planta import LEGENDA, SIGLAS, Desenho, caixa_do_texto
-from interiores_core import envidracamento, geometria
+from interiores_core import enfeites, envidracamento, geometria
 from interiores_core.carregar import ProjetoCarregado
 from interiores_core.modelo import (
     Comodo,
@@ -524,6 +524,8 @@ class _Desenhista:
             pts = self.ret(s0, base, s1, topo, "MOVEL")
             if cortado:
                 self.hachura(pts, "MOVEL", COR_CORTE_MOVEL)
+            if enfeites.eh_enfeite(m) and min(s1 - s0, topo - base) < 400:
+                continue  # louça, livros: só o contorno, o nome não cabe
             nome = m.nome or m.id
             centro = ((s0 + s1) / 2, (base + topo) / 2)
             caixa = caixa_do_texto([nome, nome], centro, self.mm(Texto.MOVEL), self.mm(2.4))

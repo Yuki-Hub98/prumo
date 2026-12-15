@@ -19,13 +19,13 @@ from interiores_cad.planta import Desenho
 from interiores_core.carregar import ProjetoCarregado
 from interiores_core.medidas import medidas_estimadas
 from interiores_core.modelo import Movel
-from interiores_core.planejado import Planejado, Retangulo, calcular
+from interiores_core.planejado import LADO_PE, Planejado, Retangulo, calcular, com_pes
 from interiores_core.regras import VERSAO_REGRAS, checar
 
-VERSAO_MOVEL = f"interiores-cad {__version__} · planejado v2 · {VERSAO_REGRAS}"
+VERSAO_MOVEL = f"interiores-cad {__version__} · planejado v3 · {VERSAO_REGRAS}"
 """Entra na chave de cache: mudou o desenho do móvel, suba o ``planejado vN``."""
 
-ESTRUTURA = {"lateral", "base", "tampo", "divisoria", "rodape", "prateleira"}
+ESTRUTURA = {"lateral", "base", "tampo", "divisoria", "rodape", "prateleira", "pe"}
 COR_CHAPA = (215, 215, 215)
 
 
@@ -175,7 +175,10 @@ class _Vistas:
         self.ret(x0, rodape, f, alt - rodape)  # fundo
         self.ret(x0 + f, rodape, prof - f, e)  # base
         self.ret(x0 + f, alt - e, prof - f, e)  # tampo
-        if rodape:
+        if com_pes(self.calc.movel):
+            for x in (x0, x0 + prof - LADO_PE):
+                self.ret(x, 0, LADO_PE, rodape)
+        elif rodape:
             self.ret(x0 + prof - 50 - e, 0, e, rodape)  # rodapé recuado
             self.ret(x0 + f + 50, 0, e, rodape)  # apoio traseiro
         self.titulo("VISTA LATERAL", "fundo à esquerda", x0 + prof / 2)

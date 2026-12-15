@@ -42,11 +42,13 @@ from interiores_core import (
     catalogo,
     churrasqueira,
     cozinha_planejada,
+    enfeites,
     envidracamento,
     escadas,
     geometria,
     lavanderia,
     planejado,
+    sala_planejada,
 )
 from interiores_core.carregar import ProjetoCarregado
 from interiores_core.catalogo import Simbolo
@@ -70,7 +72,7 @@ from interiores_core.regras import VERSAO_REGRAS, checar
 
 GUARDA_CORPO = 40
 """Espessura do guarda-corpo desenhado na planta (mm)."""
-VERSAO_GERADOR = f"interiores-cad {__version__} · planta v14 · {VERSAO_REGRAS}"
+VERSAO_GERADOR = f"interiores-cad {__version__} · planta v15 · {VERSAO_REGRAS}"
 
 
 def caixa_do_texto(linhas: list[str], centro: tuple[float, float], altura: float,
@@ -575,7 +577,7 @@ class _Planta:
                 self.msp.add_line(
                     geometria.girar_movel(m, *ini), geometria.girar_movel(m, *fim), dxfattribs=cam
                 )
-            if m.id in dentro_de_outro:
+            if m.id in dentro_de_outro or enfeites.eh_enfeite(m):  # miúdo: só o símbolo
                 continue
             linhas = [m.nome or m.tipo, f"{m.largura.valor} × {m.profundidade.valor}"]
             if m.polegadas:
@@ -585,8 +587,18 @@ class _Planta:
             passo = self.mm(Texto.MOVEL * 1.6)
             y0 = m.centro[1] + passo * (len(linhas) - 1) / 2
             caixa = caixa_do_texto(linhas, m.centro, self.mm(Texto.MOVEL), passo)
-            if not m.ocupa_piso and any(caixa.intersects(c) for c in escritos):
-                continue
+            if any(caixa.intersects(c) for c in escritos):
+                if not m.ocupa_piso:
+                    continue
+                # dois móveis encostados: o nome desce (ou sobe) sem sair do próprio móvel
+                corpo = geometria.poligono_movel(m).bounds
+                alto = caixa.bounds[3] - caixa.bounds[1]
+                for dy in (-alto, alto, -2 * alto, 2 * alto):
+                    outra = translate(caixa, 0, dy)
+                    dentro = corpo[1] <= outra.bounds[1] and outra.bounds[3] <= corpo[3]
+                    if dentro and not any(outra.intersects(c) for c in escritos):
+                        caixa, y0 = outra, y0 + dy
+                        break
             escritos.append(caixa)
             for i, linha in enumerate(linhas):
                 altura = Texto.MOVEL if i == 0 else Texto.MOVEL * 0.85
@@ -682,6 +694,9 @@ class _Planta:
         elif simbolo in (Simbolo.CESTOS, Simbolo.VARAO, Simbolo.QUADROS):
             for pl in lavanderia.linhas_planta(m):
                 linhas.extend(itertools.pairwise(pl))
+        elif simbolo is Simbolo.ENFEITE:
+            for pl in enfeites.linhas_planta(m):
+                linhas.extend(itertools.pairwise(pl))
         elif simbolo is Simbolo.BANCADA:  # módulos tracejados (sob o tampo) e pernas
             linhas.extend(_detalhes_bancada(m))
         elif simbolo is Simbolo.TECLADO:  # teclado | mouse
@@ -712,6 +727,9 @@ class _Planta:
                 linhas.append(((-w + 60, 0), (w - 60, 0)))  # cabideiro
         elif simbolo is Simbolo.ASSENTO and m.forma == "L" and m.tipo == "sofa":
             linhas.extend(self._sofa_em_l(m))
+        elif sala_planejada.eh_sofa_cama(m):
+            for pl in sala_planejada.linhas_planta(m):
+                linhas.extend(itertools.pairwise(pl))
         elif simbolo is Simbolo.ASSENTO:
             encosto, braco = min(200.0, d / 3), min(150.0, w / 4)
             linhas.append(((-w, -d + encosto), (w, -d + encosto)))
