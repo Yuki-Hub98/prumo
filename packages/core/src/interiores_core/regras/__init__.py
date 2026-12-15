@@ -20,7 +20,7 @@ from interiores_core.tipos import modulo_do_tipo
 from interiores_core.validacao import ORDEM_SEVERIDADE, Problema, Severidade
 
 SECAO_GERAL = "geral"
-VERSAO_REGRAS = "regras v6"
+VERSAO_REGRAS = "regras v8"
 """Suba quando o resultado de alguma checagem mudar: invalida o cache das saídas."""
 
 

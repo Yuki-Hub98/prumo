@@ -375,3 +375,54 @@ def test_vao_largo_com_balcao_no_meio_tem_passagem() -> None:
         if p.codigo == "passagem_livre" and p.elemento == "passagem-cozinha"
     ]
     assert achados == []
+
+
+def _balcao_no_vao(*extras: dict[str, Any], x: int = 5775) -> list[Problema]:
+    """Problemas de lugar da sala da casa-varanda só com um balcão de refeições no vão."""
+    raiz = Path(__file__).resolve().parents[3] / "projetos" / "casa-varanda"
+    c = carregar(raiz)
+    bar = catalogo.novo_movel("balcao", "bar", (x, 4430), "bar_280", rotacao=90)
+    dados = {"schema_version": 1, "comodo": "sala", "moveis": [bar, *extras]}
+    comodos = {**c.dados_comodos, "sala": DadosComodo.model_validate(dados)}
+    lugar = ("movel_fora_do_comodo", "moveis_sobrepostos")
+    return [p for p in checar(c.projeto, comodos, {}, "sala") if p.codigo in lugar]
+
+
+def test_balcao_ocupa_o_vao_mas_nao_o_outro_comodo() -> None:
+    assert _balcao_no_vao() == []
+    assert [p.codigo for p in _balcao_no_vao(x=5900)] == ["movel_fora_do_comodo"]
+
+
+@pytest.mark.parametrize(("x", "sobrepoe"), [(5520, False), (5600, True)])
+def test_banqueta_cabe_sob_o_beiral_ate_a_base(x: int, sobrepoe: bool) -> None:
+    b = catalogo.novo_movel("cadeira", "b", (x, 4430), "banqueta_alta", rotacao=270)
+    assert bool(_balcao_no_vao(b)) == sobrepoe
+
+
+def test_criado_na_cabeceira_nao_tira_a_circulacao(rodar: Checar, moveis: dict[str, Any]) -> None:
+    """Criado-mudo ao lado da cabeceira é esperado; no meio da lateral ele atrapalha."""
+    from interiores_core.modelo import Movel
+
+    cama = movel(moveis, "cama")
+    cama["largura"]["valor"] = 1300  # 690 mm livres de cada lado
+    assert "lateral_cama" not in codigos(rodar())
+    m = Movel.model_validate(cama)
+    criado = catalogo.novo_movel("criado_mudo", "criado", (0, 0), rotacao=m.rotacao)
+    moveis["moveis"].append(criado)
+    w, d = m.largura.valor / 2, m.profundidade.valor / 2
+    for y, atrapalha in ((-d + 200, False), (0, True)):
+        criado["centro"] = [round(v) for v in geometria.girar_movel(m, w + 275, y)]
+        assert ("lateral_cama" in codigos(rodar())) == atrapalha
+
+
+@pytest.mark.parametrize("tipo", ["cadeira", "cadeira_escritorio"])
+@pytest.mark.parametrize(("y", "colide"), [(1690, False), (2300, True)])
+def test_cadeira_encaixada_na_mesa(
+    rodar: Checar, moveis: dict[str, Any], y: int, colide: bool, tipo: str
+) -> None:
+    """Assento sob o tampo é normal; encosto atravessando o tampo não. Mesa: y 2000 a 2800."""
+    moveis["moveis"] = [
+        catalogo.novo_movel("mesa", "mesa", (1500, 2400), "4_lugares"),
+        catalogo.novo_movel(tipo, "cadeira", (1500, y + 100)),
+    ]
+    assert ("moveis_sobrepostos" in codigos(rodar())) == colide

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from interiores_core.modelo import Movel
 from interiores_core.regras.contexto import Contexto, Regra, de_tipo, lado_local, onde_na_planta
 from interiores_core.validacao import Severidade
 
@@ -13,15 +14,34 @@ abaixo (solteiro), basta um.
 """
 
 
+CABECEIRA = 600
+"""mm a partir da cabeceira: ali o criado-mudo encostado na cama é esperado."""
+
+
+def _criados_da_cabeceira(ctx: Contexto, cama: Movel) -> frozenset[str]:
+    """Criados-mudos ao lado da cabeceira: não atrapalham quem circula do lado da cama."""
+    (a, _), _ = lado_local(cama, "costas")
+    _, (dx, dy) = lado_local(cama, "frente")
+    return frozenset(
+        m.id
+        for m in de_tipo(ctx.moveis, "criado_mudo")
+        if all(
+            (x - a[0]) * dx + (y - a[1]) * dy <= CABECEIRA
+            for x, y in ctx.poligonos[m.id].exterior.coords
+        )
+    )
+
+
 def lateral_cama(ctx: Contexto) -> None:
     """Circulação ao lado da cama: os dois lados na de casal, ao menos um na de solteiro."""
     limite = ctx.limites["lateral_cama"]
     for cama in de_tipo(ctx.moveis, "cama"):
         nome = cama.nome or cama.id
         medidas = []
+        ignorar = _criados_da_cabeceira(ctx, cama) | {cama.id}
         for qual in ("esquerda", "direita"):
             lado, direcao = lado_local(cama, qual)
-            medidas.append((ctx.folga(lado, direcao, exceto=cama.id), lado, direcao))
+            medidas.append((ctx.folga(lado, direcao, exceto=ignorar), lado, direcao))
         casal = cama.largura.valor >= ctx.limites["largura_cama_casal"]
         curtas = [m for m in medidas if m[0] < limite]
         if not casal and len(curtas) < len(medidas):
