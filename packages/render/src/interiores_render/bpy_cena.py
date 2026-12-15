@@ -193,6 +193,25 @@ def _tijolo(nos, links, coord, bsdf, cor):
     bsdf.inputs["Roughness"].default_value = 0.9
 
 
+def _ondas(nos, links, coord, bsdf):
+    """Revestimento 3D: ondas largas deitadas e irregulares, como areia soprada."""
+    esticar = nos.new("ShaderNodeMapping")
+    esticar.inputs["Scale"].default_value = (0.55, 0.0, 1.0)
+    links.new(coord, esticar.inputs["Vector"])
+    onda = nos.new("ShaderNodeTexWave")
+    onda.wave_type, onda.bands_direction = "BANDS", "Z"
+    onda.inputs["Scale"].default_value = 3.6
+    onda.inputs["Distortion"].default_value = 5.0
+    onda.inputs["Detail"].default_value = 0.0
+    onda.inputs["Detail Scale"].default_value = 1.0
+    links.new(esticar.outputs["Vector"], onda.inputs["Vector"])
+    relevo = nos.new("ShaderNodeBump")
+    relevo.inputs["Strength"].default_value = 1.0
+    relevo.inputs["Distance"].default_value = 0.02
+    links.new(onda.outputs["Fac"], relevo.inputs["Height"])
+    links.new(relevo.outputs["Normal"], bsdf.inputs["Normal"])
+
+
 def _textura(mat, bsdf, d):
     """Textura procedural a partir da cor (a variação continua valendo):
     madeira, porcelanato, tecido ou pintura. Coordenadas do objeto, em metros."""
@@ -227,9 +246,13 @@ def _textura(mat, bsdf, d):
         relevo.invert = True
         links.new(placa.outputs["Fac"], relevo.inputs["Height"])
         links.new(relevo.outputs["Normal"], bsdf.inputs["Normal"])
-        bsdf.inputs["Roughness"].default_value = 0.22
+        # polido (espelhado) se a cena pedir; senão, o brilho comum do porcelanato
+        polido = d.get("rugosidade", 0.6) < 0.2
+        bsdf.inputs["Roughness"].default_value = d["rugosidade"] if polido else 0.22
     elif tipo == "tijolo":
         _tijolo(nos, links, coord, bsdf, cor)
+    elif tipo == "ondas":
+        _ondas(nos, links, coord, bsdf)
     elif tipo in ("tecido", "pintura"):
         grao = nos.new("ShaderNodeTexNoise")  # trama (tecido) ou rolo de tinta (pintura)
         grao.inputs["Scale"].default_value = 900.0 if tipo == "tecido" else 120.0

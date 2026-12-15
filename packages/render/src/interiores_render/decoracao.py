@@ -4,7 +4,7 @@ O render monta o cômodo como ele está no projeto; um cômodo sem cortina, tape
 quadro sai com cara de maquete vazia. Aqui entram peças "de arrumação", escolhidas pelo
 tipo do cômodo e encaixadas no que já existe:
 
-- **cortina** dos dois lados de cada janela (menos banheiro, lavabo e área de serviço);
+- **cortina** dos dois lados de cada janela (menos cozinha, banheiro, lavabo e área de serviço);
 - **tapete** sob a cama (quarto) ou na frente do sofá (sala);
 - **quadros** (dupla) na parede atrás da cabeceira ou do sofá;
 - **planta** num canto livre (quarto, sala, escritório);
@@ -48,7 +48,7 @@ CORES_DECORACAO = {
     "cupula": "#F3E9D8",
 }
 
-SEM_CORTINA = {"banheiro", "lavabo", "area_servico"}
+SEM_CORTINA = {"banheiro", "lavabo", "area_servico", "cozinha"}
 COM_PLANTA = {"quarto", "sala", "escritorio"}
 TIPOS_DECORACAO = ("cortina", "tapete", "quadro", "planta", "abajur")
 """Tipos de peça da decoração; um móvel do projeto com o mesmo tipo toma o lugar dela."""

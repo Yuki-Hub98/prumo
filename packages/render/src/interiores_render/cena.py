@@ -35,12 +35,14 @@ from interiores_core import (
     bancada,
     catalogo,
     churrasqueira,
+    cozinha_planejada,
     envidracamento,
     escadas,
     geometria,
+    lavanderia,
     planejado,
 )
-from interiores_core.acabamentos import ACABAMENTOS
+from interiores_core.acabamentos import ACABAMENTOS, cor_da_pedra
 from interiores_core.carregar import ProjetoCarregado
 from interiores_core.catalogo import Simbolo
 from interiores_core.modelo import (
@@ -56,10 +58,10 @@ from interiores_core.modelo import (
     Porta,
     Variacao,
 )
-from interiores_core.partes import ALTURA_MIN_CAIXA, CORPO, eh_cooktop, parte_da_peca
+from interiores_core.partes import ALTURA_MIN_CAIXA, CORPO, eh_cooktop, eh_cuba, parte_da_peca
 from interiores_render import arredores, decoracao
 
-VERSAO_CENA = 28
+VERSAO_CENA = 31
 GUARDA_CORPO = 40
 """Largura do corrimão do guarda-corpo (mm)."""
 CORRIMAO = 50
@@ -85,6 +87,7 @@ CORES_PADRAO = {
     "pedra": "#E3DDD2",
     "luminaria": "#FFF6E8",
     "piso_frio": "#D6D1C8",
+    "piso_polido": "#E6E1D8",
     "inox": "#B9BCC0",
     "vidro_preto": "#1C1D20",
     "escada": "#CFC8BC",
@@ -103,6 +106,11 @@ CORES_MOVEIS = {
     "puff": "#9C8C7A",
     "maquina_lavar": "#F4F4F2",
     "tanque": "#F4F4F2",
+    "secadora": "#F4F4F2",
+    "cestos": "#F3F2EE",
+    "varao": "#F4F4F2",
+    "quadros": "#EDEBE6",
+    "frontao": "#CFC7BA",
     "lavatorio": "#F2F0EC",
     "vaso": "#FBFBFA",
     "box": "#D8D4CC",
@@ -131,10 +139,19 @@ CORES_MOVEIS = {
     "teclado": "#2C2C2C",
     "impressora": "#E6E6E4",
     "churrasqueira": "#A4583D",
+    "balcao": "#EFECE6",
+    "painel_ripado": "#8A5A35",
+    "coifa": "#B9BCC0",
+    "forno": "#B9BCC0",
     "ar_condicionado": "#F6F6F4",
     "ventilador_teto": "#EEECE7",
     "ventilador": "#F2F2F0",
 }
+CORES_MODELO = {
+    ("churrasqueira", "revestida_100"): "#45464A",
+    ("frontao", "preto"): "#141415",
+}
+"""Modelo com cor própria, diferente da do tipo (e sem a textura dele)."""
 COR_MOVEL_GENERICO = "#B5B0A8"
 
 TEXTURA_MOVEL = {
@@ -152,6 +169,7 @@ TEXTURA_MOVEL = {
     "painel_tv": "madeira",
     "puff": "tecido",
     "churrasqueira": "tijolo",
+    "painel_ripado": "madeira_lisa",
 }
 """Textura procedural por tipo de móvel (o que não está aqui é MDF liso, ex.: guarda-roupa
 branco). A cor continua vindo da variação/catálogo."""
@@ -175,6 +193,11 @@ def textura_piso(comodo: Comodo) -> str:
     return "porcelanato" if comodo.tipo in PISO_FRIO else "madeira"
 
 
+def piso_polido(comodo: Comodo) -> bool:
+    """Porcelanato polido (espelhado), se o acabamento do piso disser."""
+    return "polid" in (comodo.piso or "").lower()
+
+
 LUZ_W_M2 = 2.5
 """Luz de área no teto, por m² do cômodo (preenchimento; a luz do dia vem da janela)."""
 LUZ_FRACAO = 0.25
@@ -190,6 +213,12 @@ SENSOR_MM = 36.0
 """Largura do sensor da câmera do Blender (lente em mm sobre ela dá o ângulo de visão)."""
 PERTO = 1500
 """Móvel alto a menos disto (mm) na frente da câmera tapa a foto."""
+VAO_LARGO = 1500
+"""Vão sem folha a partir desta largura (mm) integra os dois cômodos."""
+DISTANCIA_INTEGRADA = 4800
+"""Até onde (mm do centro do cômodo) a câmera recua no cômodo ao lado."""
+ALTURA_INTEGRADA = 1550
+"""Na altura dos olhos: passa por cima da mesa e do balcão que dividem os ambientes."""
 PERTO_BAIXO = 800
 """Móvel baixo (cama, sofá, mesa) a menos disto na maior parte do quadro: foto só de colchão."""
 """Deslocamento vertical da lente (fração do quadro): mais piso na foto sem inclinar."""
@@ -290,6 +319,7 @@ class _Cena:
         """``no_pavimento``: o cômodo é parte da cena do pavimento inteiro — nomes de
         piso, teto, rodapé e móveis levam o id do cômodo (não colidem com os vizinhos)."""
         self.pav = pav
+        self.carregado = carregado
         self.projeto = carregado.projeto
         self.comodo = comodo
         self.no_pavimento = no_pavimento
@@ -313,7 +343,7 @@ class _Cena:
         self.cores_pecas: dict[str, dict[str, str]] = {}
         self.textura_piso = textura_piso(comodo)
         if self.textura_piso == "porcelanato":  # padrão do piso frio (madeira seria marrom)
-            self.cores["piso"] = CORES_PADRAO["piso_frio"]
+            self.cores["piso"] = CORES_PADRAO["piso_polido" if piso_polido(comodo) else "piso_frio"]
         if variacao is not None:
             c = variacao.cores
             for chave in ("parede", "piso", "teto", "rodape"):
@@ -362,6 +392,7 @@ class _Cena:
         return (
             self.cores_moveis.get(m.id)
             or self.cores_moveis.get(m.tipo)
+            or CORES_MODELO.get((m.tipo, m.modelo or ""))
             or CORES_MOVEIS.get(m.tipo, COR_MOVEL_GENERICO)
         )
 
@@ -437,10 +468,16 @@ class _Cena:
 
     # -- arquitetura
 
-    def piso_teto(self) -> None:
-        piso = self.material(
-            self._n("piso"), self.cores["piso"], rugosidade=0.45, textura=self.textura_piso
+    def _mat_piso(self) -> str:
+        return self.material(
+            self._n("piso"),
+            self.cores["piso"],
+            textura=self.textura_piso,
+            rugosidade=0.06 if piso_polido(self.comodo) else 0.45,
         )
+
+    def piso_teto(self) -> None:
+        piso = self._mat_piso()
         # o vão da escada que sobe do andar de baixo fura o piso deste
         abaixo = geometria.pavimento_abaixo(self.projeto, self.pav)
         chao: BaseGeometry = self.util
@@ -661,9 +698,13 @@ class _Cena:
             self.guarnicao(ab, parede, pe, topo)
         else:
             topo = float(ab.altura.valor)
+            for pol in _poligonos(vao_aqui):  # o piso passa pelo vão (soleira)
+                self.prisma(f"soleira-{ab.id}", pol, -20, 0, self._mat_piso())
             self.porta(ab, parede)
             self.batente(ab, parede)
             self.guarnicao(ab, parede, 0.0, topo)
+        if topo >= altura:  # vão até o teto: sem verga
+            return
         for pol in _poligonos(vao_aqui):
             self.prisma(f"verga-{ab.id}", pol, topo, altura, mat)
 
@@ -1160,7 +1201,13 @@ class _Cena:
         padrão do tipo. A cor da variação vale por cima dos dois."""
         acab = ACABAMENTOS.get(m.acabamento) if m.acabamento else None
         if acab is None:
-            textura = {"textura": TEXTURA_MOVEL[m.tipo]} if m.tipo in TEXTURA_MOVEL else {}
+            textura: dict[str, Any] = {}
+            if (m.tipo, m.modelo) in CORES_MODELO:
+                pass
+            elif TEXTURA_MOVEL.get(m.tipo) == "madeira_lisa":
+                textura = {"textura": "madeira", "tabuas": False}
+            elif m.tipo in TEXTURA_MOVEL:
+                textura = {"textura": TEXTURA_MOVEL[m.tipo]}
             return self.material(f"movel-{m.id}", self.cor_movel(m), rugosidade=0.55, **textura)
         pintada = self.cores_moveis.get(m.id) or self.cores_moveis.get(m.tipo)
         extra: dict[str, Any] = {}
@@ -1168,6 +1215,8 @@ class _Cena:
             extra["textura"] = "madeira"
         elif acab.textura == "madeira_lisa":
             extra.update(textura="madeira", tabuas=False)
+        if acab.metal:
+            extra["metal"] = True
         return self.material(
             f"movel-{m.id}", pintada or acab.cor, rugosidade=acab.rugosidade, **extra
         )
@@ -1271,6 +1320,20 @@ class _Cena:
             f.ventilador_teto()
         elif simbolo is Simbolo.VENTILADOR:
             f.ventilador()
+        elif simbolo is Simbolo.COIFA:
+            f.coifa()
+        elif simbolo is Simbolo.FORNO:
+            f.forno()
+        elif simbolo is Simbolo.RIPADO:
+            f.ripado()
+        elif simbolo is Simbolo.BALCAO:
+            f.balcao()
+        elif simbolo is Simbolo.CESTOS:
+            f.cestos()
+        elif simbolo is Simbolo.VARAO:
+            f.varao()
+        elif simbolo is Simbolo.QUADROS:
+            f.quadros()
         else:
             f.p("corpo", -f.w, -f.d, f.base, f.w, f.d, f.topo, chanfro=10)
         return f.pecas
@@ -1444,6 +1507,10 @@ class _Cena:
                 vistas["porta"] = self._olhando("porta", "Da porta", onde, alvo, lente=18)
             break
 
+        integrada = self._camera_do_vizinho(centro)
+        if integrada is not None:
+            vistas["integrada"] = integrada
+
         cama = next((m for m in self.moveis if m.tipo == "cama"), None)
         if cama is not None:
             fx, fy = geometria.frente_movel(cama)
@@ -1483,6 +1550,58 @@ class _Cena:
             "escala": maior * 1.85,
         }
         return vistas
+
+    def _camera_do_vizinho(self, centro: tuple[float, float]) -> dict[str, Any] | None:
+        """Ambiente integrado: do cômodo ao lado, olhando para este por um vão largo e sem
+        folha. É o ponto livre de lá mais longe e mais de lado (na diagonal aparecem duas
+        paredes), com a linha até o centro passando no vão."""
+        for ab in self.pav.aberturas:
+            if not isinstance(ab, Porta) or ab.folha != "correr" or ab.largura.valor < VAO_LARGO:
+                continue
+            if ab.parede not in self.comodo.paredes:
+                continue
+            outro = self.pav.comodo(ab.para if ab.de == self.comodo.id else ab.de)
+            parede = self.pav.parede(ab.parede)
+            if outro is None or parede is None:
+                continue
+            try:
+                viz = _Cena(self.carregado, self.pav, outro, None, no_pavimento=True)
+            except ValueError:  # o vizinho não fecha
+                continue
+            u, _ = geometria.direcao(parede)
+            t0, t1 = ab.distancia_inicio.valor, ab.distancia_inicio.valor + ab.largura.valor
+            x0, y0 = parede.inicio
+            vao = LineString([(x0 + u[0] * t, y0 + u[1] * t) for t in (t0, t1)])
+            livre = viz._livre(FOLGA_CAMERA)
+            bx0, by0, bx1, by1 = viz.util.bounds
+            grade = [
+                (bx0 + i * 100.0, by0 + j * 100.0)
+                for i in range(int((bx1 - bx0) / 100) + 1)
+                for j in range(int((by1 - by0) / 100) + 1)
+            ]
+            grade = [g for g in grade if 2500 <= math.dist(g, centro) <= DISTANCIA_INTEGRADA]
+
+            def nota(g: tuple[float, float], u: tuple[float, float] = u) -> float:
+                """Longe, de lado e do lado para onde os móveis estão virados (senão a foto
+                pega as costas da torre)."""
+                de_lado = abs((g[0] - centro[0]) * u[0] + (g[1] - centro[1]) * u[1])
+                frentes = 0.0
+                for m in self.moveis:
+                    fx, fy = geometria.frente_movel(m)
+                    dx, dy = g[0] - m.centro[0], g[1] - m.centro[1]
+                    frentes += max(0.0, (dx * fx + dy * fy) / (math.hypot(dx, dy) or 1.0))
+                return math.dist(g, centro) + de_lado + 500 * frentes
+
+            grade.sort(key=nota, reverse=True)
+            for g in grade:
+                passa = LineString([g, centro]).intersects(vao) and livre.contains(Point(g))
+                if passa and viz._visao_livre(g, centro, 22, baixos=False):
+                    camera = self._olhando(
+                        "integrada", f"Do cômodo ao lado ({outro.nome})", g, centro, lente=22
+                    )
+                    camera["posicao"][2] = camera["alvo"][2] = ALTURA_INTEGRADA
+                    return camera
+        return None
 
     def cameras(
         self, vistas: tuple[str, ...] = ("perspectiva", "superior")
@@ -1811,6 +1930,16 @@ class _Feitio:
             ((-w + 20, -d + 20), (w - 50, -d + 20), (-w + 20, d - 50), (w - 50, d - 50))
         ):
             self.p(f"pe{i}", x, y, base, x + 30, y + 30, base + 430)
+        if self.m.modelo == "estofada":  # assento e encosto cheios, régua de madeira em cima
+            madeira = self.cena.material("madeira_cadeira", "#A9825E", rugosidade=0.45,
+                                         textura="madeira", tabuas=False)  # fmt: skip
+            pano = self.cena.material(f"{self.mat}-tecido", self.cena.materiais[self.mat]["cor"],
+                                      rugosidade=0.9, textura="tecido")  # fmt: skip
+            self.pecas = [replace(p, material=madeira) for p in self.pecas]
+            self.p("assento", -w, -d + 40, base + 400, w, d, base + 490, pano, chanfro=30)
+            self.p("encosto", -w, -d, base + 400, w, -d + 75, topo - 30, pano, chanfro=28)
+            self.p("regua", -w, -d + 5, topo - 32, w, -d + 70, topo, madeira, chanfro=8)
+            return
         self.p("assento", -w, -d, base + 430, w, d, base + 470, chanfro=12)
         self.p("encosto", -w + 20, -d, base + 470, w - 20, -d + 30, topo, chanfro=12)
 
@@ -1875,6 +2004,18 @@ class _Feitio:
     def pia(self) -> None:
         """Gabinete com portas, bancada de pedra, cuba embutida e torneira atrás dela."""
         w, d, base, topo, r, fr = self.w, self.d, self.base, self.topo, self.RODAPE, self.FRESTA
+        if eh_cuba(self.m):  # só a cuba, na bancada de outro móvel: aba de inox e o fundo
+            inox = self._mat("inox", rugosidade=0.25, metal=True)
+            self.p("cuba", -w, -d, base, w, d - 90, base + 4, inox, chanfro=3)
+            fundo = self.cena.material("cuba_fundo", "#6E7175", rugosidade=0.35, metal=True)
+            self.p("fundo", -w + 25, -d + 85, base + 3, w - 25, d - 115, base + 5, fundo)
+            self.p("torneira0", -16, -d + 25, base, 16, -d + 57, base + 360, inox, chanfro=12)
+            self.p(
+                "torneira1", -13, -d + 30, base + 334, 13, -d + 240, base + 360, inox, chanfro=10
+            )
+            self.p("torneira2", -13, -d + 214, base + 250, 13, -d + 240, base + 350, inox,
+                   chanfro=10)  # fmt: skip
+            return
         tampo = 30.0
         self.p("rodape", -w + 40, -d, base, w - 40, d - 60, base + r, self.sombra)
         self.p("corpo", -w, -d, base + r, w, d - 40, topo - tampo, chanfro=4)
@@ -2061,6 +2202,14 @@ class _Feitio:
             self.p(f"grelha{i}", x - 3, by0 + 20, zg, x + 3, d - 40, zg + 6, self.metal)
         for j, y in enumerate((by0 + 30, d - 60)):
             self.p(f"grelha{n + j}", bx0 + 10, y, zg - 8, bx1 - 10, y + 10, zg, self.metal)
+        if churrasqueira.eh_revestida(self.m):  # torre reta: placas até o teto
+            topo = z0 + md.topo
+            n = max(1, round((topo - zv) / 600))
+            passo = (topo - zv) / n
+            self.p("miolo", -w + 4, -d, zv, w - 4, d - 4, topo, self.sombra)
+            for i in range(n):  # 3 mm de rejunte entre as placas
+                self.p(f"coifa{i}", -w, -d, zv + i * passo, w, d, zv + (i + 1) * passo - 3)
+            return
         # viga, coifa em degraus e chaminé
         zc = z0 + md.coifa
         self.p("coifa", -w - 10, -d, zv, w + 10, d + 20, zc, reboco, chanfro=4)
@@ -2192,19 +2341,33 @@ class _Feitio:
         self.p("painel", -w + 20, d - 10, topo - 140, w - 20, d, topo - 20, self.sombra, chanfro=4)
         lado = min(2 * w, self.h) * 0.55
         meio = base + 20 + (self.h - 160) / 2
-        self.p("porta0", -lado / 2, d - 10, meio - lado / 2, lado / 2, d + 25, meio + lado / 2,
-               vidro, chanfro=lado / 2 - 2)  # fmt: skip
+        # redondas: faixas deitadas com a largura da corda do círculo (as peças são caixas)
+        for nome, raio, y0, y1, mat in (
+            ("aro", lado / 2, d - 10, d + 10, self.metal),
+            ("porta", lado * 0.39, d + 10, d + 22, self._mat("vidro_preto")),
+        ):
+            n = 24
+            for i in range(n):
+                za, zb = -raio + 2 * raio * i / n, -raio + 2 * raio * (i + 1) / n
+                corda = math.sqrt(raio**2 - ((za + zb) / 2) ** 2)
+                self.p(f"{nome}{i}", -corda, y0, meio + za, corda, y1, meio + zb, mat)
 
     def geladeira(self) -> None:
         """Duplex: freezer em cima (1/3) e geladeira embaixo, puxadores verticais."""
         w, d, base, topo, fr = self.w, self.d, self.base, self.topo, self.FRESTA
         self.p("rodape", -w + 30, -d, base, w - 30, d - 40, base + 40, self.sombra)
         self.p("corpo", -w, -d, base + 40, w, d - 40, topo, chanfro=20)
-        corte = topo - (topo - base) / 3
+        inverse = self.m.modelo == "inverse"  # freezer embaixo, em gaveta
+        corte = base + (self.h * 0.36 if inverse else self.h * 2 / 3)
         for i, (z0, z1) in enumerate(((base + 40 + fr, corte - fr), (corte + fr, topo - fr))):
             self.p(f"folha{i}", -w + fr, d - 40, z0, w - fr, d, z1, chanfro=12)
             meio = (z0 + z1) / 2
             alto = min(300.0, (z1 - z0) / 2 - 40)
+            if inverse and i == 0:
+                self.p("puxador0", -w + 80, d, z1 - 75, w - 80, d + 35, z1 - 55, self.metal)
+                continue
+            if inverse:
+                alto = (z1 - z0) * 0.6
             self.p(f"puxador{i}", w - 70, d, meio - alto / 2, w - 50, d + 35, meio + alto / 2,
                    self.metal)  # fmt: skip
 
@@ -2237,7 +2400,7 @@ class _Feitio:
             x1, y1 = t.ponto(t.comprimento, t.profundidade)
             nome = "tampo" if t.nome == "costas" else "tampo-l"
             self.p(nome, min(x0, x1), min(y0, y1), topo - e, max(x0, x1), max(y0, y1), topo,
-                   chanfro=3)  # fmt: skip
+                   self.pedra(b.tampo.material), chanfro=3)  # fmt: skip
         mat_perna = self.metal if b.pernas == "metal" else self.mat
         for i, p in enumerate(calc.pernas):
             t = next(t for t in calc.trechos if t.nome == p.trecho)
@@ -2279,6 +2442,190 @@ class _Feitio:
                     )
                 )
 
+    def pedra(self, material: str) -> str:
+        """Material do tampo: pedra polida, se for (pelo nome), ou o do próprio móvel."""
+        cor = cor_da_pedra(material)
+        if cor is None:
+            return self.mat
+        return self.cena.material(f"pedra-{cor[1:]}", cor, rugosidade=0.08)
+
+    def coifa(self) -> None:
+        """Aba fina embaixo, com o vidro preto do filtro, e o duto na parede até o alto."""
+        w, d, base, topo = self.w, self.d, self.base, self.topo
+        inox = self._mat("inox", rugosidade=0.25, metal=True)
+        aba = min(cozinha_planejada.ABA_COIFA, self.h / 2)
+        x0, y0, x1, y1 = cozinha_planejada.duto(self.m)
+        self.p("coifa0", -w, -d, base, w, d, base + aba, inox, chanfro=6)
+        self.p("filtro", -w + 50, -d + 50, base - 2, w - 50, d - 50, base + 2,
+               self._mat("vidro_preto"))  # fmt: skip
+        self.p("chamine0", x0, y0, base + aba, x1, y1, topo, inox, chanfro=4)
+
+    def forno(self) -> None:
+        """Forno ou micro-ondas de embutir: moldura de inox, vidro preto e puxador deitado."""
+        w, d, base, topo = self.w, self.d, self.base, self.topo
+        inox = self._mat("inox", rugosidade=0.25, metal=True)
+        preto = self.cena.material("vidro_forno", CORES_PADRAO["vidro_preto"], rugosidade=0.08)
+        self.p("corpo", -w, -d, base, w, d - 20, topo, self.sombra)
+        self.p("moldura", -w + 3, d - 20, base + 3, w - 3, d, topo - 3, inox, chanfro=3)
+        if self.h >= 500:  # forno: painel em cima, puxador e a porta embaixo
+            self.p("visor", -w + 35, d, base + 35, w - 35, d + 3, topo - 130, preto)
+            self.p("painel", -w + 35, d, topo - 95, w - 35, d + 3, topo - 25, preto)
+            self.p("puxador0", -w + 60, d + 3, topo - 125, w - 60, d + 35, topo - 107,
+                   self.metal)  # fmt: skip
+            return
+        self.p("visor", -w + 35, d, base + 35, w - 150, d + 3, topo - 35, preto)
+        self.p("painel", w - 135, d, base + 35, w - 35, d + 3, topo - 35, preto)
+
+    def ripado(self) -> None:
+        """Ripas de madeira sobre um fundo escuro fino, em pé na parede ou deitadas no teto."""
+        w, d, base, topo = self.w, self.d, self.base, self.topo
+        no_teto = self.h < 2 * d
+        if no_teto:
+            self.p("fundo", -w, -d, topo - 6, w, d, topo, self.sombra)
+        else:
+            self.p("fundo", -w, -d, base, w, -d + 6, topo, self.sombra)
+        for i, (x0, y0, x1, y1) in enumerate(cozinha_planejada.ripas(self.m)):
+            self.p(f"ripa{i}", x0, y0, base, x1, y1, topo, chanfro=2)
+
+    def balcao(self) -> None:
+        """Mureta com revestimento ondulado do lado da frente e o tampo de granito preto, que
+        desce até o piso nas duas pontas."""
+        w, d, base, topo = self.w, self.d, self.base, self.topo
+        e = cozinha_planejada.PEDRA_BALCAO
+        pedra = self.pedra("granito preto")
+        x0, y0, x1, y1 = cozinha_planejada.mureta(self.m)
+        onda = self.cena.material(f"{self.mat}-onda", self.cena.materiais[self.mat]["cor"],
+                                  rugosidade=0.5, textura="ondas")  # fmt: skip
+        portas = cozinha_planejada.portas_balcao(self.m)
+        if portas:
+            cor = ACABAMENTOS["madeira_clara"].cor
+            madeira = self.cena.material(
+                "balcao-portas", cor, rugosidade=0.5, textura="madeira", tabuas=False
+            )
+            self.p("rodape", x0, y0 + 40, base, x1, y1 - 20, base + 100, self.sombra)
+            self.p("corpo", x0, y0, base + 100, x1, y1 - 20, topo - e)
+            for i, (xa, xb) in enumerate(portas):
+                self.p(f"porta{i}", xa + 2, y0 - 18, base + 102, xb - 2, y0, topo - e - 30,
+                       madeira, chanfro=2)  # fmt: skip
+                self.p(f"puxador{i}", xa + 2, y0 - 4, topo - e - 28, xb - 2, y0, topo - e,
+                       self.sombra)  # fmt: skip
+        else:
+            self.p("corpo", x0, y0, base, x1, y1 - 20, topo - e)
+        self.p("revestimento", x0, y1 - 20, base, x1, y1, topo - e, onda)
+        self.p("tampo", -w, -d, topo - e, w, d, topo, pedra, chanfro=3)
+        for lado, (xa, xb) in (("e", (-w, -w + e)), ("d", (w - e, w))):
+            self.p(f"ponta-{lado}", xa, -d, base, xb, d, topo - e, pedra, chanfro=3)
+
+    def _cor(self, nome: str, cor: str, **extra: Any) -> str:
+        return self.cena.material(f"lavanderia-{nome}", cor, **extra)
+
+    def cestos(self) -> None:
+        """Cestos de roupa vazados, ou organizadores baixos com toalhas dobradas (o da
+        esquerda de quem olha, +x, leva os frascos de limpeza)."""
+        d, base, topo = self.d, self.base, self.topo
+        faixas = lavanderia.cestos(self.m)
+        if lavanderia.eh_organizador(self.m):
+            borda = base + self.h * 0.55
+            tons = [
+                self._cor(f"toalha{i}", c, rugosidade=0.95, textura="tecido")
+                for i, c in enumerate(("#F7F5F0", "#EFE3D6", "#8FCFC3", "#D8B4C0"))
+            ]
+            frascos = [
+                self._cor(f"frasco{i}", c, rugosidade=0.3)
+                for i, c in enumerate(("#2F86C9", "#F4F4F2", "#6B5AA8"))
+            ]
+            n = 0
+            for i, (x0, x1) in enumerate(faixas):
+                if i == len(faixas) - 1:
+                    lado = (x1 - x0) / 3
+                    for j, cor in enumerate(frascos):
+                        xa = x0 + j * lado + 6
+                        xb, y = xa + lado - 12, d - 90 - (j % 2) * 70
+                        self.p(f"frasco{j}", xa, y, base, xb, y + lado - 12, topo - 55, cor,
+                               chanfro=16)  # fmt: skip
+                        self.p(f"gatilho{j}", (xa + xb) / 2 - 8, y + 8, topo - 55,
+                               (xa + xb) / 2 + 8, y + lado + 4, topo - 8, self.mat,
+                               chanfro=4)  # fmt: skip
+                    continue
+                self.p(f"cesto{i}", x0, -d, base, x1, d, borda, chanfro=10)
+                alto = (topo - borda) / 3
+                for k in range(3):
+                    z = borda + k * alto
+                    self.p(f"toalha{n}", x0 + 14, -d + 20, z, x1 - 14, d - 14, z + alto - 2,
+                           tons[(i + k // 2) % len(tons)], chanfro=8)  # fmt: skip
+                    n += 1
+            return
+        for i, (x0, x1) in enumerate(faixas):
+            self.p(f"cesto{i}", x0 + 10, -d + 10, base, x1 - 10, d - 10, topo - 25, chanfro=25)
+            self.p(f"borda{i}", x0, -d, topo - 25, x1, d, topo, chanfro=10)
+            self.p(f"dentro{i}", x0 + 22, -d + 22, topo, x1 - 22, d - 22, topo + 1, self.sombra)
+            meio = (x0 + x1) / 2
+            self.p(f"alca{i}", meio - 55, d - 11, topo - 75, meio + 55, d - 8, topo - 50,
+                   self.sombra)  # fmt: skip
+            colunas, linhas = 6, 5
+            for c in range(colunas):
+                for li in range(linhas):
+                    x = x0 + 50 + c * (x1 - x0 - 100) / (colunas - 1)
+                    z = base + 45 + li * (self.h - 180) / (linhas - 1)
+                    self.p(f"furo{i}-{c}-{li}", x - 7, d - 11, z - 7, x + 7, d - 8, z + 7,
+                           self.sombra)  # fmt: skip
+
+    def varao(self) -> None:
+        """Varão branco preso à parede nas pontas, com cabides vazios verde-água."""
+        w, d, base, topo = self.w, self.d, self.base, self.topo
+        z = topo - 60
+        self.p("varao", -w, -14, z - 14, w, 14, z + 14, chanfro=13)
+        for lado, x in (("e", -w), ("d", w - 20)):
+            self.p(f"mao-{lado}", x, -d, z - 25, x + 20, 20, z + 25, chanfro=4)
+        verde = self._cor("cabide", "#8FD3C6", rugosidade=0.45)
+        ombro, baixo, e, degraus = z - 70, base + 20, 5.0, 6
+        n = 0
+        for x in lavanderia.cabides(self.m):
+            barras = [(-e, e, ombro, z + 26), (-d, d, baixo, baixo + 10)]
+            for k in range(degraus):  # os dois ombros, em degraus miúdos
+                y0, y1 = d * k / degraus, d * (k + 1) / degraus
+                z1 = ombro - (ombro - baixo) * k / degraus + 8
+                z0 = ombro - (ombro - baixo) * (k + 1) / degraus
+                barras += [(y0, y1, z0, z1), (-y1, -y0, z0, z1)]
+            for ya, yb, za, zb in barras:
+                self.p(f"cabide{n}", x - e, ya, za, x + e, yb, zb, verde, chanfro=2)
+                n += 1
+
+    def quadros(self) -> None:
+        """Quadros de moldura clara com "letreiro" (linhas) e blocos verde-água."""
+        d, base, topo = self.d, self.base, self.topo
+        papel = self._cor("papel", "#FBFAF7", rugosidade=0.9)
+        tinta = self._cor("letras", "#4A4F52", rugosidade=0.9)
+        verde = self._cor("arte", "#7CC4B6", rugosidade=0.9)
+        for i, (x0, x1) in enumerate(lavanderia.quadros(self.m)):
+            self.p(f"moldura{i}", x0, -d, base, x1, d - 3, topo, chanfro=3)
+            self.p(f"papel{i}", x0 + 18, d - 3, base + 18, x1 - 18, d - 2, topo - 18, papel)
+            larg, alt = x1 - x0 - 90, self.h - 110
+            for k in range(4):
+                meia = larg / 2 * (1.0, 0.7, 0.9, 0.6)[(k + i) % 4]
+                meio, z = (x0 + x1) / 2, topo - 60 - k * alt / 4
+                self.p(f"letras{i}-{k}", meio - meia, d - 2, z - alt / 4 * 0.5, meio + meia, d - 1,
+                       z, verde if (i + k) % 3 == 0 else tinta)  # fmt: skip
+
+    def _nichos_abertos(self, calc: planejado.Planejado) -> None:
+        """Móvel sem porta nem gaveta: oco de verdade, com as chapas na espessura delas e o
+        fundo lá atrás."""
+        w, d, base = self.w, self.d, self.base
+        nomes = {"lateral": "chapa", "base": "chapa", "tampo": "chapa", "divisoria": "chapa"}
+        contagem: dict[str, int] = {}
+        for r in calc.layout:
+            nome = nomes.get(r.tipo, r.tipo)
+            i = contagem.get(nome, 0)
+            contagem[nome] = i + 1
+            x0, x1 = w - r.x - r.largura, w - r.x
+            z0, z1 = base + r.y, base + r.y + r.altura
+            if r.tipo in ("nicho", "cabideiro"):
+                self.p(f"nicho{i}", x0, -d, z0, x1, -d + 8, z1)
+            elif r.tipo == "rodape":
+                self.p("rodape", x0, -d, z0, x1, d - 50, z1, self.sombra)
+            else:
+                self.p(f"{nome}{i}", x0, -d, z0, x1, d - (4 if r.tipo == "prateleira" else 0), z1)
+
     def planejado(self) -> None:
         """Móvel montado por dentro: caixa, portas, frentes de gaveta (com puxador) e, nos
         vãos sem porta, o fundo escuro dos nichos e as prateleiras à vista.
@@ -2287,11 +2634,14 @@ class _Feitio:
         de frente**; no referencial do móvel a frente é +y, então a esquerda de quem olha
         é +x: ``x = w - u`` (sem isso o móvel sairia espelhado em relação ao desenho)."""
         w, d, base, topo = self.w, self.d, self.base, self.topo
-        self.p("caixa", -w, -d, base, w, d - 20, topo, chanfro=4)
         try:
             calc = planejado.calcular(self.m)
         except planejado.ConstrucaoInvalidaError:
             calc = None
+        if calc is not None and not any(r.tipo in ("porta", "gaveta") for r in calc.layout):
+            self._nichos_abertos(calc)
+            return
+        self.p("caixa", -w, -d, base, w, d - 20, topo, chanfro=4)
         if calc is None:
             self.p("frente", -w, d - 20, base, w, d, topo, chanfro=3)
             return
@@ -2313,13 +2663,24 @@ class _Feitio:
             self.puxador(f"puxador{n_pux}", w - u, d, z, comprido, deitado)
             n_pux += 1
 
+        cava = self.m.puxador == "cava"
+
+        def recorte(x0: float, x1: float, z: float) -> None:
+            """Cava na folha inteira: a linha escura no topo (ou embaixo, no aéreo)."""
+            nonlocal n_pux
+            self.p(f"puxador{n_pux}", x0, d - 2, z, x1, d + 1, z + 14, self.sombra)
+            n_pux += 1
+
         for i, r in enumerate(portas):  # folhas um pouco afastadas: mostram as divisões
             x0, x1 = faixa(r.x + 2, r.largura - 4)
             z0, z1 = base + r.y + 2, base + r.y + r.altura - 2
             self.p(f"porta{i}", x0, d - 20, z0, x1, d, z1, chanfro=3)
             # pares abrem do meio: puxador do lado de dentro do par (de quem olha)
             u = r.x + r.largura - 50 if i % 2 == 0 else r.x + 50
-            puxador(u, (z0 + z1) / 2, min(240.0, (z1 - z0) * 0.4), deitado=False)
+            if cava:
+                recorte(x0, x1, z0 if base >= 1000 else z1 - 14)  # aéreo: abre por baixo
+            else:
+                puxador(u, (z0 + z1) / 2, min(240.0, (z1 - z0) * 0.4), deitado=False)
             # o visor esconde junto com as folhas (editar em detalhe, "esconder as portas")
             self.pecas[-1] = replace(self.pecas[-1], extras={"da_porta": "1"})
         # o que fica atrás de uma porta também sai, por dentro do volume da folha: com a
@@ -2332,6 +2693,9 @@ class _Feitio:
                 self.p(f"gaveta{i}", x0, d - 20, z0, x1, d - 4, z1, chanfro=3, extras=atras)
                 continue
             self.p(f"gaveta{i}", x0, d - 20, z0, x1, d, z1, chanfro=3)
+            if cava:
+                recorte(x0, x1, z1 - 14)
+                continue
             puxador(r.x + r.largura / 2, z1 - min(60.0, (z1 - z0) / 3),
                     min(160.0, (x1 - x0) * 0.4), deitado=True)  # fmt: skip
         for i, r in enumerate(x for x in calc.layout if x.tipo in ("nicho", "cabideiro")):
@@ -2388,7 +2752,7 @@ def montar_cena(
         cena.decoracao = decoracao.decorar(cena)
     luzes_vizinhos: list[dict[str, Any]] = []
     if vistas:  # foto (a cena da tela, sem vistas, fica só com o cômodo)
-        luzes_vizinhos = arredores.vizinhos(cena, carregado)
+        luzes_vizinhos = arredores.vizinhos(cena, carregado, longe="integrada" in vistas)
         arredores.exterior(cena, casa=carregado.projeto.imovel.tipo == "casa")
     estimadas = carregado.estimadas(comodo)
     cameras = cena.cameras(vistas)
