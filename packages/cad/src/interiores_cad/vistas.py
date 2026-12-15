@@ -40,7 +40,7 @@ from interiores_cad.estilo import (
     novo_documento,
 )
 from interiores_cad.folha import DadosCarimbo, desenhar_folha, escolher_folha
-from interiores_cad.planta import LEGENDA, SIGLAS, Desenho
+from interiores_cad.planta import LEGENDA, SIGLAS, Desenho, caixa_do_texto
 from interiores_core import envidracamento, geometria
 from interiores_core.carregar import ProjetoCarregado
 from interiores_core.modelo import (
@@ -55,7 +55,7 @@ from interiores_core.modelo import (
     TipoInstalacao,
 )
 
-VERSAO_VISTAS = f"interiores-cad {__version__} · vistas v3"
+VERSAO_VISTAS = f"interiores-cad {__version__} · vistas v4"
 DIST_ELEVACAO = 700.0
 """Distância (mm) do plano da elevação até a face da parede: o que estiver nessa
 faixa (móveis encostados) aparece."""
@@ -507,7 +507,9 @@ class _Desenhista:
     def moveis_(self) -> None:
         v = self.vista
         linha = LineString([v.p0, v.p1])
-        for m in self.moveis:
+        escritos: list[Polygon] = []
+        # do maior para o menor: entre dois nomes no mesmo lugar, fica o do maior
+        for m in sorted(self.moveis, key=lambda m: -m.largura.valor * m.altura.valor):
             pol = geometria.poligono_movel(m)
             if not v.faixa.intersects(pol):
                 continue
@@ -523,6 +525,11 @@ class _Desenhista:
             if cortado:
                 self.hachura(pts, "MOVEL", COR_CORTE_MOVEL)
             nome = m.nome or m.id
+            centro = ((s0 + s1) / 2, (base + topo) / 2)
+            caixa = caixa_do_texto([nome, nome], centro, self.mm(Texto.MOVEL), self.mm(2.4))
+            if any(caixa.intersects(c) for c in escritos):
+                continue
+            escritos.append(caixa)
             self.texto(
                 nome, ((s0 + s1) / 2, (base + topo) / 2 + self.mm(1.2)), Texto.MOVEL, "MOVEL"
             )

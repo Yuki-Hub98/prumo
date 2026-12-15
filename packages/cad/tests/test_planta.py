@@ -601,3 +601,12 @@ def test_porta_pivotante_e_embutida_na_planta(copia: Path) -> None:
     assert len(arcos) == 2  # só a pivotante tem arco (os dois lados)
     tracejadas = [e for e in msp.query('LINE[layer=="ABERTURA"]') if e.dxf.linetype == "TRACEJADO"]
     assert len(tracejadas) == 1  # a folha embutida dentro da parede
+
+
+def test_nomes_de_moveis_empilhados_nao_caem_um_no_outro() -> None:
+    """Torre de forno e aéreos: na planta fica só o nome de quem está no piso."""
+    c = carregar(Path(__file__).resolve().parents[3] / "projetos" / "casa-varanda")
+    doc = desenhar_planta(c, "superior", "cozinha").doc
+    textos = {t.dxf.text for t in doc.modelspace().query("TEXT") if t.dxf.layer == "MOVEL"}
+    assert "Torre: gavetas" in textos and "Bancada em L" in textos
+    assert "Micro-ondas de embutir" not in textos

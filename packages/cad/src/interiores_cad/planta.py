@@ -13,7 +13,7 @@ from datetime import date
 from ezdxf.document import Drawing
 from ezdxf.enums import TextEntityAlignment
 from ezdxf.layouts.layout import Modelspace
-from shapely import LineString, MultiPolygon, Point, Polygon
+from shapely import LineString, MultiPolygon, Point, Polygon, box
 from shapely.affinity import translate
 from shapely.geometry.base import BaseGeometry
 from shapely.geometry.polygon import orient
@@ -41,9 +41,11 @@ from interiores_core import (
     bancada,
     catalogo,
     churrasqueira,
+    cozinha_planejada,
     envidracamento,
     escadas,
     geometria,
+    lavanderia,
     planejado,
 )
 from interiores_core.carregar import ProjetoCarregado
@@ -68,7 +70,18 @@ from interiores_core.regras import VERSAO_REGRAS, checar
 
 GUARDA_CORPO = 40
 """Espessura do guarda-corpo desenhado na planta (mm)."""
-VERSAO_GERADOR = f"interiores-cad {__version__} · planta v12 · {VERSAO_REGRAS}"
+VERSAO_GERADOR = f"interiores-cad {__version__} · planta v14 · {VERSAO_REGRAS}"
+
+
+def caixa_do_texto(linhas: list[str], centro: tuple[float, float], altura: float,
+                   passo: float) -> Polygon:  # fmt: skip
+    """Retângulo (aproximado) que as linhas centradas em ``centro`` ocupam no desenho."""
+    meia_l = max(len(t) for t in linhas) * altura * LARGURA_LETRA / 2
+    meia_a = (passo * (len(linhas) - 1) + altura) / 2
+    x, y = centro
+    return box(x - meia_l, y - meia_a, x + meia_l, y + meia_a)
+
+
 """Entra na chave de cache das saídas: mudou o desenho, suba o ``planta vN``.
 
 Inclui a versão das regras porque as checagens são desenhadas na planta.
@@ -533,8 +546,11 @@ class _Planta:
         Móvel elevado (TV na parede, armário aéreo) sai tracejado, como na convenção
         de planta para o que está acima do plano de corte. Móvel que cabe dentro da
         projeção de uma mesa (monitor e teclado sobre ela, gabinete embaixo) fica só com o
-        símbolo, sem nome: o texto dele cairia em cima do texto da mesa.
+        símbolo, sem nome: o texto dele cairia em cima do texto da mesa. Idem o elevado cujo
+        nome cairia em cima de outro (torre de forno, aéreo sobre bancada): quem mostra o
+        nome dele é a elevação.
         """
+        escritos: list[Polygon] = []
         poligonos = {m.id: geometria.poligono_movel(m) for m in self.moveis}
         mesas = [m for m in self.moveis if _simbolo(m) is Simbolo.MESA]
         dentro_de_outro = {
@@ -547,7 +563,8 @@ class _Planta:
                 for o in mesas
             )
         }
-        for m in self.moveis:
+        # os do piso primeiro: entre dois nomes no mesmo lugar, fica o do piso
+        for m in sorted(self.moveis, key=lambda m: not m.ocupa_piso):
             cam: dict[str, object] = {"layer": "MOVEL"}
             if not m.ocupa_piso:
                 cam["linetype"] = TRACEJADO
@@ -567,6 +584,10 @@ class _Planta:
                 linhas.append(f"elev. {m.elevacao.valor}")
             passo = self.mm(Texto.MOVEL * 1.6)
             y0 = m.centro[1] + passo * (len(linhas) - 1) / 2
+            caixa = caixa_do_texto(linhas, m.centro, self.mm(Texto.MOVEL), passo)
+            if not m.ocupa_piso and any(caixa.intersects(c) for c in escritos):
+                continue
+            escritos.append(caixa)
             for i, linha in enumerate(linhas):
                 altura = Texto.MOVEL if i == 0 else Texto.MOVEL * 0.85
                 self.texto(linha, (m.centro[0], y0 - i * passo), altura, "MOVEL")
@@ -654,6 +675,12 @@ class _Planta:
                 linhas.extend(itertools.pairwise(pl))
         elif simbolo in (Simbolo.AR_CONDICIONADO, Simbolo.VENTILADOR_TETO, Simbolo.VENTILADOR):
             for pl in aparelhos.linhas_planta(m):  # aleta e ar; pás em cruz; cabeça e pé
+                linhas.extend(itertools.pairwise(pl))
+        elif simbolo in (Simbolo.COIFA, Simbolo.FORNO, Simbolo.RIPADO, Simbolo.BALCAO):
+            for pl in cozinha_planejada.linhas_planta(m):
+                linhas.extend(itertools.pairwise(pl))
+        elif simbolo in (Simbolo.CESTOS, Simbolo.VARAO, Simbolo.QUADROS):
+            for pl in lavanderia.linhas_planta(m):
                 linhas.extend(itertools.pairwise(pl))
         elif simbolo is Simbolo.BANCADA:  # módulos tracejados (sob o tampo) e pernas
             linhas.extend(_detalhes_bancada(m))
