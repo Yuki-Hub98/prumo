@@ -81,6 +81,20 @@ class Simbolo(StrEnum):
     """Ventilador de coluna (no piso) ou de parede (no alto): cabeça redonda com grade."""
     CHURRASQUEIRA = "churrasqueira"
     """Churrasqueira de alvenaria: boca do fogo em U com grelha e a chaminé atrás."""
+    COIFA = "coifa"
+    """Coifa de parede: aba embaixo e o duto encostado na parede."""
+    FORNO = "forno"
+    """Forno ou micro-ondas de embutir: só a frente de vidro fica à vista."""
+    RIPADO = "ripado"
+    """Painel de ripas de madeira, na parede (em pé) ou no teto (deitado)."""
+    BALCAO = "balcao"
+    """Mureta revestida com tampo de pedra que desce nas pontas."""
+    CESTOS = "cestos"
+    """Fila de cestos de roupa, ou de organizadores com toalhas e produtos (prateleira)."""
+    VARAO = "varao"
+    """Varão na parede com cabides."""
+    QUADROS = "quadros"
+    """Fila de quadros na parede."""
 
 
 class _Base(BaseModel):
@@ -281,6 +295,7 @@ _ITENS = (
         modelos=(
             _m("padrao", "Padrão (45 × 50)", 450, 500, 900),
             _m("escritorio", "Escritório (65 × 65)", 650, 650, 1100),
+            _m("estofada", "Estofada, encosto alto (48 × 56)", 480, 560, 960),
         ),
         modelo_padrao="padrao",
     ),
@@ -514,6 +529,60 @@ _ITENS = (
         ),
         modelo_padrao="louca",
     ),
+    ItemCatalogo(
+        tipo="secadora",
+        nome="Secadora de roupas",
+        categoria=Categoria.AREA_SERVICO,
+        simbolo=Simbolo.MAQUINA,
+        lados_uso=("frente",),
+        modelos=(
+            _m("piso", "Secadora 10 kg no piso (60 × 60)", 600, 600, 850),
+            _m("empilhada", "Secadora em cima da máquina (60 × 60)", 600, 600, 850, elevacao=850),
+        ),
+        modelo_padrao="piso",
+    ),
+    ItemCatalogo(
+        tipo="cestos",
+        nome="Cestos e organizadores",
+        categoria=Categoria.AREA_SERVICO,
+        simbolo=Simbolo.CESTOS,
+        lados_uso=(),
+        modelos=(
+            _m("roupa", "3 cestos de roupa (110 × 42)", 1100, 420, 440, elevacao=80),
+            _m("organizadores", "Organizadores com toalhas", 1100, 350, 200, elevacao=580),
+        ),
+        modelo_padrao="roupa",
+    ),
+    ItemCatalogo(
+        tipo="varao",
+        nome="Varão com cabides",
+        categoria=Categoria.AREA_SERVICO,
+        simbolo=Simbolo.VARAO,
+        lados_uso=(),
+        modelos=(_m("120", "Varão 120 cm na parede", 1200, 440, 320, elevacao=1950),),
+        modelo_padrao="120",
+    ),
+    ItemCatalogo(
+        tipo="quadros",
+        nome="Quadros na parede",
+        categoria=Categoria.SOB_MEDIDA,
+        simbolo=Simbolo.QUADROS,
+        lados_uso=(),
+        modelos=(_m("trio", "Trio de quadros 28 × 40", 1100, 25, 400, elevacao=1400),),
+        modelo_padrao="trio",
+    ),
+    ItemCatalogo(
+        tipo="frontao",
+        nome="Frontão de pedra",
+        categoria=Categoria.SOB_MEDIDA,
+        simbolo=Simbolo.GENERICO,
+        lados_uso=(),
+        modelos=(
+            _m("20", "Granito bege 120 × 20 (na bancada)", 1200, 20, 200, elevacao=900),
+            _m("preto", "Granito preto 120 × 10 (na bancada)", 1200, 20, 100, elevacao=900),
+        ),
+        modelo_padrao="20",
+    ),
     # ------------------------------------------------------------ cozinha
     ItemCatalogo(
         tipo="pia",
@@ -525,6 +594,7 @@ _ITENS = (
             _m("120", "Gabinete 120 × 55", 1200, 550, 900),
             _m("150", "Gabinete 150 × 55", 1500, 550, 900),
             _m("180", "Bancada 180 × 60", 1800, 600, 900),
+            _m("cuba", "Cuba de embutir 80 × 45 (na bancada)", 800, 450, 10, elevacao=900),
         ),
         modelo_padrao="120",
     ),
@@ -561,6 +631,68 @@ _ITENS = (
             _m("inverse", "Inverse (75 × 75 × 190)", 750, 750, 1900),
         ),
         modelo_padrao="duplex",
+    ),
+    ItemCatalogo(
+        tipo="coifa",
+        nome="Coifa de parede",
+        categoria=Categoria.COZINHA,
+        simbolo=Simbolo.COIFA,
+        lados_uso=(),
+        modelos=(
+            # elevação + altura = 2,70 m: o duto vai até o teto (ajuste ao pé-direito)
+            _m("60", "Coifa 60 cm, duto até o teto", 600, 480, 1100, elevacao=1600),
+            _m("90", "Coifa 90 cm, duto até o teto", 900, 500, 1100, elevacao=1600),
+        ),
+        modelo_padrao="60",
+    ),
+    ItemCatalogo(
+        tipo="forno",
+        nome="Forno / micro-ondas de embutir",
+        categoria=Categoria.COZINHA,
+        simbolo=Simbolo.FORNO,
+        lados_uso=("frente",),
+        modelos=(
+            _m("forno_60", "Forno elétrico de embutir (60 × 60)", 600, 560, 600, elevacao=700),
+            _m("micro_60", "Micro-ondas de embutir (60 × 40)", 600, 560, 400, elevacao=1300),
+        ),
+        modelo_padrao="forno_60",
+    ),
+    ItemCatalogo(
+        tipo="balcao",
+        nome="Balcão divisório (mureta com tampo de pedra)",
+        categoria=Categoria.COZINHA,
+        simbolo=Simbolo.BALCAO,
+        lados_uso=(),  # divide os ambientes: usa-se por qualquer lado
+        modelos=(
+            _m("200", "Balcão 200 × 35", 2000, 350, 1050),
+            _m("280", "Balcão 280 × 35", 2800, 350, 1050),
+            _m("armarios_170", "Balcão largo 170 × 60, com armários atrás", 1700, 600, 1050),
+        ),
+        modelo_padrao="200",
+    ),
+    ItemCatalogo(
+        tipo="fechamento",
+        nome="Painel lateral / fechamento",
+        categoria=Categoria.SOB_MEDIDA,
+        simbolo=Simbolo.GENERICO,
+        lados_uso=(),  # chapa de acabamento: ninguém precisa chegar na frente dela
+        modelos=(
+            _m("lateral", "Lateral de torre (2 × 65 × 240)", 20, 650, 2400),
+            _m("canto", "Fechamento de canto aéreo", 350, 350, 700, elevacao=1500),
+        ),
+        modelo_padrao="lateral",
+    ),
+    ItemCatalogo(
+        tipo="painel_ripado",
+        nome="Painel ripado",
+        categoria=Categoria.SOB_MEDIDA,
+        simbolo=Simbolo.RIPADO,
+        lados_uso=(),
+        modelos=(
+            _m("parede", "De parede 50 × 270", 500, 40, 2700),
+            _m("teto", "De teto 50 × 300", 500, 3000, 40, elevacao=2660),
+        ),
+        modelo_padrao="parede",
     ),
     # ------------------------------------------------------------ banheiro
     ItemCatalogo(
@@ -666,6 +798,7 @@ _ITENS = (
             _m("alvenaria_80", "Alvenaria 80 × 60, coifa e chaminé", 800, 600, 2600),
             _m("alvenaria_100", "Alvenaria 100 × 65, coifa e chaminé", 1000, 650, 2600),
             _m("alvenaria_120", "Alvenaria 120 × 70, coifa e chaminé", 1200, 700, 2600),
+            _m("revestida_100", "Torre reta em porcelanato grafite 100 × 65", 1000, 650, 2700),
         ),
         modelo_padrao="alvenaria_100",
     ),

@@ -382,6 +382,12 @@ def remover_parede(projeto: Projeto, pavimento: str, id_: str, cascata: bool = F
         ]
         for c in pav["comodos"]:
             c["paredes"] = [x for x in c["paredes"] if x != id_]
+            if c["id"] in comodos and len(c["paredes"]) < 3:
+                raise EdicaoInvalidaError(
+                    f"sem esta parede, '{c['nome']}' fica com menos de 3 paredes. Para tirar o "
+                    "cômodo inteiro, clique dentro dele na planta e use 'remover cômodo'; depois "
+                    "apague as paredes que sobrarem"
+                )
         for i in instalacoes:
             i.pop("parede", None)
 

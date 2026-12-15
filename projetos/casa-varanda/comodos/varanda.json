@@ -8,8 +8,8 @@
       "modelo": "6_lugares",
       "nome": "Mesa da varanda",
       "centro": [
-        5790,
-        1410
+        5290,
+        1010
       ],
       "rotacao": 0,
       "largura": {
@@ -29,39 +29,13 @@
       }
     },
     {
-      "id": "pia-gourmet",
-      "tipo": "pia",
-      "modelo": "180",
-      "nome": "Bancada gourmet",
-      "centro": [
-        7640,
-        2395
-      ],
-      "rotacao": 0,
-      "largura": {
-        "valor": 1800,
-        "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (pia (gabinete com bancada e cuba) Bancada 180 × 60)"
-      },
-      "profundidade": {
-        "valor": 600,
-        "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (pia (gabinete com bancada e cuba) Bancada 180 × 60)"
-      },
-      "altura": {
-        "valor": 900,
-        "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (pia (gabinete com bancada e cuba) Bancada 180 × 60)"
-      }
-    },
-    {
       "id": "churrasqueira",
       "tipo": "churrasqueira",
-      "modelo": "alvenaria_100",
-      "nome": "Churrasqueira de alvenaria",
+      "modelo": "revestida_100",
+      "nome": "Churrasqueira",
       "centro": [
         400,
-        2185
+        615
       ],
       "rotacao": 270,
       "largura": {
@@ -86,8 +60,8 @@
       "modelo": "padrao",
       "nome": "Cadeira",
       "centro": [
-        5280,
-        760
+        4780,
+        360
       ],
       "rotacao": 0,
       "largura": {
@@ -112,8 +86,8 @@
       "modelo": "padrao",
       "nome": "Cadeira",
       "centro": [
-        5770,
-        790
+        5270,
+        390
       ],
       "rotacao": 0,
       "largura": {
@@ -138,8 +112,8 @@
       "modelo": "padrao",
       "nome": "Cadeira",
       "centro": [
-        6280,
-        770
+        5780,
+        370
       ],
       "rotacao": 0,
       "largura": {
@@ -164,8 +138,8 @@
       "modelo": "padrao",
       "nome": "Cadeira",
       "centro": [
-        5250,
-        2130
+        4750,
+        1730
       ],
       "rotacao": 180,
       "largura": {
@@ -190,8 +164,8 @@
       "modelo": "padrao",
       "nome": "Cadeira",
       "centro": [
-        5780,
-        2120
+        5280,
+        1720
       ],
       "rotacao": 180,
       "largura": {
@@ -216,8 +190,8 @@
       "modelo": "padrao",
       "nome": "Cadeira",
       "centro": [
-        6340,
-        2120
+        5840,
+        1720
       ],
       "rotacao": 180,
       "largura": {
@@ -234,6 +208,574 @@
         "valor": 900,
         "origem": "estimada",
         "obs": "estimada: padrão do catálogo (cadeira Padrão (45 × 50))"
+      }
+    },
+    {
+      "id": "maquina-lavar",
+      "tipo": "maquina_lavar",
+      "modelo": "frontal",
+      "nome": "Máquina de lavar",
+      "centro": [
+        7065,
+        2400
+      ],
+      "rotacao": 180,
+      "largura": {
+        "valor": 600,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (máquina de lavar Frontal 11 kg (60 × 65))"
+      },
+      "profundidade": {
+        "valor": 650,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (máquina de lavar Frontal 11 kg (60 × 65))"
+      },
+      "altura": {
+        "valor": 850,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (máquina de lavar Frontal 11 kg (60 × 65))"
+      }
+    },
+    {
+      "id": "secadora",
+      "tipo": "secadora",
+      "modelo": "empilhada",
+      "nome": "Secadora",
+      "centro": [
+        7065,
+        2400
+      ],
+      "rotacao": 180,
+      "largura": {
+        "valor": 600,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (secadora de roupas Secadora em cima da máquina (60 × 60))"
+      },
+      "profundidade": {
+        "valor": 600,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (secadora de roupas Secadora em cima da máquina (60 × 60))"
+      },
+      "altura": {
+        "valor": 850,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (secadora de roupas Secadora em cima da máquina (60 × 60))"
+      },
+      "elevacao": {
+        "valor": 850,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (secadora de roupas Secadora em cima da máquina (60 × 60))"
+      }
+    },
+    {
+      "id": "bancada-lavanderia",
+      "tipo": "bancada",
+      "modelo": "reta_gaveteiro",
+      "nome": "Bancada da lavanderia",
+      "centro": [
+        7975,
+        2425
+      ],
+      "rotacao": 180,
+      "largura": {
+        "valor": 1200,
+        "origem": "estimada",
+        "obs": "estimada: lavanderia pela foto de referência (img_4), 2026-12-15"
+      },
+      "profundidade": {
+        "valor": 600,
+        "origem": "estimada",
+        "obs": "estimada: lavanderia pela foto de referência (img_4), 2026-12-15"
+      },
+      "altura": {
+        "valor": 900,
+        "origem": "estimada",
+        "obs": "estimada: lavanderia pela foto de referência (img_4), 2026-12-15"
+      },
+      "acabamento": "branco_fosco",
+      "bancada": {
+        "tampo": {
+          "material": "Granito bege",
+          "espessura": {
+            "valor": 40,
+            "origem": "estimada",
+            "obs": "estimada: lavanderia pela foto de referência (img_4), 2026-12-15"
+          }
+        },
+        "pernas": "painel",
+        "modulos": [
+          {
+            "id": "aberto",
+            "trecho": "costas",
+            "distancia": {
+              "valor": 0,
+              "origem": "estimada",
+              "obs": "estimada: lavanderia pela foto de referência (img_4), 2026-12-15"
+            },
+            "largura": {
+              "valor": 1200,
+              "origem": "estimada",
+              "obs": "estimada: lavanderia pela foto de referência (img_4), 2026-12-15"
+            },
+            "construcao": {
+              "chapa": {
+                "material": "MDF branco",
+                "espessura": {
+                  "valor": 18,
+                  "origem": "estimada",
+                  "obs": "estimada: lavanderia pela foto de referência (img_4), 2026-12-15"
+                }
+              },
+              "fundo": {
+                "material": "HDF branco",
+                "espessura": {
+                  "valor": 6,
+                  "origem": "estimada",
+                  "obs": "estimada: lavanderia pela foto de referência (img_4), 2026-12-15"
+                }
+              },
+              "rodape": {
+                "valor": 60,
+                "origem": "estimada",
+                "obs": "estimada: lavanderia pela foto de referência (img_4), 2026-12-15"
+              },
+              "vaos": [
+                {
+                  "espacos": [
+                    {
+                      "tipo": "nicho",
+                      "altura": {
+                        "valor": 480,
+                        "origem": "estimada",
+                        "obs": "estimada: lavanderia pela foto de referência (img_4), 2026-12-15"
+                      }
+                    },
+                    {
+                      "tipo": "nicho"
+                    }
+                  ],
+                  "porta": false
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cuba-lavanderia",
+      "tipo": "pia",
+      "modelo": "cuba",
+      "nome": "Cuba da lavanderia",
+      "centro": [
+        7975,
+        2460
+      ],
+      "rotacao": 180,
+      "largura": {
+        "valor": 600,
+        "origem": "estimada",
+        "obs": "estimada: lavanderia pela foto de referência (img_4), 2026-12-15"
+      },
+      "profundidade": {
+        "valor": 450,
+        "origem": "estimada",
+        "obs": "estimada: lavanderia pela foto de referência (img_4), 2026-12-15"
+      },
+      "altura": {
+        "valor": 10,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (pia (gabinete com bancada e cuba) Cuba de embutir 80 × 45 (na bancada))"
+      },
+      "elevacao": {
+        "valor": 900,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (pia (gabinete com bancada e cuba) Cuba de embutir 80 × 45 (na bancada))"
+      }
+    },
+    {
+      "id": "frontao-lavanderia",
+      "tipo": "frontao",
+      "modelo": "20",
+      "nome": "Frontão de granito",
+      "centro": [
+        7975,
+        2715
+      ],
+      "rotacao": 180,
+      "largura": {
+        "valor": 1200,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (frontão de pedra Frontão 120 × 20 (na bancada))"
+      },
+      "profundidade": {
+        "valor": 20,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (frontão de pedra Frontão 120 × 20 (na bancada))"
+      },
+      "altura": {
+        "valor": 200,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (frontão de pedra Frontão 120 × 20 (na bancada))"
+      },
+      "elevacao": {
+        "valor": 900,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (frontão de pedra Frontão 120 × 20 (na bancada))"
+      }
+    },
+    {
+      "id": "cestos-roupa",
+      "tipo": "cestos",
+      "modelo": "roupa",
+      "nome": "Cestos de roupa",
+      "centro": [
+        7975,
+        2385
+      ],
+      "rotacao": 180,
+      "largura": {
+        "valor": 1100,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cestos e organizadores 3 cestos de roupa (110 × 42))"
+      },
+      "profundidade": {
+        "valor": 420,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cestos e organizadores 3 cestos de roupa (110 × 42))"
+      },
+      "altura": {
+        "valor": 440,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cestos e organizadores 3 cestos de roupa (110 × 42))"
+      },
+      "elevacao": {
+        "valor": 80,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cestos e organizadores 3 cestos de roupa (110 × 42))"
+      }
+    },
+    {
+      "id": "organizadores",
+      "tipo": "cestos",
+      "modelo": "organizadores",
+      "nome": "Organizadores",
+      "centro": [
+        7975,
+        2355
+      ],
+      "rotacao": 180,
+      "largura": {
+        "valor": 1100,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cestos e organizadores Organizadores com toalhas)"
+      },
+      "profundidade": {
+        "valor": 350,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cestos e organizadores Organizadores com toalhas)"
+      },
+      "altura": {
+        "valor": 200,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cestos e organizadores Organizadores com toalhas)"
+      },
+      "elevacao": {
+        "valor": 580,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (cestos e organizadores Organizadores com toalhas)"
+      }
+    },
+    {
+      "id": "quadros-lavanderia",
+      "tipo": "quadros",
+      "modelo": "trio",
+      "nome": "Quadros",
+      "centro": [
+        7975,
+        2712
+      ],
+      "rotacao": 180,
+      "largura": {
+        "valor": 1100,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (quadros na parede Trio de quadros 28 × 40)"
+      },
+      "profundidade": {
+        "valor": 25,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (quadros na parede Trio de quadros 28 × 40)"
+      },
+      "altura": {
+        "valor": 400,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (quadros na parede Trio de quadros 28 × 40)"
+      },
+      "elevacao": {
+        "valor": 1400,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (quadros na parede Trio de quadros 28 × 40)"
+      }
+    },
+    {
+      "id": "varao-cabides",
+      "tipo": "varao",
+      "modelo": "120",
+      "nome": "Varão com cabides",
+      "centro": [
+        7975,
+        2505
+      ],
+      "rotacao": 180,
+      "largura": {
+        "valor": 1200,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (varão com cabides Varão 120 cm na parede)"
+      },
+      "profundidade": {
+        "valor": 440,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (varão com cabides Varão 120 cm na parede)"
+      },
+      "altura": {
+        "valor": 320,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (varão com cabides Varão 120 cm na parede)"
+      },
+      "elevacao": {
+        "valor": 1950,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (varão com cabides Varão 120 cm na parede)"
+      }
+    },
+    {
+      "id": "bancada-gourmet",
+      "tipo": "bancada",
+      "modelo": "reta_gaveteiro",
+      "nome": "Bancada da churrasqueira",
+      "centro": [
+        375,
+        1920
+      ],
+      "rotacao": 270,
+      "largura": {
+        "valor": 1610,
+        "origem": "estimada",
+        "obs": "estimada: espaço gourmet pela foto de referência (img_5), 2026-12-15"
+      },
+      "profundidade": {
+        "valor": 600,
+        "origem": "estimada",
+        "obs": "estimada: espaço gourmet pela foto de referência (img_5), 2026-12-15"
+      },
+      "altura": {
+        "valor": 900,
+        "origem": "estimada",
+        "obs": "estimada: espaço gourmet pela foto de referência (img_5), 2026-12-15"
+      },
+      "acabamento": "madeira_clara",
+      "puxador": "cava",
+      "bancada": {
+        "tampo": {
+          "material": "Granito preto São Gabriel",
+          "espessura": {
+            "valor": 40,
+            "origem": "estimada",
+            "obs": "estimada: espaço gourmet pela foto de referência (img_5), 2026-12-15"
+          }
+        },
+        "pernas": "painel",
+        "modulos": [
+          {
+            "id": "pia",
+            "trecho": "costas",
+            "distancia": {
+              "valor": 500,
+              "origem": "estimada",
+              "obs": "estimada: espaço gourmet pela foto de referência (img_5), 2026-12-15"
+            },
+            "largura": {
+              "valor": 1110,
+              "origem": "estimada",
+              "obs": "estimada: espaço gourmet pela foto de referência (img_5), 2026-12-15"
+            },
+            "portas": "abrir",
+            "construcao": {
+              "chapa": {
+                "material": "MDF madeira clara",
+                "espessura": {
+                  "valor": 18,
+                  "origem": "estimada",
+                  "obs": "estimada: espaço gourmet pela foto de referência (img_5), 2026-12-15"
+                }
+              },
+              "fundo": {
+                "material": "HDF branco",
+                "espessura": {
+                  "valor": 6,
+                  "origem": "estimada",
+                  "obs": "estimada: espaço gourmet pela foto de referência (img_5), 2026-12-15"
+                }
+              },
+              "rodape": {
+                "valor": 100,
+                "origem": "estimada",
+                "obs": "estimada: espaço gourmet pela foto de referência (img_5), 2026-12-15"
+              },
+              "vaos": [
+                {
+                  "espacos": [
+                    {
+                      "tipo": "nicho"
+                    }
+                  ],
+                  "porta": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "gavetas",
+            "trecho": "costas",
+            "distancia": {
+              "valor": 0,
+              "origem": "estimada",
+              "obs": "estimada: espaço gourmet pela foto de referência (img_5), 2026-12-15"
+            },
+            "largura": {
+              "valor": 500,
+              "origem": "estimada",
+              "obs": "estimada: espaço gourmet pela foto de referência (img_5), 2026-12-15"
+            },
+            "construcao": {
+              "chapa": {
+                "material": "MDF madeira clara",
+                "espessura": {
+                  "valor": 18,
+                  "origem": "estimada",
+                  "obs": "estimada: espaço gourmet pela foto de referência (img_5), 2026-12-15"
+                }
+              },
+              "fundo": {
+                "material": "HDF branco",
+                "espessura": {
+                  "valor": 6,
+                  "origem": "estimada",
+                  "obs": "estimada: espaço gourmet pela foto de referência (img_5), 2026-12-15"
+                }
+              },
+              "rodape": {
+                "valor": 100,
+                "origem": "estimada",
+                "obs": "estimada: espaço gourmet pela foto de referência (img_5), 2026-12-15"
+              },
+              "vaos": [
+                {
+                  "espacos": [
+                    {
+                      "tipo": "gaveta"
+                    },
+                    {
+                      "tipo": "gaveta"
+                    },
+                    {
+                      "tipo": "gaveta"
+                    }
+                  ],
+                  "porta": true
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cuba-gourmet",
+      "tipo": "pia",
+      "modelo": "cuba",
+      "nome": "Cuba da churrasqueira",
+      "centro": [
+        340,
+        2170
+      ],
+      "rotacao": 270,
+      "largura": {
+        "valor": 600,
+        "origem": "estimada",
+        "obs": "estimada: espaço gourmet pela foto de referência (img_5), 2026-12-15"
+      },
+      "profundidade": {
+        "valor": 450,
+        "origem": "estimada",
+        "obs": "estimada: espaço gourmet pela foto de referência (img_5), 2026-12-15"
+      },
+      "altura": {
+        "valor": 10,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (pia (gabinete com bancada e cuba) Cuba de embutir 80 × 45 (na bancada))"
+      },
+      "elevacao": {
+        "valor": 900,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (pia (gabinete com bancada e cuba) Cuba de embutir 80 × 45 (na bancada))"
+      }
+    },
+    {
+      "id": "frontao-gourmet",
+      "tipo": "frontao",
+      "modelo": "preto",
+      "nome": "Frontão de granito preto",
+      "centro": [
+        85,
+        1920
+      ],
+      "rotacao": 270,
+      "largura": {
+        "valor": 1610,
+        "origem": "estimada",
+        "obs": "estimada: espaço gourmet pela foto de referência (img_5), 2026-12-15"
+      },
+      "profundidade": {
+        "valor": 20,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (frontão de pedra Granito preto 120 × 10 (na bancada))"
+      },
+      "altura": {
+        "valor": 100,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (frontão de pedra Granito preto 120 × 10 (na bancada))"
+      },
+      "elevacao": {
+        "valor": 900,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (frontão de pedra Granito preto 120 × 10 (na bancada))"
+      }
+    },
+    {
+      "id": "balcao-gourmet",
+      "tipo": "balcao",
+      "modelo": "armarios_170",
+      "nome": "Balcão da varanda",
+      "centro": [
+        2050,
+        1875
+      ],
+      "rotacao": 270,
+      "largura": {
+        "valor": 1700,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (balcão divisório (mureta com tampo de pedra) Balcão largo 170 × 60, com armários atrás)"
+      },
+      "profundidade": {
+        "valor": 600,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (balcão divisório (mureta com tampo de pedra) Balcão largo 170 × 60, com armários atrás)"
+      },
+      "altura": {
+        "valor": 1050,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (balcão divisório (mureta com tampo de pedra) Balcão largo 170 × 60, com armários atrás)"
       }
     }
   ]

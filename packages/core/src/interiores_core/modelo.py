@@ -524,7 +524,16 @@ class Bancada(_Modelo):
 
 
 AcabamentoMovel = Literal[
-    "madeira_clara", "madeira_escura", "amadeirado", "branco_fosco", "laca_brilho", "preto_fosco"
+    "madeira_clara",
+    "madeira_escura",
+    "amadeirado",
+    "branco_fosco",
+    "laca_brilho",
+    "preto_fosco",
+    "nogueira",
+    "fendi_brilho",
+    "inox",
+    "reflecta",
 ]
 
 

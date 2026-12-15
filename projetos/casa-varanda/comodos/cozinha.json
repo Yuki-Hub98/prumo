@@ -3,141 +3,441 @@
   "comodo": "cozinha",
   "moveis": [
     {
-      "id": "geladeira",
-      "tipo": "geladeira",
-      "modelo": "duplex",
-      "nome": "Geladeira",
+      "id": "painel-torre",
+      "tipo": "fechamento",
+      "nome": "Lateral da torre",
       "centro": [
-        7045,
-        3290
+        6085,
+        3245
       ],
       "rotacao": 0,
       "largura": {
-        "valor": 700,
+        "valor": 20,
         "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (geladeira Duplex (70 × 72 × 180))"
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "profundidade": {
+        "valor": 740,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "altura": {
+        "valor": 2380,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "acabamento": "fendi_brilho"
+    },
+    {
+      "id": "geladeira",
+      "tipo": "geladeira",
+      "modelo": "inverse",
+      "nome": "Geladeira inverse",
+      "centro": [
+        6475,
+        3255
+      ],
+      "rotacao": 0,
+      "largura": {
+        "valor": 750,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
       },
       "profundidade": {
         "valor": 720,
         "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (geladeira Duplex (70 × 72 × 180))"
+        "obs": "estimada: pela foto de referência da cozinha"
       },
       "altura": {
-        "valor": 1800,
+        "valor": 1850,
         "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (geladeira Duplex (70 × 72 × 180))"
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "acabamento": "inox"
+    },
+    {
+      "id": "armario-geladeira",
+      "tipo": "armario",
+      "nome": "Armário sobre a geladeira",
+      "centro": [
+        6475,
+        3200
+      ],
+      "rotacao": 0,
+      "largura": {
+        "valor": 760,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "profundidade": {
+        "valor": 650,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "altura": {
+        "valor": 480,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "portas": "abrir",
+      "acabamento": "fendi_brilho",
+      "puxador": "cava",
+      "elevacao": {
+        "valor": 1900,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "construcao": {
+        "chapa": {
+          "material": "MDF fendi",
+          "espessura": {
+            "valor": 18,
+            "origem": "estimada",
+            "obs": "estimada: MDF 18 mm"
+          }
+        },
+        "fundo": {
+          "material": "HDF branco",
+          "espessura": {
+            "valor": 6,
+            "origem": "estimada",
+            "obs": "estimada: fundo em HDF 6 mm"
+          }
+        },
+        "vaos": [
+          {
+            "espacos": [
+              {
+                "tipo": "nicho"
+              }
+            ],
+            "porta": true
+          }
+        ]
       }
     },
     {
-      "id": "fogao",
-      "tipo": "fogao",
-      "modelo": "cooktop",
-      "nome": "Cooktop",
+      "id": "torre-base",
+      "tipo": "armario",
+      "nome": "Torre: gavetas",
       "centro": [
-        8195,
-        3820
+        7155,
+        3185
       ],
-      "rotacao": 90,
+      "rotacao": 0,
       "largura": {
         "valor": 600,
         "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (fogão / cooktop Cooktop de indução (60 × 52, na bancada))"
+        "obs": "estimada: pela foto de referência da cozinha"
       },
       "profundidade": {
-        "valor": 520,
+        "valor": 620,
         "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (fogão / cooktop Cooktop de indução (60 × 52, na bancada))"
+        "obs": "estimada: pela foto de referência da cozinha"
       },
       "altura": {
-        "valor": 60,
+        "valor": 700,
         "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (fogão / cooktop Cooktop de indução (60 × 52, na bancada))"
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "acabamento": "fendi_brilho",
+      "puxador": "cava",
+      "construcao": {
+        "chapa": {
+          "material": "MDF fendi",
+          "espessura": {
+            "valor": 18,
+            "origem": "estimada",
+            "obs": "estimada: MDF 18 mm"
+          }
+        },
+        "fundo": {
+          "material": "HDF branco",
+          "espessura": {
+            "valor": 6,
+            "origem": "estimada",
+            "obs": "estimada: fundo em HDF 6 mm"
+          }
+        },
+        "rodape": {
+          "valor": 100,
+          "origem": "estimada",
+          "obs": "estimada: rodapé de 100 mm"
+        },
+        "vaos": [
+          {
+            "espacos": [
+              {
+                "tipo": "gaveta"
+              },
+              {
+                "tipo": "gaveta"
+              }
+            ],
+            "porta": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "forno",
+      "tipo": "forno",
+      "modelo": "forno_60",
+      "nome": "Forno de embutir",
+      "centro": [
+        7155,
+        3185
+      ],
+      "rotacao": 0,
+      "largura": {
+        "valor": 600,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "profundidade": {
+        "valor": 620,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "altura": {
+        "valor": 600,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
       },
       "elevacao": {
-        "valor": 900,
+        "valor": 700,
         "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (fogão / cooktop Cooktop de indução (60 × 52, na bancada))"
+        "obs": "estimada: pela foto de referência da cozinha"
       }
     },
     {
-      "id": "pia",
-      "tipo": "pia",
-      "modelo": "150",
-      "nome": "Pia",
+      "id": "micro-ondas",
+      "tipo": "forno",
+      "modelo": "micro_60",
+      "nome": "Micro-ondas de embutir",
       "centro": [
-        8210,
-        5570
+        7155,
+        3185
+      ],
+      "rotacao": 0,
+      "largura": {
+        "valor": 600,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "profundidade": {
+        "valor": 620,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "altura": {
+        "valor": 400,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "elevacao": {
+        "valor": 1300,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      }
+    },
+    {
+      "id": "adega",
+      "tipo": "armario",
+      "nome": "Nichos de garrafas",
+      "centro": [
+        7155,
+        3185
+      ],
+      "rotacao": 0,
+      "largura": {
+        "valor": 600,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "profundidade": {
+        "valor": 620,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "altura": {
+        "valor": 200,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "acabamento": "nogueira",
+      "elevacao": {
+        "valor": 1700,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "construcao": {
+        "chapa": {
+          "material": "MDF nogueira",
+          "espessura": {
+            "valor": 18,
+            "origem": "estimada",
+            "obs": "estimada: MDF 18 mm"
+          }
+        },
+        "fundo": {
+          "material": "MDF nogueira",
+          "espessura": {
+            "valor": 6,
+            "origem": "estimada",
+            "obs": "estimada: fundo em HDF 6 mm"
+          }
+        },
+        "vaos": [
+          {
+            "espacos": [
+              {
+                "tipo": "nicho"
+              }
+            ],
+            "porta": false
+          },
+          {
+            "espacos": [
+              {
+                "tipo": "nicho"
+              }
+            ],
+            "porta": false
+          },
+          {
+            "espacos": [
+              {
+                "tipo": "nicho"
+              }
+            ],
+            "porta": false
+          },
+          {
+            "espacos": [
+              {
+                "tipo": "nicho"
+              }
+            ],
+            "porta": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "torre-alto",
+      "tipo": "armario",
+      "nome": "Torre: armário de cima",
+      "centro": [
+        7155,
+        3185
+      ],
+      "rotacao": 0,
+      "largura": {
+        "valor": 600,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "profundidade": {
+        "valor": 620,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "altura": {
+        "valor": 480,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "portas": "abrir",
+      "acabamento": "fendi_brilho",
+      "puxador": "cava",
+      "elevacao": {
+        "valor": 1900,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "construcao": {
+        "chapa": {
+          "material": "MDF fendi",
+          "espessura": {
+            "valor": 18,
+            "origem": "estimada",
+            "obs": "estimada: MDF 18 mm"
+          }
+        },
+        "fundo": {
+          "material": "HDF branco",
+          "espessura": {
+            "valor": 6,
+            "origem": "estimada",
+            "obs": "estimada: fundo em HDF 6 mm"
+          }
+        },
+        "vaos": [
+          {
+            "espacos": [
+              {
+                "tipo": "nicho"
+              }
+            ],
+            "porta": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "bancada",
+      "tipo": "bancada",
+      "nome": "Bancada em L",
+      "centro": [
+        8015,
+        4675
       ],
       "rotacao": 90,
       "largura": {
-        "valor": 1500,
+        "valor": 3600,
         "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (pia (gabinete com bancada e cuba) Gabinete 150 × 55)"
+        "obs": "estimada: pela foto de referência da cozinha"
       },
       "profundidade": {
-        "valor": 550,
+        "valor": 1120,
         "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (pia (gabinete com bancada e cuba) Gabinete 150 × 55)"
+        "obs": "estimada: pela foto de referência da cozinha"
       },
       "altura": {
         "valor": 900,
         "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (pia (gabinete com bancada e cuba) Gabinete 150 × 55)"
-      }
-    },
-    {
-      "id": "balcao",
-      "tipo": "bancada",
-      "modelo": "cozinha_reta",
-      "nome": "Balcão",
-      "centro": [
-        6375,
-        5680
-      ],
-      "rotacao": 270,
-      "largura": {
-        "valor": 2000,
-        "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (bancada / mesa planejada Bancada de cozinha 200 × 60 com armários)"
+        "obs": "estimada: pela foto de referência da cozinha"
       },
-      "profundidade": {
-        "valor": 600,
-        "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (bancada / mesa planejada Bancada de cozinha 200 × 60 com armários)"
-      },
-      "altura": {
-        "valor": 900,
-        "origem": "estimada",
-        "obs": "estimada: padrão do catálogo (bancada / mesa planejada Bancada de cozinha 200 × 60 com armários)"
-      },
+      "acabamento": "fendi_brilho",
+      "puxador": "cava",
       "bancada": {
         "tampo": {
-          "material": "Granito",
+          "material": "Granito preto São Gabriel",
           "espessura": {
-            "valor": 30,
+            "valor": 40,
             "origem": "estimada",
-            "obs": "estimada: tampo de granito 30 mm"
+            "obs": "estimada: borda de granito com 40 mm"
           }
         },
         "pernas": "metal",
         "modulos": [
           {
-            "id": "armario1",
+            "id": "gavetas",
             "trecho": "costas",
             "distancia": {
-              "valor": 30,
+              "valor": 0,
               "origem": "estimada",
-              "obs": "estimada: posição sugerida do módulo"
+              "obs": "estimada: pela foto de referência da cozinha"
             },
             "largura": {
-              "valor": 800,
+              "valor": 500,
               "origem": "estimada",
-              "obs": "estimada: armario de 800 mm"
+              "obs": "estimada: pela foto de referência da cozinha"
             },
-            "portas": "abrir",
             "construcao": {
               "chapa": {
-                "material": "MDF branco",
+                "material": "MDF fendi",
                 "espessura": {
                   "valor": 18,
                   "origem": "estimada",
@@ -153,9 +453,63 @@
                 }
               },
               "rodape": {
-                "valor": 80,
+                "valor": 100,
                 "origem": "estimada",
-                "obs": "estimada: rodapé de 80 mm"
+                "obs": "estimada: rodapé de 100 mm"
+              },
+              "vaos": [
+                {
+                  "espacos": [
+                    {
+                      "tipo": "gaveta"
+                    },
+                    {
+                      "tipo": "gaveta"
+                    },
+                    {
+                      "tipo": "gaveta"
+                    }
+                  ],
+                  "porta": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "temperos",
+            "trecho": "costas",
+            "distancia": {
+              "valor": 500,
+              "origem": "estimada",
+              "obs": "estimada: pela foto de referência da cozinha"
+            },
+            "largura": {
+              "valor": 300,
+              "origem": "estimada",
+              "obs": "estimada: pela foto de referência da cozinha"
+            },
+            "portas": "abrir",
+            "construcao": {
+              "chapa": {
+                "material": "MDF fendi",
+                "espessura": {
+                  "valor": 18,
+                  "origem": "estimada",
+                  "obs": "estimada: MDF 18 mm"
+                }
+              },
+              "fundo": {
+                "material": "HDF branco",
+                "espessura": {
+                  "valor": 6,
+                  "origem": "estimada",
+                  "obs": "estimada: fundo em HDF 6 mm"
+                }
+              },
+              "rodape": {
+                "valor": 100,
+                "origem": "estimada",
+                "obs": "estimada: rodapé de 100 mm"
               },
               "vaos": [
                 {
@@ -173,22 +527,22 @@
             }
           },
           {
-            "id": "armario2",
+            "id": "pia",
             "trecho": "costas",
             "distancia": {
-              "valor": 830,
+              "valor": 800,
               "origem": "estimada",
-              "obs": "estimada: posição sugerida do módulo"
+              "obs": "estimada: pela foto de referência da cozinha"
             },
             "largura": {
               "valor": 800,
               "origem": "estimada",
-              "obs": "estimada: armario de 800 mm"
+              "obs": "estimada: pela foto de referência da cozinha"
             },
             "portas": "abrir",
             "construcao": {
               "chapa": {
-                "material": "MDF branco",
+                "material": "MDF fendi",
                 "espessura": {
                   "valor": 18,
                   "origem": "estimada",
@@ -204,9 +558,107 @@
                 }
               },
               "rodape": {
-                "valor": 80,
+                "valor": 100,
                 "origem": "estimada",
-                "obs": "estimada: rodapé de 80 mm"
+                "obs": "estimada: rodapé de 100 mm"
+              },
+              "vaos": [
+                {
+                  "espacos": [
+                    {
+                      "tipo": "nicho"
+                    }
+                  ],
+                  "porta": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "gavetoes",
+            "trecho": "costas",
+            "distancia": {
+              "valor": 1600,
+              "origem": "estimada",
+              "obs": "estimada: pela foto de referência da cozinha"
+            },
+            "largura": {
+              "valor": 800,
+              "origem": "estimada",
+              "obs": "estimada: pela foto de referência da cozinha"
+            },
+            "construcao": {
+              "chapa": {
+                "material": "MDF fendi",
+                "espessura": {
+                  "valor": 18,
+                  "origem": "estimada",
+                  "obs": "estimada: MDF 18 mm"
+                }
+              },
+              "fundo": {
+                "material": "HDF branco",
+                "espessura": {
+                  "valor": 6,
+                  "origem": "estimada",
+                  "obs": "estimada: fundo em HDF 6 mm"
+                }
+              },
+              "rodape": {
+                "valor": 100,
+                "origem": "estimada",
+                "obs": "estimada: rodapé de 100 mm"
+              },
+              "vaos": [
+                {
+                  "espacos": [
+                    {
+                      "tipo": "gaveta"
+                    },
+                    {
+                      "tipo": "gaveta"
+                    }
+                  ],
+                  "porta": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "panelas",
+            "trecho": "costas",
+            "distancia": {
+              "valor": 2400,
+              "origem": "estimada",
+              "obs": "estimada: pela foto de referência da cozinha"
+            },
+            "largura": {
+              "valor": 600,
+              "origem": "estimada",
+              "obs": "estimada: pela foto de referência da cozinha"
+            },
+            "portas": "abrir",
+            "construcao": {
+              "chapa": {
+                "material": "MDF fendi",
+                "espessura": {
+                  "valor": 18,
+                  "origem": "estimada",
+                  "obs": "estimada: MDF 18 mm"
+                }
+              },
+              "fundo": {
+                "material": "HDF branco",
+                "espessura": {
+                  "valor": 6,
+                  "origem": "estimada",
+                  "obs": "estimada: fundo em HDF 6 mm"
+                }
+              },
+              "rodape": {
+                "valor": 100,
+                "origem": "estimada",
+                "obs": "estimada: rodapé de 100 mm"
               },
               "vaos": [
                 {
@@ -222,6 +674,634 @@
                 }
               ]
             }
+          },
+          {
+            "id": "canto",
+            "trecho": "costas",
+            "distancia": {
+              "valor": 3000,
+              "origem": "estimada",
+              "obs": "estimada: pela foto de referência da cozinha"
+            },
+            "largura": {
+              "valor": 600,
+              "origem": "estimada",
+              "obs": "estimada: pela foto de referência da cozinha"
+            },
+            "construcao": {
+              "chapa": {
+                "material": "MDF fendi",
+                "espessura": {
+                  "valor": 18,
+                  "origem": "estimada",
+                  "obs": "estimada: MDF 18 mm"
+                }
+              },
+              "fundo": {
+                "material": "HDF branco",
+                "espessura": {
+                  "valor": 6,
+                  "origem": "estimada",
+                  "obs": "estimada: fundo em HDF 6 mm"
+                }
+              },
+              "rodape": {
+                "valor": 100,
+                "origem": "estimada",
+                "obs": "estimada: rodapé de 100 mm"
+              },
+              "vaos": [
+                {
+                  "espacos": [
+                    {
+                      "tipo": "nicho"
+                    },
+                    {
+                      "tipo": "nicho"
+                    }
+                  ],
+                  "porta": true
+                }
+              ]
+            }
+          },
+          {
+            "id": "cooktop",
+            "trecho": "braco",
+            "distancia": {
+              "valor": 0,
+              "origem": "estimada",
+              "obs": "estimada: pela foto de referência da cozinha"
+            },
+            "largura": {
+              "valor": 520,
+              "origem": "estimada",
+              "obs": "estimada: pela foto de referência da cozinha"
+            },
+            "portas": "abrir",
+            "construcao": {
+              "chapa": {
+                "material": "MDF fendi",
+                "espessura": {
+                  "valor": 18,
+                  "origem": "estimada",
+                  "obs": "estimada: MDF 18 mm"
+                }
+              },
+              "fundo": {
+                "material": "HDF branco",
+                "espessura": {
+                  "valor": 6,
+                  "origem": "estimada",
+                  "obs": "estimada: fundo em HDF 6 mm"
+                }
+              },
+              "rodape": {
+                "valor": 100,
+                "origem": "estimada",
+                "obs": "estimada: rodapé de 100 mm"
+              },
+              "vaos": [
+                {
+                  "espacos": [
+                    {
+                      "tipo": "nicho"
+                    },
+                    {
+                      "tipo": "nicho"
+                    }
+                  ],
+                  "porta": true
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "forma": "L",
+      "braco": {
+        "valor": 600,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "lado_l": "direita"
+    },
+    {
+      "id": "fogao",
+      "tipo": "fogao",
+      "modelo": "cooktop",
+      "nome": "Cooktop",
+      "centro": [
+        7770,
+        3175
+      ],
+      "rotacao": 0,
+      "largura": {
+        "valor": 600,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "profundidade": {
+        "valor": 520,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "altura": {
+        "valor": 15,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "elevacao": {
+        "valor": 900,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      }
+    },
+    {
+      "id": "pia",
+      "tipo": "pia",
+      "modelo": "cuba",
+      "nome": "Cuba de inox",
+      "centro": [
+        8270,
+        5275
+      ],
+      "rotacao": 90,
+      "largura": {
+        "valor": 800,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "profundidade": {
+        "valor": 450,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "altura": {
+        "valor": 10,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "elevacao": {
+        "valor": 900,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      }
+    },
+    {
+      "id": "coifa",
+      "tipo": "coifa",
+      "modelo": "60",
+      "nome": "Coifa",
+      "centro": [
+        7770,
+        3115
+      ],
+      "rotacao": 0,
+      "largura": {
+        "valor": 600,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "profundidade": {
+        "valor": 480,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "altura": {
+        "valor": 1100,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "elevacao": {
+        "valor": 1600,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      }
+    },
+    {
+      "id": "nicho-coifa",
+      "tipo": "armario",
+      "nome": "Nicho ao lado da coifa",
+      "centro": [
+        8150,
+        3050
+      ],
+      "rotacao": 0,
+      "largura": {
+        "valor": 150,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "profundidade": {
+        "valor": 350,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "altura": {
+        "valor": 900,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "acabamento": "nogueira",
+      "elevacao": {
+        "valor": 1480,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "construcao": {
+        "chapa": {
+          "material": "MDF nogueira",
+          "espessura": {
+            "valor": 18,
+            "origem": "estimada",
+            "obs": "estimada: MDF 18 mm"
+          }
+        },
+        "fundo": {
+          "material": "MDF nogueira",
+          "espessura": {
+            "valor": 6,
+            "origem": "estimada",
+            "obs": "estimada: fundo em HDF 6 mm"
+          }
+        },
+        "vaos": [
+          {
+            "espacos": [
+              {
+                "tipo": "nicho"
+              },
+              {
+                "tipo": "nicho"
+              },
+              {
+                "tipo": "nicho"
+              }
+            ],
+            "porta": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "aereo-canto",
+      "tipo": "fechamento",
+      "nome": "Aéreo: fechamento do canto",
+      "centro": [
+        8400,
+        3050
+      ],
+      "rotacao": 90,
+      "largura": {
+        "valor": 350,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "profundidade": {
+        "valor": 350,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "altura": {
+        "valor": 900,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "acabamento": "fendi_brilho",
+      "elevacao": {
+        "valor": 1480,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      }
+    },
+    {
+      "id": "aereo-alto",
+      "tipo": "armario",
+      "nome": "Aéreo de porta inteira",
+      "centro": [
+        8400,
+        3525
+      ],
+      "rotacao": 90,
+      "largura": {
+        "valor": 600,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "profundidade": {
+        "valor": 350,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "altura": {
+        "valor": 900,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "portas": "abrir",
+      "acabamento": "fendi_brilho",
+      "puxador": "cava",
+      "elevacao": {
+        "valor": 1480,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "construcao": {
+        "chapa": {
+          "material": "MDF fendi",
+          "espessura": {
+            "valor": 18,
+            "origem": "estimada",
+            "obs": "estimada: MDF 18 mm"
+          }
+        },
+        "fundo": {
+          "material": "HDF branco",
+          "espessura": {
+            "valor": 6,
+            "origem": "estimada",
+            "obs": "estimada: fundo em HDF 6 mm"
+          }
+        },
+        "vaos": [
+          {
+            "espacos": [
+              {
+                "tipo": "nicho"
+              },
+              {
+                "tipo": "nicho"
+              }
+            ],
+            "porta": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "aereo-baixo",
+      "tipo": "armario",
+      "nome": "Aéreo de baixo",
+      "centro": [
+        8400,
+        4125
+      ],
+      "rotacao": 90,
+      "largura": {
+        "valor": 600,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "profundidade": {
+        "valor": 350,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "altura": {
+        "valor": 450,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "portas": "abrir",
+      "acabamento": "fendi_brilho",
+      "puxador": "cava",
+      "elevacao": {
+        "valor": 1480,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "construcao": {
+        "chapa": {
+          "material": "MDF fendi",
+          "espessura": {
+            "valor": 18,
+            "origem": "estimada",
+            "obs": "estimada: MDF 18 mm"
+          }
+        },
+        "fundo": {
+          "material": "HDF branco",
+          "espessura": {
+            "valor": 6,
+            "origem": "estimada",
+            "obs": "estimada: fundo em HDF 6 mm"
+          }
+        },
+        "vaos": [
+          {
+            "espacos": [
+              {
+                "tipo": "nicho"
+              }
+            ],
+            "porta": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "aereo-cima",
+      "tipo": "armario",
+      "nome": "Aéreo de cima",
+      "centro": [
+        8400,
+        4125
+      ],
+      "rotacao": 90,
+      "largura": {
+        "valor": 600,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "profundidade": {
+        "valor": 350,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "altura": {
+        "valor": 450,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "portas": "abrir",
+      "acabamento": "fendi_brilho",
+      "puxador": "cava",
+      "elevacao": {
+        "valor": 1930,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "construcao": {
+        "chapa": {
+          "material": "MDF fendi",
+          "espessura": {
+            "valor": 18,
+            "origem": "estimada",
+            "obs": "estimada: MDF 18 mm"
+          }
+        },
+        "fundo": {
+          "material": "HDF branco",
+          "espessura": {
+            "valor": 6,
+            "origem": "estimada",
+            "obs": "estimada: fundo em HDF 6 mm"
+          }
+        },
+        "vaos": [
+          {
+            "espacos": [
+              {
+                "tipo": "nicho"
+              }
+            ],
+            "porta": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "aereo-janela",
+      "tipo": "armario",
+      "nome": "Aéreo sobre a janela (vidro reflecta)",
+      "centro": [
+        8400,
+        5275
+      ],
+      "rotacao": 90,
+      "largura": {
+        "valor": 1700,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "profundidade": {
+        "valor": 350,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "altura": {
+        "valor": 300,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "portas": "abrir",
+      "acabamento": "reflecta",
+      "puxador": "cava",
+      "elevacao": {
+        "valor": 2080,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "construcao": {
+        "chapa": {
+          "material": "MDF fendi",
+          "espessura": {
+            "valor": 18,
+            "origem": "estimada",
+            "obs": "estimada: MDF 18 mm"
+          }
+        },
+        "fundo": {
+          "material": "HDF branco",
+          "espessura": {
+            "valor": 6,
+            "origem": "estimada",
+            "obs": "estimada: fundo em HDF 6 mm"
+          }
+        },
+        "vaos": [
+          {
+            "espacos": [
+              {
+                "tipo": "nicho"
+              }
+            ],
+            "porta": true
+          },
+          {
+            "espacos": [
+              {
+                "tipo": "nicho"
+              }
+            ],
+            "porta": true
+          },
+          {
+            "espacos": [
+              {
+                "tipo": "nicho"
+              }
+            ],
+            "porta": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "nicho-janela",
+      "tipo": "armario",
+      "nome": "Nichos ao lado da janela",
+      "centro": [
+        8400,
+        6300
+      ],
+      "rotacao": 90,
+      "largura": {
+        "valor": 350,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "profundidade": {
+        "valor": 350,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "altura": {
+        "valor": 900,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "acabamento": "nogueira",
+      "elevacao": {
+        "valor": 1480,
+        "origem": "estimada",
+        "obs": "estimada: pela foto de referência da cozinha"
+      },
+      "construcao": {
+        "chapa": {
+          "material": "MDF nogueira",
+          "espessura": {
+            "valor": 18,
+            "origem": "estimada",
+            "obs": "estimada: MDF 18 mm"
+          }
+        },
+        "fundo": {
+          "material": "MDF nogueira",
+          "espessura": {
+            "valor": 6,
+            "origem": "estimada",
+            "obs": "estimada: fundo em HDF 6 mm"
+          }
+        },
+        "vaos": [
+          {
+            "espacos": [
+              {
+                "tipo": "nicho"
+              },
+              {
+                "tipo": "nicho"
+              },
+              {
+                "tipo": "nicho"
+              },
+              {
+                "tipo": "nicho"
+              }
+            ],
+            "porta": false
           }
         ]
       }

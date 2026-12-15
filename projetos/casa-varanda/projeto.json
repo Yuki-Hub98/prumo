@@ -142,8 +142,8 @@
           "tipo": "escada",
           "forma": "L",
           "inicio": [
-            3395,
-            3575
+            3115,
+            3275
           ],
           "direcao": 180,
           "largura": {
@@ -152,7 +152,7 @@
             "obs": "estimada: lance de ~80 cm, como na minha-casa (usuário, 2026-12-02: escada igual à da minha-casa (img_4))"
           },
           "gira": "direita",
-          "degraus_primeiro_lance": 9,
+          "degraus_primeiro_lance": 8,
           "guarda_corpo": true
         }
       ],
@@ -331,7 +331,7 @@
             "origem": "estimada",
             "obs": "estimada: parede de 15 cm (a planta não diz a espessura)"
           },
-          "lado_a": "lavanderia",
+          "lado_a": "externo",
           "lado_b": "cozinha"
         },
         {
@@ -405,24 +405,6 @@
           },
           "lado_a": "externo",
           "lado_b": "escritorio"
-        },
-        {
-          "id": "ext-lavanderia-cima",
-          "inicio": [
-            6700,
-            11600
-          ],
-          "fim": [
-            8650,
-            11600
-          ],
-          "espessura": {
-            "valor": 150,
-            "origem": "estimada",
-            "obs": "estimada: parede de 15 cm (a planta não diz a espessura)"
-          },
-          "lado_a": "externo",
-          "lado_b": "lavanderia"
         },
         {
           "id": "ext-banho1-cima",
@@ -569,24 +551,6 @@
           "lado_b": "externo"
         },
         {
-          "id": "ext-lavanderia-dir",
-          "inicio": [
-            8650,
-            7000
-          ],
-          "fim": [
-            8650,
-            11600
-          ],
-          "espessura": {
-            "valor": 150,
-            "origem": "estimada",
-            "obs": "estimada: parede de 15 cm (a planta não diz a espessura)"
-          },
-          "lado_a": "lavanderia",
-          "lado_b": "externo"
-        },
-        {
           "id": "escada-sala",
           "inicio": [
             2240,
@@ -674,7 +638,7 @@
             "obs": "estimada: parede de 15 cm (a planta não diz a espessura)"
           },
           "lado_a": "escritorio",
-          "lado_b": "lavanderia"
+          "lado_b": "externo"
         },
         {
           "id": "banho1-banho2",
@@ -851,31 +815,6 @@
           "dobradica": "fim"
         },
         {
-          "id": "porta-lavanderia",
-          "parede": "lavanderia-cozinha",
-          "distancia_inicio": {
-            "valor": 220,
-            "origem": "estimada",
-            "obs": "estimada: posição pelo desenho da planta img_3 (usuário, 2026-11-29); mesmo lugar com a parede no esquadro"
-          },
-          "largura": {
-            "valor": 700,
-            "origem": "estimada",
-            "obs": "estimada: porta de 70 cm da lavanderia"
-          },
-          "altura": {
-            "valor": 2100,
-            "origem": "estimada",
-            "obs": "estimada: porta padrão 2,10 m"
-          },
-          "tipo": "porta",
-          "de": "lavanderia",
-          "para": "cozinha",
-          "folha": "giro",
-          "abre_para": "lavanderia",
-          "dobradica": "inicio"
-        },
-        {
           "id": "passagem-cozinha",
           "parede": "sala-cozinha",
           "distancia_inicio": {
@@ -889,9 +828,9 @@
             "obs": "estimada: cozinha integrada: vão livre (no desenho só um trecho de parede em cima)"
           },
           "altura": {
-            "valor": 2100,
+            "valor": 2700,
             "origem": "estimada",
-            "obs": "estimada: porta padrão 2,10 m"
+            "obs": "estimada: vão até o teto, como na foto (antes 2100)"
           },
           "tipo": "porta",
           "de": "sala",
@@ -975,32 +914,6 @@
           "veneziana": false
         },
         {
-          "id": "janela-lavanderia",
-          "parede": "ext-lavanderia-cima",
-          "distancia_inicio": {
-            "valor": 250,
-            "origem": "estimada",
-            "obs": "estimada: posição pelo desenho da planta img_3 (usuário, 2026-11-29)"
-          },
-          "largura": {
-            "valor": 800,
-            "origem": "estimada",
-            "obs": "estimada: janela do desenho (1,00 m em cima da lavanderia)"
-          },
-          "altura": {
-            "valor": 1000,
-            "origem": "estimada",
-            "obs": "estimada: janela do desenho (1,00 m em cima da lavanderia)"
-          },
-          "tipo": "janela",
-          "peitoril": {
-            "valor": 1100,
-            "origem": "estimada",
-            "obs": "estimada: janela do desenho (1,00 m em cima da lavanderia)"
-          },
-          "veneziana": false
-        },
-        {
           "id": "porta-escada",
           "parede": "escada-corredor",
           "distancia_inicio": {
@@ -1026,27 +939,32 @@
           "dobradica": "inicio"
         },
         {
-          "id": "vao-escada-sala",
-          "parede": "escada-sala",
+          "id": "janela-cozinha",
+          "parede": "ext-cozinha-dir",
           "distancia_inicio": {
-            "valor": 375,
+            "valor": 1700,
             "origem": "estimada",
-            "obs": "estimada: trecho da parede em cima do 1º lance (vão da laje y 3175–3975); usuário, 2026-12-02; mesmo lugar com a parede no esquadro"
+            "obs": "estimada: pela foto de referência da cozinha"
           },
           "largura": {
-            "valor": 800,
+            "valor": 1550,
             "origem": "estimada",
-            "obs": "estimada: largura do lance que passa embaixo"
+            "obs": "estimada: pela foto de referência da cozinha"
           },
           "altura": {
-            "valor": 2700,
+            "valor": 950,
             "origem": "estimada",
-            "obs": "estimada: do piso ao teto, nada da parede fica em cima da escada"
+            "obs": "estimada: pela foto de referência da cozinha"
           },
-          "tipo": "porta",
-          "de": "escada",
-          "para": "sala",
-          "folha": "correr"
+          "tipo": "janela",
+          "peitoril": {
+            "valor": 1100,
+            "origem": "estimada",
+            "obs": "estimada: pela foto de referência da cozinha"
+          },
+          "abertura": "correr",
+          "folhas": 4,
+          "veneziana": false
         }
       ],
       "estrutura": [
@@ -1081,7 +999,7 @@
           "tipo": "agua_fria",
           "posicao": [
             8650,
-            6230
+            5275
           ],
           "altura": {
             "valor": 600,
@@ -1096,7 +1014,7 @@
           "tipo": "esgoto",
           "posicao": [
             8650,
-            6230
+            5275
           ],
           "altura": {
             "valor": 500,
@@ -1106,71 +1024,11 @@
           "parede": "ext-cozinha-dir"
         },
         {
-          "id": "agua-tanque",
-          "forma": "ponto",
-          "tipo": "agua_fria",
-          "posicao": [
-            8650,
-            8584
-          ],
-          "altura": {
-            "valor": 900,
-            "origem": "estimada",
-            "obs": "estimada: água do tanque, 90 cm"
-          },
-          "parede": "ext-lavanderia-dir"
-        },
-        {
-          "id": "esgoto-tanque",
-          "forma": "ponto",
-          "tipo": "esgoto",
-          "posicao": [
-            8650,
-            8584
-          ],
-          "altura": {
-            "valor": 500,
-            "origem": "estimada",
-            "obs": "estimada: esgoto do tanque, 50 cm"
-          },
-          "parede": "ext-lavanderia-dir"
-        },
-        {
-          "id": "agua-maquina",
-          "forma": "ponto",
-          "tipo": "agua_fria",
-          "posicao": [
-            8650,
-            9610
-          ],
-          "altura": {
-            "valor": 900,
-            "origem": "estimada",
-            "obs": "estimada: torneira da máquina, 90 cm"
-          },
-          "parede": "ext-lavanderia-dir"
-        },
-        {
-          "id": "esgoto-maquina",
-          "forma": "ponto",
-          "tipo": "esgoto",
-          "posicao": [
-            8650,
-            9610
-          ],
-          "altura": {
-            "valor": 700,
-            "origem": "estimada",
-            "obs": "estimada: esgoto da máquina, 70 cm"
-          },
-          "parede": "ext-lavanderia-dir"
-        },
-        {
           "id": "agua-gourmet",
           "forma": "ponto",
           "tipo": "agua_fria",
           "posicao": [
-            7640,
+            7975,
             2800
           ],
           "altura": {
@@ -1186,7 +1044,7 @@
           "forma": "ponto",
           "tipo": "esgoto",
           "posicao": [
-            7640,
+            7975,
             2800
           ],
           "altura": {
@@ -1380,6 +1238,100 @@
           },
           "parede": "banho1-banho2",
           "comodo": "banho-2"
+        },
+        {
+          "id": "luz-cozinha-1",
+          "forma": "ponto",
+          "tipo": "ponto_luz",
+          "posicao": [
+            7000,
+            4500
+          ],
+          "altura": {
+            "valor": 2700,
+            "origem": "estimada",
+            "obs": "estimada: pela foto de referência da cozinha"
+          },
+          "comodo": "cozinha"
+        },
+        {
+          "id": "luz-cozinha-2",
+          "forma": "ponto",
+          "tipo": "ponto_luz",
+          "posicao": [
+            7000,
+            5900
+          ],
+          "altura": {
+            "valor": 2700,
+            "origem": "estimada",
+            "obs": "estimada: pela foto de referência da cozinha"
+          },
+          "comodo": "cozinha"
+        },
+        {
+          "id": "agua-maquina",
+          "forma": "ponto",
+          "tipo": "agua_fria",
+          "posicao": [
+            7065,
+            2800
+          ],
+          "altura": {
+            "valor": 750,
+            "origem": "estimada",
+            "obs": "estimada: ponto da máquina de lavar"
+          },
+          "parede": "varanda-cozinha",
+          "comodo": "varanda"
+        },
+        {
+          "id": "esgoto-maquina",
+          "forma": "ponto",
+          "tipo": "esgoto",
+          "posicao": [
+            7065,
+            2800
+          ],
+          "altura": {
+            "valor": 700,
+            "origem": "estimada",
+            "obs": "estimada: ponto da máquina de lavar"
+          },
+          "parede": "varanda-cozinha",
+          "comodo": "varanda"
+        },
+        {
+          "id": "agua-churrasqueira",
+          "forma": "ponto",
+          "tipo": "agua_fria",
+          "posicao": [
+            0,
+            2170
+          ],
+          "altura": {
+            "valor": 600,
+            "origem": "estimada",
+            "obs": "estimada: espaço gourmet pela foto de referência (img_5), 2026-12-15"
+          },
+          "parede": "ext-varanda-esq",
+          "comodo": "varanda"
+        },
+        {
+          "id": "esgoto-churrasqueira",
+          "forma": "ponto",
+          "tipo": "esgoto",
+          "posicao": [
+            0,
+            2170
+          ],
+          "altura": {
+            "valor": 500,
+            "origem": "estimada",
+            "obs": "estimada: espaço gourmet pela foto de referência (img_5), 2026-12-15"
+          },
+          "parede": "ext-varanda-esq",
+          "comodo": "varanda"
         }
       ],
       "comodos": [
@@ -1419,7 +1371,8 @@
             "ext-corredor-esq",
             "escada-corredor",
             "escada-sala"
-          ]
+          ],
+          "piso": "Porcelanato polido claro"
         },
         {
           "id": "cozinha",
@@ -1432,7 +1385,8 @@
             "escritorio-cozinha",
             "cozinha-escritorio",
             "sala-cozinha"
-          ]
+          ],
+          "piso": "Porcelanato polido claro"
         },
         {
           "id": "suite",
@@ -1458,17 +1412,6 @@
             "ext-escritorio-cima",
             "banho2-escritorio",
             "suite-escritorio"
-          ]
-        },
-        {
-          "id": "lavanderia",
-          "nome": "Lavanderia",
-          "tipo": "area_servico",
-          "paredes": [
-            "lavanderia-cozinha",
-            "ext-lavanderia-dir",
-            "ext-lavanderia-cima",
-            "escritorio-lavanderia"
           ]
         },
         {

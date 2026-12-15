@@ -87,6 +87,13 @@ def passagem_livre(ctx: Contexto) -> None:
             parede.inicio[1] + u[1] * d + n[1] * lado * parede.espessura.valor / 2,
         )
         comp = componente_em(meio_vao)
+        sobra = porta.largura.valor / 2 - meia
+        if comp is None and sobra > 0:
+            # vão largo com algo no meio (balcão): vale passar por qualquer trecho dele
+            pontas = [
+                (meio_vao.x + s * u[0] * sobra, meio_vao.y + s * u[1] * sobra) for s in (-1, 1)
+            ]
+            comp = componente_em(LineString(pontas))
         if comp is None:
             ctx.add(
                 Severidade.AVISO,
@@ -231,6 +238,16 @@ def _cabe_embaixo(mesa: Movel, outro: Movel) -> bool:
     return _faixa_altura(outro)[1] <= _faixa_altura(mesa)[1] - TAMPO_MESA
 
 
+def _cabe_dentro(guarda: Movel, outro: Movel) -> bool:
+    """``outro`` são cestos/organizadores nos nichos de um planejado ou de uma bancada."""
+    item = catalogo.item_do_tipo(outro.tipo)
+    if item is None or item.simbolo is not catalogo.Simbolo.CESTOS:
+        return False
+    if guarda.construcao is None and guarda.bancada is None:
+        return False
+    return geometria.poligono_movel(guarda).buffer(1).contains(geometria.poligono_movel(outro))
+
+
 def moveis_no_lugar(ctx: Contexto) -> None:
     """Móvel entrando na parede/fora do cômodo, ou dois móveis no mesmo lugar.
 
@@ -255,6 +272,8 @@ def moveis_no_lugar(ctx: Contexto) -> None:
                 continue  # um acima do outro (ex.: TV na parede sobre o rack)
             if _cabe_embaixo(a, b) or _cabe_embaixo(b, a):
                 continue  # debaixo da mesa (ex.: gabinete sob a escrivaninha)
+            if _cabe_dentro(a, b) or _cabe_dentro(b, a):
+                continue  # cestos no nicho da bancada
             junto = ctx.poligonos[a.id].intersection(ctx.poligonos[b.id])
             if junto.area > SOBRA:
                 ctx.add(

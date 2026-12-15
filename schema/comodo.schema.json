@@ -350,7 +350,11 @@
                 "amadeirado",
                 "branco_fosco",
                 "laca_brilho",
-                "preto_fosco"
+                "preto_fosco",
+                "nogueira",
+                "fendi_brilho",
+                "inox",
+                "reflecta"
               ],
               "type": "string"
             },

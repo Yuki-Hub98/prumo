@@ -526,6 +526,8 @@ def test_todo_movel_do_catalogo_tem_as_partes_que_declara(item: Any) -> None:
     from interiores_render.cena import _Feitio
 
     class _CenaFalsa:
+        materiais = {"mat": {"cor": "#ffffff"}}  # noqa: RUF012
+
         def material(self, nome: str, cor: str, **extra: Any) -> str:
             return nome
 
@@ -550,6 +552,8 @@ def test_sofa_em_l_peca_a_peca(lado: str, pes: str | None) -> None:
     from interiores_render.cena import _Feitio
 
     class _CenaFalsa:
+        materiais = {"mat": {"cor": "#ffffff"}}  # noqa: RUF012
+
         def material(self, nome: str, cor: str, **extra: Any) -> str:
             return nome
 
@@ -598,6 +602,8 @@ def test_bancada_no_3d(modelo: str) -> None:
     from interiores_render.cena import _Feitio
 
     class _CenaFalsa:
+        materiais = {"mat": {"cor": "#ffffff"}}  # noqa: RUF012
+
         def material(self, nome: str, cor: str, **extra: Any) -> str:
             return nome
 
@@ -894,3 +900,74 @@ def test_arredores_pela_porta_e_pela_janela() -> None:
     for p in foto["prismas"]:
         if p["nome"].startswith("fora-") and p["z1"] > 0:
             assert not Polygon(p["contorno"]).contains(Point(x, y)), p["nome"]
+
+
+CASA_VARANDA = Path(__file__).resolve().parents[3] / "projetos" / "casa-varanda"
+
+
+def test_vista_integrada_pelo_vao_largo() -> None:
+    """Cozinha aberta para a sala: a câmera fica na sala e vê a frente da torre."""
+    c = carregar(CASA_VARANDA)
+    vistas = {v["nome"] for v in vistas_do_comodo(c, "cozinha")}
+    assert "integrada" in vistas
+    cena = montar_cena(c, "cozinha", vistas=("integrada",))
+    sala = c.projeto.pavimentos[1].comodo("sala")
+    assert sala is not None
+    util = geometria.poligono_util(c.projeto.pavimentos[1], sala)
+    assert util is not None and util.contains(Point(cena["cameras"][0]["posicao"][:2]))
+    nomes = _nomes(cena["prismas"])
+    assert "soleira-passagem-cozinha" in nomes  # o piso passa pelo vão
+    assert "verga-passagem-cozinha" not in nomes  # vão até o teto
+
+
+def test_nicho_sem_porta_e_oco() -> None:
+    """Sem porta nem gaveta o móvel não é uma caixa cheia: o fundo fica atrás."""
+    cena = montar_cena(carregar(CASA_VARANDA), "cozinha", vistas=())
+    pecas = {p["nome"]: p for p in cena["caixas"] if p["nome"].startswith("nicho-janela-")}
+    assert "nicho-janela-caixa" not in pecas and "nicho-janela-chapa0" in pecas
+    assert pecas["nicho-janela-nicho0"]["tamanho"][1] == 8
+
+
+@pytest.mark.parametrize(
+    ("tipo", "modelo", "peca"),
+    [
+        ("secadora", "empilhada", "porta0"),
+        ("cestos", "roupa", "cesto2"),
+        ("cestos", "organizadores", "toalha0"),
+        ("varao", "120", "cabide0"),
+        ("quadros", "trio", "moldura2"),
+    ],
+)
+def test_pecas_da_lavanderia_dentro_do_movel(tipo: str, modelo: str, peca: str) -> None:
+    from interiores_render.cena import _Feitio
+
+    class _CenaFalsa:
+        def material(self, nome: str, cor: str, **_: object) -> str:
+            return nome
+
+    m = Movel.model_validate(catalogo.novo_movel(tipo, "x", (0, 0), modelo))
+    f = _Feitio(_CenaFalsa(), m, "mat")  # type: ignore[arg-type]
+    {"secadora": f.maquina, "cestos": f.cestos, "varao": f.varao, "quadros": f.quadros}[tipo]()
+    assert peca in {x.nome for x in f.pecas}
+    w, d = m.largura.valor / 2, m.profundidade.valor / 2
+    for x in f.pecas:
+        x0, y0, z0, x1, y1, z1 = x.caixa
+        assert x0 < x1 and y0 < y1 and z0 < z1, x.nome
+        assert -w <= x0 and x1 <= w and -d <= y0 and y1 <= d + 30, x.nome
+        assert f.base - 1 <= z0 and z1 <= f.topo + 2, x.nome
+
+
+def test_churrasqueira_revestida_e_torre_reta_ate_o_teto() -> None:
+    from interiores_render.cena import _Feitio
+
+    class _CenaFalsa:
+        def material(self, nome: str, cor: str, **_: object) -> str:
+            return nome
+
+    m = Movel.model_validate(catalogo.novo_movel("churrasqueira", "x", (0, 0), "revestida_100"))
+    f = _Feitio(_CenaFalsa(), m, "mat")  # type: ignore[arg-type]
+    f.churrasqueira()
+    torre = [p for p in f.pecas if p.nome.startswith("coifa")]
+    assert {(p.caixa[0], p.caixa[3]) for p in torre} == {(-500.0, 500.0)}
+    assert max(p.caixa[5] for p in torre) == pytest.approx(f.topo, abs=5)
+    assert not any(p.nome.startswith("chamine") for p in f.pecas)

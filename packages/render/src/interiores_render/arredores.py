@@ -37,17 +37,22 @@ def _esconder(lista: list[dict[str, Any]], desde: int) -> None:
         peca["oculto_em"] = sorted({*peca.get("oculto_em", []), *SO_NA_PERSPECTIVA})
 
 
-def vizinhos(cena: _Cena, carregado: ProjetoCarregado) -> list[dict[str, Any]]:
-    """Monta os cômodos ligados por porta ao cômodo da ``cena``; devolve as luzes deles."""
+def vizinhos(cena: _Cena, carregado: ProjetoCarregado, longe: bool = False) -> list[dict[str, Any]]:
+    """Monta os cômodos ligados por porta ao cômodo da ``cena``; devolve as luzes deles.
+
+    ``longe``: também os vizinhos dos vizinhos (a câmera fica no cômodo ao lado e vê as
+    portas dele)."""
     from interiores_render.cena import _Cena  # import aqui: cena importa este módulo
 
-    ids: list[str] = []
-    for ab in cena.pav.aberturas:
-        if not isinstance(ab, Porta) or ab.parede not in cena.comodo.paredes:
-            continue
-        outro = ab.para if ab.de == cena.comodo.id else ab.de
-        if outro != cena.comodo.id and outro not in ids and cena.pav.comodo(outro) is not None:
-            ids.append(outro)
+    def ligados(cid: str) -> list[str]:
+        lados = [(ab.de, ab.para) for ab in cena.pav.aberturas if isinstance(ab, Porta)]
+        outros = [b if a == cid else a for a, b in lados if cid in (a, b)]
+        return [o for o in outros if cena.pav.comodo(o) is not None]
+
+    ids = list(dict.fromkeys(ligados(cena.comodo.id)))
+    if longe:
+        ids = list(dict.fromkeys([*ids, *(o for i in ids for o in ligados(i))]))
+    ids = [i for i in ids if i != cena.comodo.id]
     luzes = []
     marcas = (len(cena.prismas), len(cena.caixas), len(cena.malhas))
     for cid in ids:

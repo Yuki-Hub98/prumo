@@ -482,6 +482,19 @@
           "polegadas": null,
           "energia": null,
           "forma": null
+        },
+        {
+          "id": "estofada",
+          "nome": "Estofada, encosto alto (48 × 56)",
+          "largura": 480,
+          "profundidade": 560,
+          "altura": 960,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
         }
       ],
       "modelo_padrao": "padrao"
@@ -1325,6 +1338,167 @@
       "modelo_padrao": "louca"
     },
     {
+      "tipo": "secadora",
+      "nome": "Secadora de roupas",
+      "categoria": "area_servico",
+      "simbolo": "maquina",
+      "lados_uso": [
+        "frente"
+      ],
+      "assento": false,
+      "modelos": [
+        {
+          "id": "piso",
+          "nome": "Secadora 10 kg no piso (60 × 60)",
+          "largura": 600,
+          "profundidade": 600,
+          "altura": 850,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "empilhada",
+          "nome": "Secadora em cima da máquina (60 × 60)",
+          "largura": 600,
+          "profundidade": 600,
+          "altura": 850,
+          "elevacao": 850,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        }
+      ],
+      "modelo_padrao": "piso"
+    },
+    {
+      "tipo": "cestos",
+      "nome": "Cestos e organizadores",
+      "categoria": "area_servico",
+      "simbolo": "cestos",
+      "lados_uso": [],
+      "assento": false,
+      "modelos": [
+        {
+          "id": "roupa",
+          "nome": "3 cestos de roupa (110 × 42)",
+          "largura": 1100,
+          "profundidade": 420,
+          "altura": 440,
+          "elevacao": 80,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "organizadores",
+          "nome": "Organizadores com toalhas",
+          "largura": 1100,
+          "profundidade": 350,
+          "altura": 200,
+          "elevacao": 580,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        }
+      ],
+      "modelo_padrao": "roupa"
+    },
+    {
+      "tipo": "varao",
+      "nome": "Varão com cabides",
+      "categoria": "area_servico",
+      "simbolo": "varao",
+      "lados_uso": [],
+      "assento": false,
+      "modelos": [
+        {
+          "id": "120",
+          "nome": "Varão 120 cm na parede",
+          "largura": 1200,
+          "profundidade": 440,
+          "altura": 320,
+          "elevacao": 1950,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        }
+      ],
+      "modelo_padrao": "120"
+    },
+    {
+      "tipo": "quadros",
+      "nome": "Quadros na parede",
+      "categoria": "sob_medida",
+      "simbolo": "quadros",
+      "lados_uso": [],
+      "assento": false,
+      "modelos": [
+        {
+          "id": "trio",
+          "nome": "Trio de quadros 28 × 40",
+          "largura": 1100,
+          "profundidade": 25,
+          "altura": 400,
+          "elevacao": 1400,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        }
+      ],
+      "modelo_padrao": "trio"
+    },
+    {
+      "tipo": "frontao",
+      "nome": "Frontão de pedra",
+      "categoria": "sob_medida",
+      "simbolo": "generico",
+      "lados_uso": [],
+      "assento": false,
+      "modelos": [
+        {
+          "id": "20",
+          "nome": "Granito bege 120 × 20 (na bancada)",
+          "largura": 1200,
+          "profundidade": 20,
+          "altura": 200,
+          "elevacao": 900,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "preto",
+          "nome": "Granito preto 120 × 10 (na bancada)",
+          "largura": 1200,
+          "profundidade": 20,
+          "altura": 100,
+          "elevacao": 900,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        }
+      ],
+      "modelo_padrao": "20"
+    },
+    {
       "tipo": "pia",
       "nome": "Pia (gabinete com bancada e cuba)",
       "categoria": "cozinha",
@@ -1367,6 +1541,19 @@
           "profundidade": 600,
           "altura": 900,
           "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "cuba",
+          "nome": "Cuba de embutir 80 × 45 (na bancada)",
+          "largura": 800,
+          "profundidade": 450,
+          "altura": 10,
+          "elevacao": 900,
           "portas": null,
           "largura_porta": null,
           "polegadas": null,
@@ -1479,6 +1666,206 @@
         }
       ],
       "modelo_padrao": "duplex"
+    },
+    {
+      "tipo": "coifa",
+      "nome": "Coifa de parede",
+      "categoria": "cozinha",
+      "simbolo": "coifa",
+      "lados_uso": [],
+      "assento": false,
+      "modelos": [
+        {
+          "id": "60",
+          "nome": "Coifa 60 cm, duto até o teto",
+          "largura": 600,
+          "profundidade": 480,
+          "altura": 1100,
+          "elevacao": 1600,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "90",
+          "nome": "Coifa 90 cm, duto até o teto",
+          "largura": 900,
+          "profundidade": 500,
+          "altura": 1100,
+          "elevacao": 1600,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        }
+      ],
+      "modelo_padrao": "60"
+    },
+    {
+      "tipo": "forno",
+      "nome": "Forno / micro-ondas de embutir",
+      "categoria": "cozinha",
+      "simbolo": "forno",
+      "lados_uso": [
+        "frente"
+      ],
+      "assento": false,
+      "modelos": [
+        {
+          "id": "forno_60",
+          "nome": "Forno elétrico de embutir (60 × 60)",
+          "largura": 600,
+          "profundidade": 560,
+          "altura": 600,
+          "elevacao": 700,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "micro_60",
+          "nome": "Micro-ondas de embutir (60 × 40)",
+          "largura": 600,
+          "profundidade": 560,
+          "altura": 400,
+          "elevacao": 1300,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        }
+      ],
+      "modelo_padrao": "forno_60"
+    },
+    {
+      "tipo": "balcao",
+      "nome": "Balcão divisório (mureta com tampo de pedra)",
+      "categoria": "cozinha",
+      "simbolo": "balcao",
+      "lados_uso": [],
+      "assento": false,
+      "modelos": [
+        {
+          "id": "200",
+          "nome": "Balcão 200 × 35",
+          "largura": 2000,
+          "profundidade": 350,
+          "altura": 1050,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "280",
+          "nome": "Balcão 280 × 35",
+          "largura": 2800,
+          "profundidade": 350,
+          "altura": 1050,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "armarios_170",
+          "nome": "Balcão largo 170 × 60, com armários atrás",
+          "largura": 1700,
+          "profundidade": 600,
+          "altura": 1050,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        }
+      ],
+      "modelo_padrao": "200"
+    },
+    {
+      "tipo": "fechamento",
+      "nome": "Painel lateral / fechamento",
+      "categoria": "sob_medida",
+      "simbolo": "generico",
+      "lados_uso": [],
+      "assento": false,
+      "modelos": [
+        {
+          "id": "lateral",
+          "nome": "Lateral de torre (2 × 65 × 240)",
+          "largura": 20,
+          "profundidade": 650,
+          "altura": 2400,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "canto",
+          "nome": "Fechamento de canto aéreo",
+          "largura": 350,
+          "profundidade": 350,
+          "altura": 700,
+          "elevacao": 1500,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        }
+      ],
+      "modelo_padrao": "lateral"
+    },
+    {
+      "tipo": "painel_ripado",
+      "nome": "Painel ripado",
+      "categoria": "sob_medida",
+      "simbolo": "ripado",
+      "lados_uso": [],
+      "assento": false,
+      "modelos": [
+        {
+          "id": "parede",
+          "nome": "De parede 50 × 270",
+          "largura": 500,
+          "profundidade": 40,
+          "altura": 2700,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        },
+        {
+          "id": "teto",
+          "nome": "De teto 50 × 300",
+          "largura": 500,
+          "profundidade": 3000,
+          "altura": 40,
+          "elevacao": 2660,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
+        }
+      ],
+      "modelo_padrao": "parede"
     },
     {
       "tipo": "vaso",
@@ -1899,6 +2286,19 @@
           "polegadas": null,
           "energia": null,
           "forma": null
+        },
+        {
+          "id": "revestida_100",
+          "nome": "Torre reta em porcelanato grafite 100 × 65",
+          "largura": 1000,
+          "profundidade": 650,
+          "altura": 2700,
+          "elevacao": null,
+          "portas": null,
+          "largura_porta": null,
+          "polegadas": null,
+          "energia": null,
+          "forma": null
         }
       ],
       "modelo_padrao": "alvenaria_100"
@@ -1936,7 +2336,11 @@
     "amadeirado": "MDF amadeirado",
     "branco_fosco": "Branco fosco",
     "laca_brilho": "Laca com brilho",
-    "preto_fosco": "Preto fosco"
+    "preto_fosco": "Preto fosco",
+    "nogueira": "MDF nogueira",
+    "fendi_brilho": "Fendi com brilho",
+    "inox": "Inox",
+    "reflecta": "Vidro reflecta bronze"
   },
   "puxadores": {
     "barra": "Barra",
