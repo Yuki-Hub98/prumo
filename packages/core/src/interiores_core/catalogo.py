@@ -31,6 +31,7 @@ class Categoria(StrEnum):
     BANHEIRO = "banheiro"
     AREA_SERVICO = "area_servico"
     SOB_MEDIDA = "sob_medida"
+    ENFEITES = "enfeites"
 
 
 class Simbolo(StrEnum):
@@ -95,6 +96,8 @@ class Simbolo(StrEnum):
     """Varão na parede com cabides."""
     QUADROS = "quadros"
     """Fila de quadros na parede."""
+    ENFEITE = "enfeite"
+    """Louça, livros, vasos e peças de parede: contorno simples, sem nome por cima."""
 
 
 class _Base(BaseModel):
@@ -134,6 +137,9 @@ class ItemCatalogo(_Base):
             "um seja alcançável. Vazio: não precisa de acesso (ex.: TV na parede)."
         )
     )
+    lugar: Literal["piso", "apoio", "parede"] = Field(
+        "piso", description="Onde costuma ficar: no piso, em cima de um móvel ou na parede."
+    )
     assento: bool = Field(False, description="Lugar de onde se assiste TV (sofá, cama...).")
     modelos: tuple[ModeloCatalogo, ...]
     modelo_padrao: str
@@ -149,6 +155,15 @@ def _m(id_: str, nome: str, larg: int, prof: int, alt: int, **extra: Any) -> Mod
 
 def _tv(pol: int, largura: int, altura: int) -> ModeloCatalogo:
     return _m(f"{pol}pol", f'{pol}"', largura, 80, altura, polegadas=pol, elevacao=1000)
+
+
+def _enfeite(
+    tipo: str, nome: str, lugar: Literal["apoio", "parede"], padrao: str, *modelos: ModeloCatalogo
+) -> ItemCatalogo:
+    return ItemCatalogo(
+        tipo=tipo, nome=nome, categoria=Categoria.ENFEITES, simbolo=Simbolo.ENFEITE,
+        lados_uso=(), lugar=lugar, modelos=modelos, modelo_padrao=padrao,
+    )  # fmt: skip
 
 
 _ITENS = (
@@ -271,6 +286,8 @@ _ITENS = (
             _m("2_lugares", "2 lugares", 1600, 900, 850),
             _m("3_lugares", "3 lugares", 2100, 900, 850),
             _m("retratil", "Retrátil (fechado)", 2300, 1000, 950),
+            _m("sofa_cama_3", "Sofá-cama 3 lugares, pontas esticadas", 2300, 1200, 900),
+            _m("sofa_cama_3_aberto", "Sofá-cama 3 lugares, aberto como cama", 2300, 1700, 900),
             _m("canto", "De canto em L (260 × 160)", 2600, 1600, 850, forma="L"),
         ),
         modelo_padrao="3_lugares",
@@ -296,6 +313,7 @@ _ITENS = (
             _m("padrao", "Padrão (45 × 50)", 450, 500, 900),
             _m("escritorio", "Escritório (65 × 65)", 650, 650, 1100),
             _m("estofada", "Estofada, encosto alto (48 × 56)", 480, 560, 960),
+            _m("banqueta_alta", "Banqueta alta de balcão (42 × 45)", 420, 450, 1050),
         ),
         modelo_padrao="padrao",
     ),
@@ -377,6 +395,7 @@ _ITENS = (
         modelos=(
             _m("padrao", "Padrão (180 × 40)", 1800, 400, 500),
             _m("pequeno", "Pequeno (120 × 35)", 1200, 350, 500),
+            _m("tv_portas", "Planejado: portas e nicho (190 × 35)", 1900, 350, 500, portas="abrir"),
         ),
         modelo_padrao="padrao",
     ),
@@ -402,6 +421,14 @@ _ITENS = (
         modelos=(
             _m("120", "Aparador 120 × 40", 1200, 400, 800, portas="abrir", largura_porta=400),
             _m("160", "Buffet 160 × 45", 1600, 450, 800, portas="abrir", largura_porta=400),
+            _m(
+                "atras_sofa",
+                "Baixo, para trás do sofá: nichos, portas e gavetas (230 × 35)",
+                2300,
+                350,
+                650,
+                portas="abrir",
+            ),
         ),
         modelo_padrao="120",
     ),
@@ -666,6 +693,7 @@ _ITENS = (
         modelos=(
             _m("200", "Balcão 200 × 35", 2000, 350, 1050),
             _m("280", "Balcão 280 × 35", 2800, 350, 1050),
+            _m("bar_280", "Balcão de refeições 280 × 60, ripado e com beiral", 2800, 600, 1050),
             _m("armarios_170", "Balcão largo 170 × 60, com armários atrás", 1700, 600, 1050),
         ),
         modelo_padrao="200",
@@ -678,6 +706,7 @@ _ITENS = (
         lados_uso=(),  # chapa de acabamento: ninguém precisa chegar na frente dela
         modelos=(
             _m("lateral", "Lateral de torre (2 × 65 × 240)", 20, 650, 2400),
+            _m("grafite", "Coluna grafite até o teto", 450, 215, 2700),
             _m("canto", "Fechamento de canto aéreo", 350, 350, 700, elevacao=1500),
         ),
         modelo_padrao="lateral",
@@ -693,6 +722,24 @@ _ITENS = (
             _m("teto", "De teto 50 × 300", 500, 3000, 40, elevacao=2660),
         ),
         modelo_padrao="parede",
+    ),
+    ItemCatalogo(
+        tipo="nicho_iluminado",
+        nome="Coluna de nichos iluminados",
+        categoria=Categoria.SOB_MEDIDA,
+        simbolo=Simbolo.GENERICO,
+        lados_uso=(),  # enfeite em cima do balcão: alcança-se por cima dele
+        modelos=(_m("balcao", "Sobre o balcão 60 × 25 × 150", 600, 250, 1500, elevacao=1050),),
+        modelo_padrao="balcao",
+    ),
+    ItemCatalogo(
+        tipo="forro_spots",
+        nome="Forro rebaixado com spots",
+        categoria=Categoria.SOB_MEDIDA,
+        simbolo=Simbolo.GENERICO,
+        lados_uso=(),
+        modelos=(_m("280", "Faixa 60 × 280, 15 cm de altura", 600, 2800, 150, elevacao=2550),),
+        modelo_padrao="280",
     ),
     # ------------------------------------------------------------ banheiro
     ItemCatalogo(
@@ -802,6 +849,121 @@ _ITENS = (
         ),
         modelo_padrao="alvenaria_100",
     ),
+    # ------------------------------------------------------------ enfeites
+    _enfeite(
+        "taca",
+        "Taças e copos",
+        "apoio",
+        "vinho",
+        _m("vinho", "Taça de vinho (1)", 85, 85, 220),
+        _m("jogo_vinho", "4 taças de vinho em fila", 380, 85, 220),
+        _m("espumante", "Taça de espumante (1)", 65, 65, 240),
+        _m("copo", "Copo baixo (1)", 80, 80, 95),
+    ),
+    _enfeite(
+        "prato",
+        "Pratos",
+        "apoio",
+        "jantar",
+        _m("jantar", "Prato raso com sobremesa em cima", 270, 270, 35),
+        _m("pilha", "Pilha de 6 pratos", 270, 270, 85),
+        _m("tigela", "Tigela / fruteira", 280, 280, 100),
+    ),
+    _enfeite(
+        "talheres",
+        "Talheres",
+        "apoio",
+        "jogo",
+        _m("jogo", "Garfo, faca e colher", 130, 215, 8),
+        _m("porta_talheres", "Porta-talheres com talheres", 120, 120, 260),
+    ),
+    _enfeite(
+        "lugar_posto",
+        "Lugar posto à mesa",
+        "apoio",
+        "completo",
+        _m("completo", "Prato, talheres e taça", 460, 330, 220),
+    ),
+    _enfeite(
+        "livros",
+        "Livros",
+        "apoio",
+        "em_pe",
+        _m("em_pe", "Fila em pé (30 cm)", 300, 160, 235),
+        _m("pilha", "Pilha deitada", 240, 170, 120),
+    ),
+    _enfeite(
+        "vaso_decorativo",
+        "Vasos",
+        "apoio",
+        "classico",
+        _m("classico", "Vaso bojudo", 180, 180, 280),
+        _m("garrafa", "Vaso garrafa", 110, 110, 340),
+        _m("flores", "Vaso com flores", 240, 240, 420),
+        _m("folhagem", "Vaso com folhagem", 320, 320, 420),
+        _m("piso", "Vaso alto de piso", 350, 350, 800),
+    ),
+    _enfeite(
+        "escultura",
+        "Esculturas",
+        "apoio",
+        "argola",
+        _m("argola", "Argola sobre base", 200, 70, 240),
+        _m("esferas", "Trio de esferas", 260, 110, 110),
+    ),
+    _enfeite(
+        "vela",
+        "Velas",
+        "apoio",
+        "trio",
+        _m("trio", "Trio de velas", 270, 80, 200),
+    ),
+    _enfeite(
+        "porta_retrato",
+        "Porta-retrato",
+        "apoio",
+        "15x20",
+        _m("15x20", "Foto 15 × 20", 180, 50, 230),
+    ),
+    _enfeite(
+        "quadro",
+        "Quadro",
+        "parede",
+        "60x80",
+        _m("60x80", "Em pé 60 × 80", 600, 30, 800, elevacao=1200),
+        _m("40x50", "Em pé 40 × 50", 400, 30, 500, elevacao=1350),
+        _m("120x80", "Deitado 120 × 80", 1200, 30, 800, elevacao=1200),
+    ),
+    _enfeite(
+        "espelho",
+        "Espelho",
+        "parede",
+        "redondo_60",
+        _m("redondo_60", "Redondo 60", 600, 30, 600, elevacao=1250),
+        _m("retangular", "Retangular 60 × 120", 600, 30, 1200, elevacao=700),
+    ),
+    _enfeite(
+        "relogio_parede",
+        "Relógio de parede",
+        "parede",
+        "35",
+        _m("35", "Redondo 35", 350, 45, 350, elevacao=1700),
+    ),
+    _enfeite(
+        "prato_parede",
+        "Pratos de parede",
+        "parede",
+        "trio",
+        _m("trio", "Trio de pratos", 720, 35, 230, elevacao=1500),
+    ),
+    _enfeite(
+        "prateleira_parede",
+        "Prateleira de parede",
+        "parede",
+        "80",
+        _m("80", "80 × 20", 800, 200, 35, elevacao=1400),
+        _m("120", "120 × 25", 1200, 250, 35, elevacao=1400),
+    ),
     ItemCatalogo(
         tipo="sob_medida",
         nome="Móvel sob medida",
@@ -885,6 +1047,8 @@ def novo_movel(
         "profundidade": med("profundidade", mod.profundidade),
         "altura": med("altura", mod.altura),
     }
+    from interiores_core import sala_planejada  # evita ciclo
+
     opcionais = {
         "elevacao": med("elevacao", mod.elevacao),
         "portas": mod.portas,
@@ -898,6 +1062,13 @@ def novo_movel(
         from interiores_core.modelo import Movel
 
         movel["bancada"] = bancada.bancada_sugerida(Movel.model_validate(movel))
+    if (tipo, mod.id) in sala_planejada.PLANEJADOS_PRONTOS:  # já vem montado por dentro
+        from interiores_core import planejado
+        from interiores_core.modelo import Movel
+
+        if tipo == "aparador":
+            movel["pes"] = "metalico"
+        movel["construcao"] = planejado.construcao_sugerida(Movel.model_validate(movel))
     return movel
 
 

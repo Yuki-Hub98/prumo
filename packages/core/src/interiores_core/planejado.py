@@ -7,6 +7,8 @@ Construção padrão (ver :class:`interiores_core.modelo.Construcao`):
 
 - laterais inteiras (altura total × profundidade);
 - base e tampo entre as laterais; rodapé frontal recuado sob a base, se houver;
+- com ``pes`` (quadrado, palito, metálico), a altura do rodapé vira a dos pés: a caixa
+  inteira fica acima deles e não há peça de rodapé;
 - divisórias entre a base e o tampo;
 - fundo sobreposto (largura × altura da caixa);
 - prateleiras entre espaços do vão, recuadas 20 mm da frente (80 mm com porta de
@@ -24,6 +26,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 
 from interiores_core.modelo import Construcao, Movel
+from interiores_core.sala_planejada import PLANEJADOS_PRONTOS
 
 FOLGA_PORTA = 3
 FOLGA_FRENTE_GAVETA = 4
@@ -53,7 +56,7 @@ class Retangulo:
     """Elemento da vista frontal."""
 
     tipo: str
-    """lateral, base, tampo, divisoria, rodape, prateleira, gaveta, nicho, cabideiro,
+    """lateral, base, tampo, divisoria, rodape, pe, prateleira, gaveta, nicho, cabideiro,
     porta."""
     x: float
     y: float
@@ -158,6 +161,16 @@ def _corredica(profundidade: float) -> int | None:
     return max(cabem) if cabem else None
 
 
+LADO_PE = 25
+"""Largura (mm) do pé do planejado, na vista de frente."""
+
+
+def com_pes(movel: Movel) -> bool:
+    """Planejado sobre pés à vista, no lugar do rodapé."""
+    c = movel.construcao
+    return c is not None and c.rodape is not None and movel.pes not in (None, "rodape")
+
+
 def _dobradicas(altura: float) -> int:
     if altura <= 900:
         return 2
@@ -191,19 +204,21 @@ def calcular(movel: Movel) -> Planejado:
     )
 
     # ------------------------------------------------------------ caixa
+    pes = com_pes(movel)
+    chao = rodape if pes else 0  # de onde sobem as laterais
     r.layout += [
-        Retangulo("lateral", 0, 0, e, alt),
-        Retangulo("lateral", larg - e, 0, e, alt),
+        Retangulo("lateral", 0, chao, e, alt - chao),
+        Retangulo("lateral", larg - e, chao, e, alt - chao),
         Retangulo("base", e, rodape, larg - 2 * e, e),
         Retangulo("tampo", e, alt - e, larg - 2 * e, e),
     ]
     r.pecas += [
-        Peca("Lateral", mat, e, alt, prof, 2, "1C"),
+        Peca("Lateral", mat, e, alt - chao, prof, 2, "1C"),
         Peca("Base", mat, e, larg - 2 * e, prof, 1, "1C"),
         Peca("Tampo", mat, e, larg - 2 * e, prof, 1, "1C"),
         Peca("Fundo", mat_fundo, f, larg, alt - rodape, 1, obs="sobreposto, pregado/grampeado"),
     ]
-    if rodape:
+    if rodape and not pes:
         r.layout.append(Retangulo("rodape", e, 0, larg - 2 * e, rodape))
         r.pecas.append(Peca("Rodapé", mat, e, larg - 2 * e, rodape, 1, "1C", "recuado 50 mm"))
     if n > 1:
@@ -243,6 +258,14 @@ def calcular(movel: Movel) -> Planejado:
 
     for w, qtd in sorted(prateleiras.items()):
         r.pecas.append(Peca("Prateleira", mat, e, w, prof_prat, qtd, "1C"))
+
+    if pes and rodape:  # um par nas pontas e um sob cada divisória alternada
+        quantos = max(2, math.ceil(larg / 900) + 1)
+        for k in range(quantos):
+            r.layout.append(
+                Retangulo("pe", k * (larg - LADO_PE) / (quantos - 1), 0, LADO_PE, rodape)
+            )
+        r.ferragens.append(Ferragem(f"Pé de {rodape} mm", 2 * quantos, "frente e fundo"))
 
     # ------------------------------------------------------------ gavetas
     prof_gav = _corredica(prof - (RECUO_TRILHO if correr else 0) - 50)
@@ -377,10 +400,37 @@ TIPOS_PLANEJAVEIS = (
     "criado_mudo",
     "estante",
     "rack",
+    "aparador",
     "sapateira",
     "penteadeira",
     "sob_medida",
 )
+
+
+def _pronto(tipo: str, larg: int) -> tuple[list[dict[str, object]], int]:
+    """Vãos dos planejados prontos da sala, na proporção da largura."""
+
+    def vao(fracao: float, porta: bool, *espacos: dict[str, object]) -> dict[str, object]:
+        v: dict[str, object] = {"espacos": list(espacos), "porta": porta}
+        if fracao:  # sem fração: fica com o que sobra
+            v["largura"] = _est(round(larg * fracao / 10) * 10, "proporção do modelo pronto")
+        return v
+
+    nicho, gaveta = _espaco("nicho"), _espaco("gaveta")
+    if tipo == "rack":  # porta | nicho dos aparelhos sobre gaveta | porta
+        return [
+            vao(0.3, True, nicho),
+            vao(0, False, gaveta, nicho),
+            vao(0.3, True, nicho),
+        ], 50
+    return [  # trás do sofá: nichos | porta | nichos | par de portas | nichos | gavetas
+        vao(0.19, False, nicho, nicho),
+        vao(0.12, True, nicho, nicho),
+        vao(0.11, False, nicho, nicho),
+        vao(0.27, True, nicho, nicho),
+        vao(0.11, False, nicho, nicho),
+        vao(0, False, gaveta, gaveta),
+    ], 100
 
 
 def construcao_sugerida(movel: Movel) -> dict[str, object]:
@@ -391,6 +441,7 @@ def construcao_sugerida(movel: Movel) -> dict[str, object]:
     """
     larg = movel.largura.valor
     gaveta = "gaveta"
+    nicho2 = [_espaco("nicho"), _espaco("nicho")]
     maleiro = _espaco("nicho", 400, "maleiro de 400 mm")
     cabide = [_espaco(gaveta, 180), _espaco(gaveta, 180), _espaco("cabideiro"), maleiro]
     prateleiras = [_espaco("nicho") for _ in range(4)] + [maleiro]
@@ -410,6 +461,7 @@ def construcao_sugerida(movel: Movel) -> dict[str, object]:
             else _vaos(2, [_espaco("nicho")], [_espaco(gaveta), _espaco(gaveta)]),
             None,
         ),
+        "aparador": (_vaos(round(larg / 600), nicho2), 100),
         "sapateira": (_vaos(1, [_espaco("nicho") for _ in range(6)]), 100),
         "penteadeira": (_vaos(1, [_espaco("nicho"), _espaco(gaveta, 150)]), None),
         # do zero: vãos de ~80 cm com três nichos, para a pessoa montar a partir daí
@@ -418,6 +470,8 @@ def construcao_sugerida(movel: Movel) -> dict[str, object]:
     if movel.tipo not in sugestoes:
         raise KeyError(f"'{movel.tipo}' não é planejável (tipos: {', '.join(TIPOS_PLANEJAVEIS)})")
     vaos, rodape = sugestoes[movel.tipo]
+    if (movel.tipo, movel.modelo) in PLANEJADOS_PRONTOS:
+        vaos, rodape = _pronto(movel.tipo, larg)
     construcao: dict[str, object] = {
         "chapa": {"material": "MDF branco", "espessura": _est(18, "MDF 18 mm, padrão de móvel")},
         "fundo": {"material": "HDF branco", "espessura": _est(6, "fundo em HDF 6 mm")},
