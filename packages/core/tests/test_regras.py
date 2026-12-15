@@ -363,3 +363,15 @@ def test_bancada_com_modulo_fora_do_tampo(rodar: Checar, moveis: dict[str, Any])
     mesa["bancada"]["modulos"][0]["distancia"]["valor"] = 1400
     erro = next(p for p in rodar() if p.codigo == "construcao_invalida")
     assert erro.elemento == "mesa" and "sai do tampo" in erro.mensagem
+
+
+def test_vao_largo_com_balcao_no_meio_tem_passagem() -> None:
+    """Vão de 3,70 m com o balcão tapando o meio: passa-se pela ponta, sem aviso."""
+    raiz = Path(__file__).resolve().parents[3] / "projetos" / "casa-varanda"
+    c = carregar(raiz)
+    achados = [
+        p
+        for p in checar(c.projeto, c.dados_comodos)
+        if p.codigo == "passagem_livre" and p.elemento == "passagem-cozinha"
+    ]
+    assert achados == []
