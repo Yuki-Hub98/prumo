@@ -11,7 +11,7 @@ from shapely import LineString, Point, Polygon, box
 from shapely.affinity import rotate
 from shapely.ops import unary_union
 
-from interiores_core import catalogo, geometria
+from interiores_core import catalogo, geometria, sala_planejada
 from interiores_core.carregar import carregar
 from interiores_core.modelo import Movel
 from interiores_core.partes import parte_da_peca, partes_do_movel
@@ -353,7 +353,7 @@ def test_cor_por_parte_do_movel() -> None:
     mats = cena["materiais"]
     assert mats[gr["guarda-roupa-corpo"]["material"]]["cor"] == "#111111"
     porta = gr["guarda-roupa-folha0"]
-    assert porta["extras"] == {"movel": "guarda-roupa", "parte": "portas"}
+    assert porta["extras"].items() >= {"movel": "guarda-roupa", "parte": "portas"}.items()
     assert porta["material"] == "movel-guarda-roupa@guarda-roupa@portas"
     assert mats[porta["material"]]["cor"] == "#fafafa"
     puxador = mats[gr["guarda-roupa-puxador0"]["material"]]
@@ -537,6 +537,10 @@ def test_todo_movel_do_catalogo_tem_as_partes_que_declara(item: Any) -> None:
         construtor = {"portas": "portas", "prateleiras": "prateleiras"}.get(
             item.simbolo.value, item.simbolo.value
         )
+        if sala_planejada.eh_sofa_cama(m):
+            construtor = "sofa_cama"
+        elif m.construcao is not None:
+            construtor = "planejado"
         getattr(f, construtor, lambda: None)()
         if item.simbolo.value == "generico":
             continue
@@ -769,7 +773,7 @@ def test_pivotante_guarnicao_e_veneziana(copia: Path) -> None:
     assert len(guarnicoes) == 6  # 2 laterais + topo, nas duas faces
     palhetas = [n for n in caixas if n.startswith("veneziana-janela-quarto-p")]
     assert len(palhetas) > 10
-    vidro = next(p for p in cena["prismas"] if p["nome"] == "vidro-janela-quarto")
+    vidro = caixas["vidro-janela-quarto-0"]  # um vidro em cada folha
     janela = next(a for a in pav.aberturas if a.id == "janela-quarto")
     pj = pav.parede(janela.parede)
     assert pj is not None and vidro
@@ -971,3 +975,21 @@ def test_churrasqueira_revestida_e_torre_reta_ate_o_teto() -> None:
     assert {(p.caixa[0], p.caixa[3]) for p in torre} == {(-500.0, 500.0)}
     assert max(p.caixa[5] for p in torre) == pytest.approx(f.topo, abs=5)
     assert not any(p.nome.startswith("chamine") for p in f.pecas)
+
+
+def test_planejado_com_nicho_aberto_e_oco_e_tem_pes() -> None:
+    """Vão sem porta ao lado de portas e gavetas: só chapas, com o fundo do nicho atrás."""
+    from interiores_render.cena import _Feitio
+
+    class _CenaFalsa:
+        def material(self, nome: str, cor: str, **_: object) -> str:
+            return nome
+
+    m = Movel.model_validate(catalogo.novo_movel("aparador", "x", (0, 0), "atras_sofa"))
+    f = _Feitio(_CenaFalsa(), m, "mat")  # type: ignore[arg-type]
+    f.planejado()
+    pecas = {p.nome: p.caixa for p in f.pecas}
+    assert "caixa" not in pecas and "chapa0" in pecas
+    assert pecas["nicho0"][4] == -175 + 8
+    assert pecas["pe0"][2] == 0 and pecas["pe0"][5] == 100
+    assert min(c[2] for n, c in pecas.items() if not n.startswith("pe")) == 100
