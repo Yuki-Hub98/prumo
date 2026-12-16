@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arestas, type Caixa, ehPiso, ehTeto, enquadrar } from "./enquadrar";
+import { arestas, type Caixa, ehForro, ehPiso, ehTeto, enquadrar } from "./enquadrar";
 
 // quarto de 4,6 × 3,35 m (piso) com paredes de 15 cm, pé-direito 2,7 m
 const piso: Caixa = { min: [0, -0.02, -3.35], max: [4.6, 0, 0] };
@@ -39,6 +39,8 @@ describe("enquadrar", () => {
     expect(ehTeto("luminaria-l1", { oculto_em: "superior" })).toBe(true);
     expect(ehTeto("teto", undefined)).toBe(true);
     expect(ehTeto("cama", undefined)).toBe(false);
+    expect(ehForro({ oculto_em: "superior", rebaixado: "1" })).toBe(true);
+    expect(ehForro({ oculto_em: "superior" })).toBe(false);
     expect(ehTeto("teto", { oculto_em: "porta" })).toBe(false);
   });
 });

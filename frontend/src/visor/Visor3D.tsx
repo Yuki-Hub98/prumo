@@ -7,7 +7,7 @@ import { Box3, Color, Mesh, MeshStandardMaterial, Plane, Vector3, type Object3D 
 import type { Cores } from "../api/cliente";
 import { type Acao, alternar, Animador, convite, type Estados, ligada, type Modo, MODO_PARADO, todas } from "./acoes";
 import { Agua, Luzes } from "./Efeitos";
-import { arestas, ehTeto, enquadrar, VISTAS_3D, type Vista3D } from "./enquadrar";
+import { arestas, ehForro, ehTeto, enquadrar, VISTAS_3D, type Vista3D } from "./enquadrar";
 import { type Cena3D, descartar, montarCena } from "./montarCena";
 import { acimaDoMostrado, caixasMostradas, mostrar } from "./mostrados";
 import { type Contexto, corDo, movelDaPeca, papel } from "./pintar";
@@ -175,10 +175,11 @@ function Modelo({
       const i = pav ? andares.indexOf(pav) : -1;
       if (acimaDoMostrado(o, andares, ate)) mostrar(o, false);
       // no modo interagir as lâmpadas aparecem mesmo sem o teto: é nelas que se clica
-      else if (ehTeto(o.name, o.userData)) mostrar(o, teto || (topo >= 0 && i < topo) || (interagir && !!o.userData.acao));
+      else if (ehTeto(o.name, o.userData))
+        mostrar(o, teto || (ehForro(o.userData) && vista !== "cima") || (topo >= 0 && i < topo) || (interagir && !!o.userData.acao));
       else if (o.userData.pavimento) mostrar(o, true);
     });
-  }, [scene, teto, ate, andares, interagir]);
+  }, [scene, teto, ate, andares, interagir, vista]);
 
   // a câmera só volta para a vista pronta quando ela muda (ou outro cômodo): editar o projeto
   // não pode tirar a câmera de onde a pessoa girou

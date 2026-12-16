@@ -24,6 +24,7 @@ lista de corte) e renders 3D.
 - [Arquitetura](/arquitetura/visao-geral): como o sistema é organizado.
 - [Modelo de dados](/arquitetura/modelo-de-dados): o que vai no JSON.
 - [Checagens e saídas](/arquitetura/checagens-e-saidas): regras, avisos e arquivos gerados.
+- [O projeto e a IA para imagens](/estudo/ia-para-imagens): o que temos e um roteiro de estudo.
 - [Desenvolvimento](/desenvolvimento/contribuindo): branches, commits, testes.
 - [Frontend](/frontend/home): o que vem por aí.
 

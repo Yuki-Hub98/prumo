@@ -87,6 +87,11 @@ export function ehTeto(nome: string, extras: Record<string, unknown> | undefined
   return nome === "teto";
 }
 
+/** Forro rebaixado: some com o teto só na vista de cima (nas outras faz parte do ambiente). */
+export function ehForro(extras: Record<string, unknown> | undefined): boolean {
+  return extras?.rebaixado === "1";
+}
+
 /** As 12 arestas da caixa, como pares de pontos (para ``<Line segments>``). */
 export function arestas(c: Caixa): [number, number, number][] {
   const v = (i: number, j: number, k: number): [number, number, number] => [

@@ -1079,15 +1079,16 @@
           "forma": "ponto",
           "tipo": "agua_fria",
           "posicao": [
-            585,
-            13505
+            0,
+            12980
           ],
           "altura": {
             "valor": 2100,
             "origem": "estimada",
             "obs": "estimada: registro do chuveiro"
           },
-          "parede": "ext-banho1-cima"
+          "parede": "ext-banho1-esq",
+          "comodo": "banho-1"
         },
         {
           "id": "esgoto-vaso-banho-1",
@@ -1171,15 +1172,16 @@
           "forma": "ponto",
           "tipo": "agua_fria",
           "posicao": [
-            3565,
-            13505
+            4150,
+            12980
           ],
           "altura": {
             "valor": 2100,
             "origem": "estimada",
             "obs": "estimada: registro do chuveiro"
           },
-          "parede": "ext-banho2-cima"
+          "parede": "ext-banho2-dir",
+          "comodo": "banho-2"
         },
         {
           "id": "esgoto-vaso-banho-2",
@@ -1336,6 +1338,96 @@
           },
           "parede": "ext-varanda-esq",
           "comodo": "varanda"
+        },
+        {
+          "id": "luz-varanda-1",
+          "forma": "ponto",
+          "tipo": "ponto_luz",
+          "posicao": [
+            2600,
+            1400
+          ],
+          "altura": {
+            "valor": 2700,
+            "origem": "estimada",
+            "obs": "estimada: no teto (acompanha o pé-direito)"
+          },
+          "comodo": "varanda"
+        },
+        {
+          "id": "luz-varanda-2",
+          "forma": "ponto",
+          "tipo": "ponto_luz",
+          "posicao": [
+            6200,
+            1400
+          ],
+          "altura": {
+            "valor": 2700,
+            "origem": "estimada",
+            "obs": "estimada: no teto (acompanha o pé-direito)"
+          },
+          "comodo": "varanda"
+        },
+        {
+          "id": "luz-suite",
+          "forma": "ponto",
+          "tipo": "ponto_luz",
+          "posicao": [
+            1675,
+            9300
+          ],
+          "altura": {
+            "valor": 2700,
+            "origem": "estimada",
+            "obs": "estimada: no teto (acompanha o pé-direito)"
+          },
+          "comodo": "suite"
+        },
+        {
+          "id": "luz-escritorio",
+          "forma": "ponto",
+          "tipo": "ponto_luz",
+          "posicao": [
+            5025,
+            9300
+          ],
+          "altura": {
+            "valor": 2700,
+            "origem": "estimada",
+            "obs": "estimada: no teto (acompanha o pé-direito)"
+          },
+          "comodo": "escritorio"
+        },
+        {
+          "id": "luz-banho-1",
+          "forma": "ponto",
+          "tipo": "ponto_luz",
+          "posicao": [
+            1000,
+            12065
+          ],
+          "altura": {
+            "valor": 2700,
+            "origem": "estimada",
+            "obs": "estimada: no teto (acompanha o pé-direito)"
+          },
+          "comodo": "banho-1"
+        },
+        {
+          "id": "luz-banho-2",
+          "forma": "ponto",
+          "tipo": "ponto_luz",
+          "posicao": [
+            3075,
+            12065
+          ],
+          "altura": {
+            "valor": 2700,
+            "origem": "estimada",
+            "obs": "estimada: no teto (acompanha o pé-direito)"
+          },
+          "comodo": "banho-2"
         }
       ],
       "comodos": [

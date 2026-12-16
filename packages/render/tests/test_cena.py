@@ -993,3 +993,27 @@ def test_planejado_com_nicho_aberto_e_oco_e_tem_pes() -> None:
     assert pecas["nicho0"][4] == -175 + 8
     assert pecas["pe0"][2] == 0 and pecas["pe0"][5] == 100
     assert min(c[2] for n, c in pecas.items() if not n.startswith("pe")) == 100
+
+
+def test_forro_rebaixado_some_de_cima_e_nao_divide_plano() -> None:
+    """Vista de cima da sala: o forro tampava o balcão, e o topo dele riscava com o da
+    travessa da passagem (as duas a 2700 mm)."""
+    cena = montar_cena(carregar(CASA_VARANDA), "sala", vistas=())
+    pecas = {p["nome"]: p for p in cena["caixas"]}
+    forro = pecas["forro-balcao-caixa-forro"]
+    assert forro["oculto_em"] == ["superior"] and forro["extras"]["rebaixado"] == "1"
+    travessa = pecas["batente-passagem-cozinha-t"]
+    topo = travessa["centro"][2] + travessa["tamanho"][2] / 2
+    assert topo < forro["centro"][2] + forro["tamanho"][2] / 2
+
+
+@pytest.mark.parametrize(("banho", "sentido"), [("banho-1", 1), ("banho-2", -1)])
+def test_chuveiro_na_parede_lateral_do_box(banho: str, sentido: int) -> None:
+    """O ponto de água está na parede do lado do box: o braço sai dela para dentro."""
+    c = carregar(CASA_VARANDA)
+    cena = montar_cena(c, banho, vistas=())
+    box_ = next(m for m in c.dados_comodos[banho].moveis if m.tipo == "box")
+    braco = next(p for p in cena["caixas"] if p["nome"] == f"chuveiro-{box_.id}-braco")
+    parede = box_.centro[0] - sentido * box_.largura.valor / 2
+    assert braco["centro"][:2] == [parede + sentido * 165, box_.centro[1]]
+    assert braco["rotacao"] % 180 == 0  # deitado em x
