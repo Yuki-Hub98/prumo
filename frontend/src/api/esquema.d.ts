@@ -998,6 +998,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/projetos/{codigo}/pavimentos/{pavimento}/acabamentos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Acabamentos
+         * @description Pisos, paredes revestidas e forros do andar: m² com a sobra, peças e caixas.
+         */
+        get: operations["acabamentos_projetos__codigo__pavimentos__pavimento__acabamentos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/projetos/{codigo}/comodos/{comodo}/vistas": {
         parameters: {
             query?: never;
@@ -1237,6 +1257,26 @@ export interface paths {
         post?: never;
         /** Apagar Modelo Abertura */
         delete: operations["apagar_modelo_abertura_modelos_aberturas__codigo_modelo__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/catalogo/acabamentos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver Catalogo Acabamentos
+         * @description Pisos, revestimentos de parede e forros: nomes, cores, tamanhos de loja e padrões.
+         */
+        get: operations["ver_catalogo_acabamentos_catalogo_acabamentos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1648,6 +1688,20 @@ export interface components {
             };
         };
         /**
+         * Catalogo
+         * @description O que a tela oferece.
+         */
+        Catalogo: {
+            /** Revestimentos */
+            revestimentos: {
+                [key: string]: components["schemas"]["Tipo"];
+            };
+            /** Forros */
+            forros: {
+                [key: string]: components["schemas"]["TipoForro"];
+            };
+        };
+        /**
          * CatalogoAberturas
          * @description O que a tela recebe: modelos prontos e os nomes de cada opção.
          */
@@ -1749,6 +1803,15 @@ export interface components {
             teto?: string | null;
             /** @description Se omitido, vale o do pavimento. */
             pe_direito?: components["schemas"]["Medida"] | null;
+            /** @description Piso escolhido peça a peça; vale mais que o texto de ``piso``. */
+            revestimento_piso?: components["schemas"]["Revestimento"] | null;
+            /**
+             * Revestimentos
+             * @description Paredes com cerâmica, pedra, madeira... (uma entrada por parede).
+             */
+            revestimentos?: components["schemas"]["RevestimentoParede"][] | null;
+            /** @description Sem ele, laje pintada. */
+            forro?: components["schemas"]["Forro"] | null;
         };
         /** ComodoTela */
         ComodoTela: {
@@ -1775,6 +1838,39 @@ export interface components {
              * @default []
              */
             faces?: components["schemas"]["FaceTela"][];
+        };
+        /**
+         * Compra
+         * @description O mesmo produto em todos os lugares do andar, com a conta de peças e caixas.
+         */
+        Compra: {
+            /** Produto */
+            produto: string;
+            /** Cor */
+            cor: string;
+            /**
+             * Area M2
+             * @default 0
+             */
+            area_m2?: number;
+            /**
+             * Comprar M2
+             * @default 0
+             */
+            comprar_m2?: number;
+            /** Pecas */
+            pecas?: number | null;
+            /** Caixa M2 */
+            caixa_m2?: number | null;
+            /**
+             * Caixa Estimada
+             * @default false
+             */
+            caixa_estimada?: boolean;
+            /** Caixas */
+            caixas?: number | null;
+            /** Onde */
+            onde?: string[];
         };
         /**
          * Construcao
@@ -2168,6 +2264,36 @@ export interface components {
             ];
         };
         /**
+         * Forro
+         * @description Forro abaixo da laje. Cômodo sem forro tem a laje pintada.
+         */
+        Forro: {
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "gesso" | "madeira" | "ripado" | "pvc";
+            /** @description Do pé-direito até a face de baixo do forro. */
+            rebaixo: components["schemas"]["Medida"];
+            /**
+             * Borda
+             * @description Só no gesso. Tabica: vão de sombra junto da parede. Sanca: moldura em volta com luz embutida e o meio na altura da laje.
+             * @default simples
+             * @enum {string}
+             */
+            borda?: "simples" | "tabica" | "sanca";
+            /** Cor */
+            cor?: string | null;
+            /** @description Largura da régua ou da ripa. */
+            regua?: components["schemas"]["Medida"] | null;
+            /**
+             * Girar
+             * @description Réguas no outro sentido.
+             * @default false
+             */
+            girar?: boolean;
+        };
+        /**
          * GrupoTinta
          * @description Uma tinta numa cor: o que comprar.
          */
@@ -2313,6 +2439,24 @@ export interface components {
             ][] | null;
             /** Parede */
             parede?: string | null;
+        };
+        /**
+         * Item
+         * @description Um piso, uma parede revestida ou um forro de um cômodo.
+         */
+        Item: {
+            /** Comodo */
+            comodo: string;
+            /** Onde */
+            onde: string;
+            /** Produto */
+            produto: string;
+            /** Cor */
+            cor: string;
+            /** Area M2 */
+            area_m2: number;
+            /** Sobra */
+            sobra: number;
         };
         /** ItemHistorico */
         ItemHistorico: {
@@ -2475,6 +2619,7 @@ export interface components {
             vidro?: boolean;
             /** Emissao */
             emissao?: number | null;
+            placa?: components["schemas"]["Placa3D"] | null;
             /**
              * Tabuas
              * @description Textura de madeira: ``True`` em tábuas com frestas (piso); ``False``, peça inteira (móvel, lenha, pá de ventilador).
@@ -3301,6 +3446,48 @@ export interface components {
             profundidade: components["schemas"]["Medida"];
         };
         /**
+         * Placa3D
+         * @description Desenho das peças de um piso, revestimento ou forro em réguas (mm e graus).
+         */
+        Placa3D: {
+            /**
+             * Desenho
+             * @enum {string}
+             */
+            desenho: "placa" | "tabua" | "liso";
+            /** Comprimento */
+            comprimento: number;
+            /** Largura */
+            largura: number;
+            /** Junta */
+            junta: number;
+            /** Cor Junta */
+            cor_junta: string;
+            /**
+             * Desloca
+             * @description Quanto uma fiada anda em relação à outra (0 a 1).
+             */
+            desloca: number;
+            /**
+             * Mancha
+             * @description Variação do tom de uma peça para a outra.
+             */
+            mancha: number;
+            /** Angulo */
+            angulo: number;
+            /** Origem */
+            origem: [
+                number,
+                number,
+                number
+            ];
+            /**
+             * Parede
+             * @description Direção da face, em graus; null = deitado (piso e forro).
+             */
+            parede: number | null;
+        };
+        /**
          * PlanejadoTela
          * @description Vista de frente de um móvel planejado, já calculada, para o editor desenhar.
          */
@@ -3521,6 +3708,23 @@ export interface components {
             };
         };
         /**
+         * QuantidadesAcabamento
+         * @description Quanto comprar de piso, revestimento e forro no pavimento.
+         */
+        QuantidadesAcabamento: {
+            /** Versao */
+            versao: number;
+            /**
+             * Preliminar
+             * @description Há medida estimada no pavimento: confira antes de comprar.
+             */
+            preliminar: boolean;
+            /** Itens */
+            itens: components["schemas"]["Item"][];
+            /** Compras */
+            compras: components["schemas"]["Compra"][];
+        };
+        /**
          * RedimensionarMovel
          * @description Arrastar um lado do móvel: o lado oposto fica parado; a medida vira "Quero assim".
          */
@@ -3664,6 +3868,103 @@ export interface components {
             espaco?: number | null;
         };
         /**
+         * Revestimento
+         * @description O que cobre o piso (ou a parede): material, tamanho da peça e como é assentado.
+         *
+         *     Nomes, tamanhos de loja e padrões de cada tipo: ``interiores_core.revestimentos``.
+         */
+        Revestimento: {
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "porcelanato" | "ceramica" | "pastilha" | "pedra" | "tijolinho" | "cimento" | "madeira" | "laminado" | "vinilico";
+            /**
+             * Cor
+             * @description Cor da peça; sem ela, a padrão do tipo.
+             */
+            cor?: string | null;
+            /** @description Lado comprido da peça. Cimento não tem peça (sem medidas). */
+            comprimento?: components["schemas"]["Medida"] | null;
+            /** @description Lado curto da peça (ou da tábua). */
+            largura?: components["schemas"]["Medida"] | null;
+            /** Acabamento */
+            acabamento?: ("polido" | "acetinado" | "fosco") | null;
+            /**
+             * Rejunte
+             * @description Sem ela, um tom mais escuro que a peça.
+             */
+            rejunte?: string | null;
+            /**
+             * Assentamento
+             * @description Sem ele: tábua e tijolinho amarrados, o resto reto.
+             */
+            assentamento?: ("reto" | "amarrado" | "diagonal") | null;
+            /**
+             * Girar
+             * @description Peças viradas 90° (tábuas no outro sentido, placa em pé).
+             * @default false
+             */
+            girar?: boolean;
+            /**
+             * Caixa M2
+             * @description m² por caixa, do rótulo; sem ele, uma estimativa.
+             */
+            caixa_m2?: number | null;
+        };
+        /**
+         * RevestimentoParede
+         * @description Revestimento na face da parede voltada para o cômodo, inteira ou numa faixa.
+         */
+        RevestimentoParede: {
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "porcelanato" | "ceramica" | "pastilha" | "pedra" | "tijolinho" | "cimento" | "madeira" | "laminado" | "vinilico";
+            /**
+             * Cor
+             * @description Cor da peça; sem ela, a padrão do tipo.
+             */
+            cor?: string | null;
+            /** @description Lado comprido da peça. Cimento não tem peça (sem medidas). */
+            comprimento?: components["schemas"]["Medida"] | null;
+            /** @description Lado curto da peça (ou da tábua). */
+            largura?: components["schemas"]["Medida"] | null;
+            /** Acabamento */
+            acabamento?: ("polido" | "acetinado" | "fosco") | null;
+            /**
+             * Rejunte
+             * @description Sem ela, um tom mais escuro que a peça.
+             */
+            rejunte?: string | null;
+            /**
+             * Assentamento
+             * @description Sem ele: tábua e tijolinho amarrados, o resto reto.
+             */
+            assentamento?: ("reto" | "amarrado" | "diagonal") | null;
+            /**
+             * Girar
+             * @description Peças viradas 90° (tábuas no outro sentido, placa em pé).
+             * @default false
+             */
+            girar?: boolean;
+            /**
+             * Caixa M2
+             * @description m² por caixa, do rótulo; sem ele, uma estimativa.
+             */
+            caixa_m2?: number | null;
+            /**
+             * Parede
+             * @description Sem ela, vale para as paredes do cômodo que não têm um próprio.
+             */
+            parede?: string | null;
+            /** @description Onde começa (do piso); sem ela, no piso. */
+            de?: components["schemas"]["Medida"] | null;
+            /** @description Onde termina (do piso); sem ela, no teto. */
+            ate?: components["schemas"]["Medida"] | null;
+        };
+        /**
          * Severidade
          * @enum {string}
          */
@@ -3744,10 +4045,90 @@ export interface components {
             };
         };
         /**
+         * Tipo
+         * @description Padrões de um material. ``tamanhos``: comprimento × largura de loja, em mm.
+         */
+        Tipo: {
+            /** Nome */
+            nome: string;
+            /**
+             * Desenho
+             * @enum {string}
+             */
+            desenho: "placa" | "tabua" | "liso";
+            /** Cor */
+            cor: string;
+            /** Cores */
+            cores: string[];
+            /**
+             * Tamanhos
+             * @default []
+             */
+            tamanhos?: [
+                number,
+                number
+            ][];
+            /**
+             * Onde
+             * @default [
+             *       "piso",
+             *       "parede"
+             *     ]
+             */
+            onde?: ("piso" | "parede")[];
+            /**
+             * Acabamento
+             * @default acetinado
+             * @enum {string}
+             */
+            acabamento?: "polido" | "acetinado" | "fosco";
+            /**
+             * Assentamento
+             * @default reto
+             * @enum {string}
+             */
+            assentamento?: "reto" | "amarrado";
+            /**
+             * Junta
+             * @default 2
+             */
+            junta?: number;
+            /**
+             * Mancha
+             * @default 0.04
+             */
+            mancha?: number;
+        };
+        /**
          * TipoComodo
          * @enum {string}
          */
         TipoComodo: "quarto" | "sala" | "cozinha" | "banheiro" | "lavabo" | "area_servico" | "escritorio" | "corredor" | "varanda" | "garagem" | "outro";
+        /** TipoForro */
+        TipoForro: {
+            /** Nome */
+            nome: string;
+            /** Cor */
+            cor: string;
+            /** Cores */
+            cores: string[];
+            /** Rebaixo */
+            rebaixo: number;
+            /** Regua */
+            regua?: number | null;
+            /**
+             * Reguas
+             * @default []
+             */
+            reguas?: number[];
+            /**
+             * Bordas
+             * @default [
+             *       "simples"
+             *     ]
+             */
+            bordas?: string[];
+        };
         /**
          * TipoInstalacao
          * @enum {string}
@@ -6095,6 +6476,38 @@ export interface operations {
             };
         };
     };
+    acabamentos_projetos__codigo__pavimentos__pavimento__acabamentos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                codigo: string;
+                pavimento: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuantidadesAcabamento"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     vistas_projetos__codigo__comodos__comodo__vistas_get: {
         parameters: {
             query?: never;
@@ -6532,6 +6945,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ver_catalogo_acabamentos_catalogo_acabamentos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Catalogo"];
                 };
             };
         };

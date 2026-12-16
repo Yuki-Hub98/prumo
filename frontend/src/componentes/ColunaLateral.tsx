@@ -157,7 +157,7 @@ export function Abas<T extends string>({
           key={a.id}
           role="tab"
           aria-selected={a.id === ativa}
-          className={`flex-1 border-b-2 px-2 py-2 text-sm ${
+          className={`flex-1 border-b-2 px-1 py-2 text-[13px] ${
             a.id === ativa ? "border-tinta font-medium text-tinta" : "border-transparent font-medium text-tinta-suave hover:text-tinta"
           }`}
           onClick={() => aoTrocar(a.id)}

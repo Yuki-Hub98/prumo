@@ -8,7 +8,7 @@ Coordenadas são globais por pavimento, em mm inteiros, com o eixo y para cima
 from __future__ import annotations
 
 from enum import StrEnum
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, model_validator
 
@@ -341,6 +341,93 @@ class TipoComodo(StrEnum):
     OUTRO = "outro"
 
 
+Cor = Annotated[
+    str, Field(pattern=r"^#[0-9a-fA-F]{6}$", description="Cor em hexadecimal: #RRGGBB.")
+]
+
+
+# ---------------------------------------------------------------- acabamentos
+
+
+TipoRevestimento = Literal[
+    "porcelanato", "ceramica", "pastilha", "pedra", "tijolinho", "cimento",
+    "madeira", "laminado", "vinilico",
+]  # fmt: skip
+TipoForro = Literal["gesso", "madeira", "ripado", "pvc"]
+
+
+class Revestimento(_Modelo):
+    """O que cobre o piso (ou a parede): material, tamanho da peça e como é assentado.
+
+    Nomes, tamanhos de loja e padrões de cada tipo: ``interiores_core.revestimentos``."""
+
+    tipo: TipoRevestimento
+    cor: Cor | None = Field(None, description="Cor da peça; sem ela, a padrão do tipo.")
+    comprimento: Medida | None = Field(
+        None, description="Lado comprido da peça. Cimento não tem peça (sem medidas)."
+    )
+    largura: Medida | None = Field(None, description="Lado curto da peça (ou da tábua).")
+    acabamento: Literal["polido", "acetinado", "fosco"] | None = None
+    rejunte: Cor | None = Field(None, description="Sem ela, um tom mais escuro que a peça.")
+    assentamento: Literal["reto", "amarrado", "diagonal"] | None = Field(
+        None, description="Sem ele: tábua e tijolinho amarrados, o resto reto."
+    )
+    girar: bool = Field(
+        False, description="Peças viradas 90° (tábuas no outro sentido, placa em pé)."
+    )
+    caixa_m2: float | None = Field(
+        None, gt=0, le=20, description="m² por caixa, do rótulo; sem ele, uma estimativa."
+    )
+
+    @model_validator(mode="after")
+    def _peca(self) -> Self:
+        if self.tipo != "cimento":
+            if self.comprimento is None or self.largura is None:
+                raise ValueError("revestimento em peças precisa de comprimento e largura")
+            if min(self.comprimento.valor, self.largura.valor) < 10:
+                raise ValueError("peça pequena demais (mínimo 10 mm)")
+        return self
+
+
+class RevestimentoParede(Revestimento):
+    """Revestimento na face da parede voltada para o cômodo, inteira ou numa faixa."""
+
+    parede: str | None = Field(
+        None, description="Sem ela, vale para as paredes do cômodo que não têm um próprio."
+    )
+    de: Medida | None = Field(None, description="Onde começa (do piso); sem ela, no piso.")
+    ate: Medida | None = Field(None, description="Onde termina (do piso); sem ela, no teto.")
+
+    @model_validator(mode="after")
+    def _faixa(self) -> Self:
+        if self.ate is not None and self.ate.valor <= (self.de.valor if self.de else 0):
+            raise ValueError("o revestimento termina abaixo de onde começa")
+        return self
+
+
+class Forro(_Modelo):
+    """Forro abaixo da laje. Cômodo sem forro tem a laje pintada."""
+
+    tipo: TipoForro
+    rebaixo: Medida = Field(description="Do pé-direito até a face de baixo do forro.")
+    borda: Literal["simples", "tabica", "sanca"] = Field(
+        "simples",
+        description="Só no gesso. Tabica: vão de sombra junto da parede. Sanca: moldura em "
+        "volta com luz embutida e o meio na altura da laje.",
+    )
+    cor: Cor | None = None
+    regua: Medida | None = Field(None, description="Largura da régua ou da ripa.")
+    girar: bool = Field(False, description="Réguas no outro sentido.")
+
+    @model_validator(mode="after")
+    def _so_gesso(self) -> Self:
+        if self.tipo != "gesso" and self.borda != "simples":
+            raise ValueError("tabica e sanca são do forro de gesso")
+        if self.regua is not None and self.regua.valor < 10:
+            raise ValueError("régua estreita demais (mínimo 10 mm)")
+        return self
+
+
 class Comodo(_Modelo):
     """Cômodo: polígono derivado das paredes que o delimitam (não digitado à parte)."""
 
@@ -351,6 +438,20 @@ class Comodo(_Modelo):
     piso: str | None = Field(None, description="Acabamento do piso.")
     teto: str | None = Field(None, description="Acabamento do teto.")
     pe_direito: Medida | None = Field(None, description="Se omitido, vale o do pavimento.")
+    revestimento_piso: Revestimento | None = Field(
+        None, description="Piso escolhido peça a peça; vale mais que o texto de ``piso``."
+    )
+    revestimentos: list[RevestimentoParede] | None = Field(
+        None, description="Paredes com cerâmica, pedra, madeira... (uma entrada por parede)."
+    )
+    forro: Forro | None = Field(None, description="Sem ele, laje pintada.")
+
+    @model_validator(mode="after")
+    def _um_por_parede(self) -> Self:
+        paredes = [r.parede for r in self.revestimentos or []]
+        if len(paredes) != len(set(paredes)):
+            raise ValueError("cada parede tem um revestimento só")
+        return self
 
 
 # ---------------------------------------------------------------- pavimento / imóvel
@@ -650,10 +751,6 @@ class DadosComodo(_Modelo):
 
 
 # ---------------------------------------------------------------- variacoes/<comodo>/*.json
-
-Cor = Annotated[
-    str, Field(pattern=r"^#[0-9a-fA-F]{6}$", description="Cor em hexadecimal: #RRGGBB.")
-]
 
 
 class CoresVariacao(_Modelo):

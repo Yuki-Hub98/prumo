@@ -40,6 +40,12 @@ def _completa(pasta: Path) -> Path:
             a.update(folha="pivotante", pivo={"valor": 180, **med}, guarnicao={"valor": 50, **med})
         if a["tipo"] == "janela" and a["id"] == "janela-quarto":
             a.update(veneziana=True, guarnicao={"valor": 60, **med})
+    p["pavimentos"][0]["comodos"][0].update(
+        revestimento_piso={"tipo": "ceramica", "comprimento": {"valor": 450, **med},
+                           "largura": {"valor": 450, **med}, "cor": "#9DB4AB"},
+        revestimentos=[{"tipo": "cimento", "ate": {"valor": 1500, **med}}],
+        forro={"tipo": "gesso", "borda": "sanca", "rebaixo": {"valor": 150, **med}},
+    )  # fmt: skip
     proj.write_text(json.dumps(p))
     return pasta
 

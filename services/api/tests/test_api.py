@@ -219,3 +219,28 @@ def test_cena_da_casa(api: TestClient) -> None:
     cena = r.json()
     assert cena["andares"] == ["terreo"]
     assert all(p["extras"]["pavimento"] == "terreo" for p in cena["prismas"])
+
+
+def test_acabamentos_pela_tela(api: TestClient) -> None:
+    """Escolhe piso e forro, vê na cena, na lista de compra e na planilha, e tira."""
+    cat = api.get("/catalogo/acabamentos").json()
+    assert cat["revestimentos"]["porcelanato"]["tamanhos"][0] == [600, 600]
+    quer = {"valor": 600, "origem": "projeto"}
+    campos = {
+        "revestimento_piso": {"tipo": "porcelanato", "comprimento": quer, "largura": quer},
+        "forro": {"tipo": "ripado", "rebaixo": {"valor": 150, "origem": "projeto"}},
+    }
+    url = "/projetos/casa/pavimentos/terreo/comodos/quarto"
+    v = api.get("/projetos/casa").json()["versao"]
+    r = api.patch(url, params={"versao": v}, json={"campos": campos})
+    assert r.status_code == 200, r.text
+    cena = api.get("/projetos/casa/comodos/quarto/cena").json()
+    assert cena["materiais"]["piso"]["placa"]["comprimento"] == 600
+    assert any(p["nome"] == "forro" for p in cena["prismas"])
+    q = api.get("/projetos/casa/pavimentos/terreo/acabamentos").json()
+    assert [i["onde"] for i in q["itens"]] == ["Piso", "Forro"]
+    assert q["compras"][0]["caixas"] > 0
+    v = r.json()["versao"]
+    r = api.patch(url, params={"versao": v}, json={"campos": dict.fromkeys(campos)})
+    assert r.status_code == 200
+    assert api.get("/projetos/casa/pavimentos/terreo/acabamentos").json()["compras"] == []

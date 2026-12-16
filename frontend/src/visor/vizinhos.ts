@@ -18,7 +18,8 @@ export function juntarVizinhos(comodo: string, dele: Cena3D, pavimento: Cena3D):
         (p) =>
           !nomes.has(p.nome) &&
           !(p.nome.endsWith(fim) && nomes.has(p.nome.slice(0, -fim.length))) &&
-          !(p.extras?.parede && paredes.has(p.extras.parede)),
+          // a cerâmica do outro lado da parede dividida é do vizinho
+          !(p.extras?.parede && paredes.has(p.extras.parede) && !p.extras.revestimento),
       )
       .map((p) => ({ ...p, extras: { ...p.extras, vizinho: "1" } }));
   const acoes = new Set((dele.acoes ?? []).map((a) => a.id));

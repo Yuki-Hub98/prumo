@@ -41,7 +41,7 @@ from interiores_cad.estilo import (
 )
 from interiores_cad.folha import DadosCarimbo, desenhar_folha, escolher_folha
 from interiores_cad.planta import LEGENDA, SIGLAS, Desenho, caixa_do_texto
-from interiores_core import enfeites, envidracamento, geometria
+from interiores_core import enfeites, envidracamento, geometria, revestimentos
 from interiores_core.carregar import ProjetoCarregado
 from interiores_core.modelo import (
     Comodo,
@@ -55,7 +55,7 @@ from interiores_core.modelo import (
     TipoInstalacao,
 )
 
-VERSAO_VISTAS = f"interiores-cad {__version__} · vistas v4"
+VERSAO_VISTAS = f"interiores-cad {__version__} · vistas v5"
 DIST_ELEVACAO = 700.0
 """Distância (mm) do plano da elevação até a face da parede: o que estiver nessa
 faixa (móveis encostados) aparece."""
@@ -261,6 +261,36 @@ class _Desenhista:
             ((a + b) / 2, self.pe + self.mm(2.5)),
             Texto.INFO_COMODO,
         )
+        if self.comodo.forro:
+            z = revestimentos.altura_forro(self.pav, self.comodo)
+            self.msp.add_line((a, z), (b, z), dxfattribs={"layer": "PAREDE"})
+            nome = revestimentos.descricao(self.comodo.forro).lower()
+            self.texto(f"forro de {nome} a {z:.0f}", ((a + b) / 2, z - self.mm(2.5)),
+                       Texto.INFO_COMODO)  # fmt: skip
+
+    def revestimentos_(self) -> None:
+        """Contorno da cerâmica nas paredes vistas de frente, com o produto escrito."""
+        ditos: set[str] = set()
+        for f in revestimentos.faces(self.pav, self.comodo):
+            tam = math.dist(f.p, f.q)
+            u = ((f.q[0] - f.p[0]) / tam, (f.q[1] - f.p[1]) / tam)
+            v = self.vista
+            if -u[1] * v.olhar[0] + u[0] * v.olhar[1] > -0.99:
+                continue
+            if not v.faixa.intersects(LineString([f.p, f.q])):
+                continue
+            s_p, s_q = v.s(*f.p), v.s(*f.q)
+            sinal = 1 if s_q > s_p else -1
+            for r in f.retangulos:
+                s0, s1 = sorted((s_p + sinal * r.s0, s_p + sinal * r.s1))
+                self.ret(s0, r.z0, s1, r.z1, "PAREDE", linetype=TRACEJADO)
+            texto = revestimentos.descricao(f.revestimento)
+            if texto in ditos:
+                continue
+            ditos.add(texto)
+            maior = max(f.retangulos, key=lambda r: r.area)
+            x = s_p + sinal * (maior.s0 + maior.s1) / 2
+            self.texto(texto, (x, maior.z1 - self.mm(2.5)), Texto.INFO_COMODO)
 
     def paredes_cortadas(self) -> list[tuple[float, float]]:
         """Hachura as paredes do cômodo que a linha atravessa; devolve as faixas em s."""
@@ -550,6 +580,7 @@ class _Desenhista:
     def desenhar(self, data: str) -> Desenho:
         self.piso_e_forro()
         self.desenhar_faces()
+        self.revestimentos_()
         self.paredes_cortadas()
         self.moveis_()
         self.luzes()

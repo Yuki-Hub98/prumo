@@ -51,7 +51,10 @@ def _no_math(nos, links, operacao, a, b=None):
     return no.outputs[0]
 
 
-def _madeira(nos, links, coord, bsdf, cor, tabuas):
+def _madeira(
+    nos, links, coord, bsdf, cor, tabuas, comprimento=TABUA_COMPRIMENTO, largura=TABUA_LARGURA,
+    fresta_mm=1.2, mancha=0.1, rugosidade=None,
+):  # fmt: skip
     """Madeira procedural: cada tábua com tom e veio próprios (sorteio pelo índice da tábua),
     veio alongado na direção da tábua, frestas finas entre elas e brilho irregular.
     Móveis (``tabuas=False``) usam uma tábua só: veio contínuo, sem frestas."""
@@ -60,13 +63,14 @@ def _madeira(nos, links, coord, bsdf, cor, tabuas):
     links.new(coord, xyz.inputs["Vector"])
     x, y = xyz.outputs["X"], xyz.outputs["Y"]
     if tabuas:
-        fileira = m(nos, links, "FLOOR", m(nos, links, "DIVIDE", y, TABUA_LARGURA))
-        meia = m(nos, links, "MULTIPLY", m(nos, links, "MODULO", fileira, 2.0), 0.5)
+        fileira = m(nos, links, "FLOOR", m(nos, links, "DIVIDE", y, largura))
+        impar = m(nos, links, "FLOORED_MODULO", fileira, 2.0)
+        meia = m(nos, links, "MULTIPLY", m(nos, links, "SUBTRACT", 1.0, impar), 0.5)
         coluna = m(
             nos,
             links,
             "FLOOR",
-            m(nos, links, "ADD", m(nos, links, "DIVIDE", x, TABUA_COMPRIMENTO), meia),
+            m(nos, links, "ADD", m(nos, links, "DIVIDE", x, comprimento), meia),
         )
         indice = nos.new("ShaderNodeCombineXYZ")
         links.new(coluna, indice.inputs["X"])
@@ -101,10 +105,10 @@ def _madeira(nos, links, coord, bsdf, cor, tabuas):
     fino.inputs["Scale"].default_value = 300.0
     fino.inputs["Detail"].default_value = 4.0
     links.new(esticar.outputs["Vector"], fino.inputs["Vector"])
-    # cor: tom da tábua (±8%) e veio escurecendo em linhas
+    # cor: tom da tábua (±10%) e veio escurecendo em linhas
     tom = nos.new("ShaderNodeMixRGB")
-    tom.inputs["Color1"].default_value = _tom(cor, 0.88)
-    tom.inputs["Color2"].default_value = _tom(cor, 1.08)
+    tom.inputs["Color1"].default_value = _tom(cor, 0.98 - mancha)
+    tom.inputs["Color2"].default_value = _tom(cor, 0.98 + mancha)
     if acaso is not None:
         links.new(acaso, tom.inputs["Fac"])
     else:
@@ -125,17 +129,17 @@ def _madeira(nos, links, coord, bsdf, cor, tabuas):
     links.new(fino.outputs["Color"], poros.inputs["Color2"])
     final = poros.outputs["Color"]
     altura = veio.outputs["Fac"]
-    if tabuas:  # frestas finas e escuras entre as tábuas
+    if tabuas and fresta_mm > 0:  # frestas finas e escuras entre as tábuas
         fresta = nos.new("ShaderNodeTexBrick")
-        fresta.offset, fresta.offset_frequency = 0.5, 1
+        fresta.offset, fresta.offset_frequency = 0.5, 2
         fresta.inputs["Color1"].default_value = (1, 1, 1, 1)
         fresta.inputs["Color2"].default_value = (1, 1, 1, 1)
         fresta.inputs["Mortar"].default_value = (0, 0, 0, 1)
         fresta.inputs["Scale"].default_value = 1.0
-        fresta.inputs["Mortar Size"].default_value = 0.0012
+        fresta.inputs["Mortar Size"].default_value = fresta_mm * MM / 2
         fresta.inputs["Mortar Smooth"].default_value = 0.3
-        fresta.inputs["Brick Width"].default_value = TABUA_COMPRIMENTO
-        fresta.inputs["Row Height"].default_value = TABUA_LARGURA
+        fresta.inputs["Brick Width"].default_value = comprimento
+        fresta.inputs["Row Height"].default_value = largura
         links.new(coord, fresta.inputs["Vector"])
         junta = nos.new("ShaderNodeMixRGB")
         junta.blend_type = "MULTIPLY"
@@ -147,8 +151,9 @@ def _madeira(nos, links, coord, bsdf, cor, tabuas):
     links.new(final, bsdf.inputs["Base Color"])
     # brilho irregular: verniz gasto aqui e ali
     brilho = nos.new("ShaderNodeMapRange")
-    brilho.inputs["To Min"].default_value = 0.3
-    brilho.inputs["To Max"].default_value = 0.55
+    meio = 0.425 if rugosidade is None else max(rugosidade, 0.13)
+    brilho.inputs["To Min"].default_value = meio - 0.125
+    brilho.inputs["To Max"].default_value = meio + 0.125
     links.new(fino.outputs["Fac"], brilho.inputs["Value"])
     links.new(brilho.outputs["Result"], bsdf.inputs["Roughness"])
     relevo = nos.new("ShaderNodeBump")
@@ -212,6 +217,87 @@ def _ondas(nos, links, coord, bsdf):
     links.new(relevo.outputs["Normal"], bsdf.inputs["Normal"])
 
 
+def _coord_placa(nos, links, coord, p):
+    """Coordenada (u, v) em metros no plano revestido, com a primeira peça na ``origem``: u ao
+    longo do lado comprido da peça. Na parede, u corre na direção dela e v sobe."""
+    m = _no_math
+    xyz = nos.new("ShaderNodeSeparateXYZ")
+    links.new(coord, xyz.inputs["Vector"])
+    eixos = [xyz.outputs[k] for k in "XYZ"]
+    dx, dy, dz = (
+        m(nos, links, "SUBTRACT", e, o * MM) for e, o in zip(eixos, p["origem"], strict=True)
+    )
+
+    def girar(a, b, graus):
+        cos, sen = math.cos(math.radians(graus)), math.sin(math.radians(graus))
+        u = m(
+            nos, links, "ADD", m(nos, links, "MULTIPLY", a, cos), m(nos, links, "MULTIPLY", b, sen)
+        )
+        v = m(
+            nos, links, "ADD", m(nos, links, "MULTIPLY", a, -sen), m(nos, links, "MULTIPLY", b, cos)
+        )
+        return u, v
+
+    if p["parede"] is None:
+        u, v = dx, dy
+    else:
+        u, v = girar(dx, dy, p["parede"])[0], dz
+    u, v = girar(u, v, p["angulo"])
+    junto = nos.new("ShaderNodeCombineXYZ")
+    links.new(u, junto.inputs["X"])
+    links.new(v, junto.inputs["Y"])
+    return junto.outputs["Vector"]
+
+
+def _placa(nos, links, coord, bsdf, d, cor):
+    """Piso, cerâmica e réguas de forro: o tamanho, o rejunte e o jeito de assentar vêm em
+    ``d["placa"]`` (o visor da tela desenha a mesma coisa)."""
+    p = d["placa"]
+    plano = _coord_placa(nos, links, coord, p)
+    bsdf.inputs["Roughness"].default_value = d["rugosidade"]
+    if p["desenho"] == "tabua":
+        _madeira(
+            nos, links, plano, bsdf, cor, True, p["comprimento"] * MM, p["largura"] * MM,
+            p["junta"], p["mancha"], d["rugosidade"],
+        )  # fmt: skip
+        return
+    nuvem = nos.new("ShaderNodeTexNoise")  # manchas suaves dentro da peça
+    nuvem.inputs["Scale"].default_value = 3.0 if p["desenho"] == "placa" else 1.4
+    nuvem.inputs["Detail"].default_value = 2.0 if p["desenho"] == "placa" else 6.0
+    links.new(plano, nuvem.inputs["Vector"])
+    mistura = nos.new("ShaderNodeMixRGB")
+    mistura.blend_type = "OVERLAY"
+    links.new(nuvem.outputs["Fac"], mistura.inputs["Color2"])
+    links.new(mistura.outputs["Color"], bsdf.inputs["Base Color"])
+    if p["desenho"] == "liso":  # cimento queimado: sem peças, só as manchas
+        mistura.inputs["Fac"].default_value = 0.55
+        mistura.inputs["Color1"].default_value = cor
+        return
+    peca = nos.new("ShaderNodeTexBrick")
+    peca.offset, peca.offset_frequency = p["desloca"], 2
+    peca.inputs["Color1"].default_value = _tom(cor, 1 + p["mancha"])
+    peca.inputs["Color2"].default_value = _tom(cor, 1 - p["mancha"])
+    peca.inputs["Mortar"].default_value = _cor(p["cor_junta"])
+    peca.inputs["Scale"].default_value = 1.0
+    peca.inputs["Mortar Size"].default_value = p["junta"] * MM / 2  # metade de cada lado
+    peca.inputs["Brick Width"].default_value = p["comprimento"] * MM
+    peca.inputs["Row Height"].default_value = p["largura"] * MM
+    links.new(plano, peca.inputs["Vector"])
+    mistura.inputs["Fac"].default_value = 0.08
+    links.new(peca.outputs["Color"], mistura.inputs["Color1"])
+    # o rejunte é fosco e fundo
+    fosco = nos.new("ShaderNodeMapRange")
+    fosco.inputs["To Min"].default_value = d["rugosidade"]
+    fosco.inputs["To Max"].default_value = 0.85
+    links.new(peca.outputs["Fac"], fosco.inputs["Value"])
+    links.new(fosco.outputs["Result"], bsdf.inputs["Roughness"])
+    relevo = nos.new("ShaderNodeBump")
+    relevo.inputs["Strength"].default_value = 0.3
+    relevo.invert = True
+    links.new(peca.outputs["Fac"], relevo.inputs["Height"])
+    links.new(relevo.outputs["Normal"], bsdf.inputs["Normal"])
+
+
 def _textura(mat, bsdf, d):
     """Textura procedural a partir da cor (a variação continua valendo):
     madeira, porcelanato, tecido ou pintura. Coordenadas do objeto, em metros."""
@@ -221,6 +307,8 @@ def _textura(mat, bsdf, d):
     tipo = d["textura"]
     if tipo == "madeira":
         _madeira(nos, links, coord, bsdf, cor, d.get("tabuas", True))
+    elif tipo == "placa":
+        _placa(nos, links, coord, bsdf, d, cor)
     elif tipo == "porcelanato":
         placa = nos.new("ShaderNodeTexBrick")  # placas 60×60, rejunte fino
         placa.offset = 0.0

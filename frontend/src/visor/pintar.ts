@@ -59,6 +59,7 @@ export function papel(objeto: string, material: string, ctx: Contexto, extras: E
     nome = nome.slice(0, -fim.length);
   }
   if (nome === "piso" || nome === "teto") return { tipo: nome };
+  if (nome === "forro") return { tipo: "teto" }; // com forro, é ele o teto que se vê
   if (/^rodape-\d+$/.test(nome)) return { tipo: "rodape" };
   // a parede do pavimento é uma peça só entre dois cômodos: pintar um lado pintaria o outro
   if (ctx.pavimento) return null;

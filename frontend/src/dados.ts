@@ -1,3 +1,4 @@
+import type { Catalogo } from "./acabamentos";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, buscar, ErroApi, type Esquemas, ou, type ResultadoEdicao } from "./api/cliente";
 import type { Unidade } from "./unidades";
@@ -102,6 +103,25 @@ export function useCatalogoAberturas() {
     queryKey: ["catalogo", "aberturas"],
     queryFn: () => ou(api.GET("/catalogo/aberturas")),
     staleTime: Infinity,
+  });
+}
+
+/** Pisos, revestimentos e forros que existem: nomes, cores e tamanhos. */
+export function useCatalogoAcabamentos() {
+  return useQuery({
+    queryKey: ["catalogo", "acabamentos"],
+    // o gerador de tipos solta o par [comprimento, largura] em number[]
+    queryFn: async () => (await ou(api.GET("/catalogo/acabamentos"))) as Catalogo,
+    staleTime: Infinity,
+  });
+}
+
+/** Quanto comprar de piso, revestimento e forro no andar. */
+export function useAcabamentos(codigo: string, pavimento: string) {
+  return useQuery({
+    queryKey: [...chaves.projeto(codigo), "acabamentos", pavimento],
+    queryFn: () => ou(api.GET("/projetos/{codigo}/pavimentos/{pavimento}/acabamentos", { params: { path: { codigo, pavimento } } })),
+    placeholderData: (anterior) => anterior,
   });
 }
 

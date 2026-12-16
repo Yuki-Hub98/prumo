@@ -8,6 +8,7 @@ import { proximoId, type Pt } from "../editor/geometria";
 import { lajeComContorno, vigaEntre, type Elemento } from "../estruturas";
 import { PainelPlanta } from "../editor/PainelPlanta";
 import { BarraRascunho, BotoesDesfazer, PainelHistorico, useRascunho } from "./Desfazer";
+import { PainelAcabamentos } from "./PainelAcabamentos";
 import { PainelCores } from "./PainelCores";
 import { PainelEstruturas } from "./PainelEstruturas";
 import { PainelImagens } from "./PainelImagens";
@@ -54,7 +55,7 @@ export function TelaProjeto({
   const unidade = useUnidade();
   const editar = useEditar(codigo);
   const [selecionado, setSelecionado] = useState<string | null>(null);
-  const [aba, setAba] = useState<"movel" | "cores" | "imagens" | "problemas" | "estruturas">("cores");
+  const [aba, setAba] = useState<"movel" | "cores" | "acabamentos" | "imagens" | "problemas" | "estruturas">("cores");
   const [estruturaSel, setEstruturaSel] = useState<string | null>(null);
   /** Desenhando viga/laje pela planta (``laje``: redesenhar o contorno dessa laje). */
   const [tracando, setTracando] = useState<{ tipo: "viga" | "laje"; laje?: string } | null>(null);
@@ -62,7 +63,7 @@ export function TelaProjeto({
   const selecionar = (id: string | null) => {
     setSelecionado(id);
     if (!id) return;
-    if (aba !== "cores" && aba !== "estruturas") setAba("movel"); // pintando: fica em Cores, com a linha do móvel marcada
+    if (aba !== "cores" && aba !== "acabamentos" && aba !== "estruturas") setAba("movel"); // pintando: fica em Cores, com a linha do móvel marcada
     const m = geometria.data?.moveis.find((x) => x.id === id);
     if (m) setComodo(m.comodo);
   };
@@ -96,6 +97,7 @@ export function TelaProjeto({
   const [rascunho, setRascunho] = useState<Cores | null>(null);
   const aoRascunho = useCallback((c: Cores | null) => setRascunho(c), []);
   const variacoesComodo = useVariacoes(codigo, comodo).data;
+  const coresAtivas = comodo ? variacoesComodo?.[ativa[comodo] ?? "base"]?.cores : undefined;
 
   // editor de planta
   const [modo, setModo] = useState<"moveis" | "planta">(modoInicial);
@@ -419,6 +421,7 @@ export function TelaProjeto({
                 abas={[
                   { id: "movel", titulo: "Móvel" },
                   { id: "cores", titulo: "Cores" },
+                  { id: "acabamentos", titulo: "Pisos" },
                   { id: "imagens", titulo: "Imagens" },
                   { id: "estruturas", titulo: "Estruturas" },
                   { id: "problemas", titulo: "Problemas", marca: problemas.length, tom: piorGravidade(problemas) },
@@ -464,6 +467,20 @@ export function TelaProjeto({
                     />
                   ) : (
                     <p className="p-3 text-sm text-tinta-suave">Clique num cômodo para pintar paredes, piso e móveis.</p>
+                  ))}
+                {aba === "acabamentos" &&
+                  (comodo && geometria.data ? (
+                    <PainelAcabamentos
+                      key={comodo}
+                      codigo={codigo}
+                      pavimento={pavimento}
+                      comodo={comodo}
+                      geometria={geometria.data}
+                      unidade={unidade}
+                      pintados={{ piso: !!coresAtivas?.piso, teto: !!coresAtivas?.teto }}
+                    />
+                  ) : (
+                    <p className="p-3 text-sm text-tinta-suave">Clique num cômodo para escolher piso, cerâmica e forro.</p>
                   ))}
                 {aba === "cores" && (
                   <PainelTinta

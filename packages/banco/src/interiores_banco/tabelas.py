@@ -198,6 +198,9 @@ class Comodo(_DoPavimento, Base):
     paredes: Mapped[list[str]] = mapped_column(ARRAY(String(64)))
     piso: Mapped[str | None] = mapped_column(Text)
     teto: Mapped[str | None] = mapped_column(Text)
+    acabamentos: Mapped[dict[str, Any] | None] = mapped_column(
+        comment="piso, paredes revestidas e forro (revestimento_piso, revestimentos, forro)"
+    )
     dados_schema_version: Mapped[int | None] = mapped_column(
         comment="schema de comodos/<id>.json; nulo se o cômodo não tem esse arquivo"
     )

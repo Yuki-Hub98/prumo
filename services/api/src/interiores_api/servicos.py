@@ -43,6 +43,7 @@ from interiores_api.esquemas import (
     PedidoRenderPavimento,
     Preferencias,
     ProjetoCompleto,
+    QuantidadesAcabamento,
     ReferenciaResumo,
     RendersApagados,
     ResultadoEdicao,
@@ -60,6 +61,7 @@ from interiores_banco import versoes as volta
 from interiores_banco.mapear import Conteudo
 from interiores_cad.movel import desenhar_movel
 from interiores_cad.pdf import pdf_em_bytes
+from interiores_core import revestimentos
 from interiores_core import tinta as calculo_tinta
 from interiores_core.carregar import ProjetoCarregado
 from interiores_core.catalogo_aberturas import ABERTURAS_JANELA, FOLHAS_PORTA
@@ -731,6 +733,19 @@ class Servico:
                 for s, litros in zip(r.superficies, r.litros_por_superficie, strict=True)
             ],
             parametros=asdict(r.parametros),
+        )
+
+    def acabamentos(self, codigo: str, pavimento: str) -> QuantidadesAcabamento:
+        carregado, versao = self.carregado(codigo)
+        pav = next((p for p in carregado.projeto.pavimentos if p.id == pavimento), None)
+        if pav is None:
+            raise KeyError(f"pavimento '{pavimento}' não existe")
+        q = revestimentos.quantidades(pav, carregado.regras)
+        return QuantidadesAcabamento(
+            versao=versao,
+            preliminar=bool(carregado.estimadas_pavimento(pavimento)),
+            itens=q.itens,
+            compras=q.compras,
         )
 
     def planejado_arquivo(self, codigo: str, comodo: str, id_: str, formato: str) -> bytes:

@@ -70,3 +70,23 @@ def test_nome_com_igual_nao_vira_formula() -> None:
     c.dados_comodos["quarto"].moveis[0].nome = "=1+1"
     ws = montar_medidas(c, data=DIA)["Todas as medidas"]
     assert {x.data_type for x in ws["D"] if x.value == "=1+1"} == {"s"}
+
+
+def test_aba_de_pisos_so_quando_ha_acabamento(tmp_path: Path) -> None:
+    import json
+    import shutil
+
+    pasta = tmp_path / "casa"
+    shutil.copytree(DADOS, pasta)
+    assert "Pisos e forros" not in montar_medidas(carregar(pasta)).sheetnames
+    arq = pasta / "projeto.json"
+    d = json.loads(arq.read_text(encoding="utf-8"))
+    peca = {"valor": 600, "origem": "projeto"}
+    d["pavimentos"][0]["comodos"][0]["revestimento_piso"] = {
+        "tipo": "porcelanato", "comprimento": peca, "largura": peca,
+    }  # fmt: skip
+    arq.write_text(json.dumps(d), encoding="utf-8")
+    ws = montar_medidas(carregar(pasta))["Pisos e forros"]
+    textos = [str(c.value) for linha in ws.iter_rows() for c in linha if c.value is not None]
+    assert "Porcelanato 60 × 60 cm, acetinado" in textos
+    assert any("estimado" in t for t in textos)
