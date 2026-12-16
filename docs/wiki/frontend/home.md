@@ -10,6 +10,8 @@ dateCreated: 2026-11-18T00:00:00.000Z
 
 # Frontend
 
+> Página técnica. Para aprender a usar a tela, veja o [Manual do usuário](/uso/manual).
+
 **React + Vite + TypeScript**, **Tailwind CSS v4**, **TanStack Query**; tipos gerados do
 OpenAPI da API (`openapi-typescript` + `openapi-fetch`), então a tela nunca diverge da API.
 
@@ -238,6 +240,13 @@ Trocar o **Mostrar até** reenquadra a câmera só nos andares mostrados, e o qu
 não pega mais o clique. Nessa vista as cores são as padrão e o móvel não se arrasta (clique
 ainda seleciona).
 
+### Interagir
+
+Com **Interagir** ligado, o clique aciona a peça em vez de selecionar o móvel: portas, janelas,
+gavetas, geladeira, sofá-cama, chuveiro, torneira, TV e luzes. **Abrir tudo**, **Fechar tudo** e
+**Noite** valem para a cena mostrada. Nada é gravado: ao desligar, tudo volta ao lugar. As ações
+vêm do core, junto da cena (`acoes` em `GET .../cena`).
+
 ### Pintar no 3D
 
 O cômodo da lista fica selecionado, e o painel **Cores** abre ao lado. Na "base", o botão
@@ -368,6 +377,9 @@ No topo, **"Editar planta"** troca a tela para o editor (os móveis ficam apagad
 
 - **Desenhar paredes:** escolha a espessura (e a origem), clique canto a canto; o ponto gruda
   nos cantos existentes e alinha na horizontal/vertical. Botão direito termina a sequência.
+- **Zoom:** a roda aproxima onde está o mouse; arrastar o fundo (ou o botão do meio) desloca;
+  **Ver tudo** volta à planta inteira. Enquanto se desenha, a vista fica parada, com espaço em
+  volta para a próxima parede (`frontend/src/vista.ts`). Vale também em "Móveis e cores".
 - **Cantos:** arraste os quadradinhos dos cantos; as paredes que se encontram no canto vão junto.
 - **Clique para editar:** parede (espessura, dividir, + Porta, + Janela, + Tomada/ponto,
   remover), porta/janela (medidas, para onde abre, dobradiça, tipo), tomada/ponto (altura,

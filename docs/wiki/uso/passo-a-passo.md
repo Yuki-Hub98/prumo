@@ -10,6 +10,9 @@ dateCreated: 2026-11-18T00:00:00.000Z
 
 # Passo a passo de um projeto
 
+> Este é o caminho pelo **terminal**. Para fazer tudo pela tela, veja o
+> [Manual do usuário](/uso/manual).
+
 1. **Medir.** Croqui da planta vista de cima, paredes numeradas, medidas rente ao piso e ao
    teto, duas diagonais (esquadro), pé-direito, portas (largura, altura, lado da
    dobradiça), janelas (peitoril, largura, altura), tomadas e pontos de água com a altura.

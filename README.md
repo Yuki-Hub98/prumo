@@ -139,6 +139,9 @@ A documentação (uso, arquitetura, modelo de dados, desenvolvimento) fica em `d
 e é servida pela Wiki.js; na primeira vez, siga "Como esta wiki funciona" em
 `docs/wiki/home.md`.
 
+**Vai só usar a tela?** Comece pelo [Manual do usuário](docs/wiki/uso/manual.md): do projeto vazio
+à foto do cômodo, com imagens.
+
 Banco e API (o banco é a fonte da verdade; `projetos/` é a exportação dele):
 
 ```bash

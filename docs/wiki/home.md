@@ -17,8 +17,9 @@ lista de corte) e renders 3D.
 
 ## Por onde começar
 
+- [Manual do usuário](/uso/manual): do projeto vazio à foto, só pela tela, com imagens.
 - [Instalação](/uso/instalacao): preparar o ambiente.
-- [Passo a passo de um projeto](/uso/passo-a-passo): do croqui ao render.
+- [Passo a passo pelo terminal](/uso/passo-a-passo): do croqui ao render, com JSON e comandos.
 - [Comandos](/uso/comandos): referência de tudo que dá para rodar.
 - [Arquitetura](/arquitetura/visao-geral): como o sistema é organizado.
 - [Modelo de dados](/arquitetura/modelo-de-dados): o que vai no JSON.
