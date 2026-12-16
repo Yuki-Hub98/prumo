@@ -4938,6 +4938,93 @@
         }
       }
     },
+    "/projetos/{codigo}/exportar/{formato}": {
+      "get": {
+        "tags": [
+          "exportar"
+        ],
+        "summary": "Baixar",
+        "description": "Baixa a casa toda ou um cômodo: ``medidas``, ``pdf``, ``dxf``, ``json`` ou ``tudo``.",
+        "operationId": "baixar_projetos__codigo__exportar__formato__get",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Codigo"
+            }
+          },
+          {
+            "name": "formato",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "medidas",
+                "pdf",
+                "dxf",
+                "json",
+                "tudo"
+              ],
+              "type": "string",
+              "title": "Formato"
+            }
+          },
+          {
+            "name": "comodo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Só este cômodo (sem = a casa toda).",
+              "title": "Comodo"
+            },
+            "description": "Só este cômodo (sem = a casa toda)."
+          },
+          {
+            "name": "unidade",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "mm",
+                "cm",
+                "m"
+              ],
+              "type": "string",
+              "description": "Unidade da planilha de medidas.",
+              "default": "mm",
+              "title": "Unidade"
+            },
+            "description": "Unidade da planilha de medidas."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/saude": {
       "get": {
         "tags": [

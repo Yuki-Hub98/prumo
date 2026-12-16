@@ -12,6 +12,7 @@ import { PainelCores } from "./PainelCores";
 import { PainelEstruturas } from "./PainelEstruturas";
 import { PainelImagens } from "./PainelImagens";
 import { PainelReferencias } from "./PainelReferencias";
+import { Exportar } from "./Exportar";
 import { NovoAndar } from "./NovoAndar";
 import { PainelTinta } from "./PainelTinta";
 import { Tela3D } from "./Tela3D";
@@ -249,7 +250,7 @@ export function TelaProjeto({
             }}
           />
         </div>
-        <div className="ml-4 flex overflow-hidden rounded-md border border-linha-forte text-sm">
+        <div className="ml-4 flex shrink-0 overflow-hidden rounded-md border border-linha-forte text-sm">
           {(["moveis", "planta"] as const).map((m) => (
             <button
               key={m}
@@ -266,7 +267,7 @@ export function TelaProjeto({
             </button>
           ))}
         </div>
-        <div className="flex overflow-hidden rounded-md border border-linha-forte text-sm">
+        <div className="flex shrink-0 overflow-hidden rounded-md border border-linha-forte text-sm">
           {([false, true] as const).map((v) => (
             <button
               key={String(v)}
@@ -281,6 +282,7 @@ export function TelaProjeto({
           ))}
         </div>
         <BotoesDesfazer acoes={acoes} aoHistorico={() => setHistorico((h) => !h)} />
+        <Exportar codigo={codigo} pavimentos={pavimentos} comodo={comodo} unidade={unidade} />
         {editar.isPending && <span className="text-xs text-tinta-suave">Gravando…</span>}
         {editar.error && <span className="text-sm text-erro">{editar.error.message}</span>}
         <span className="ml-auto">
