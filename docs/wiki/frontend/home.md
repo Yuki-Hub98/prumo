@@ -377,6 +377,12 @@ No topo, **"Editar planta"** troca a tela para o editor (os móveis ficam apagad
 
 - **Desenhar paredes:** escolha a espessura (e a origem), clique canto a canto; o ponto gruda
   nos cantos existentes e alinha na horizontal/vertical. Botão direito termina a sequência.
+- **Comprimento digitado:** com o primeiro canto posto, digite o número e Enter: a parede sai para o
+  lado do mouse. "Por dentro" soma meia espessura das paredes de cada ponta (o desenho é pelo
+  eixo); "de meio a meio" usa o número direto (`frontend/src/editor/comprimento.ts`).
+- **Luz no teto:** em um cômodo, **+ Luz no teto** cria um `ponto_luz` sem parede, no meio dele e na
+  altura do pé-direito. Arraste ou digite as distâncias. Quando o pé-direito muda, o `core` leva
+  junto as luzes que estavam no teto; a pendente, mais baixa, fica.
 - **Zoom:** a roda aproxima onde está o mouse; arrastar o fundo (ou o botão do meio) desloca;
   **Ver tudo** volta à planta inteira. Enquanto se desenha, a vista fica parada, com espaço em
   volta para a próxima parede (`frontend/src/vista.ts`). Vale também em "Móveis e cores".
