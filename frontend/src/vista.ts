@@ -19,3 +19,10 @@ export function comEspaco(v: Vista, [mw, mh]: [number, number] = ESPACO_DESENHO)
   const [nw, nh] = [Math.max(w, mw), Math.max(h, mh)];
   return [x - (nw - w) / 2, y - (nh - h) / 2, nw, nh];
 }
+
+/** A vista aberta o bastante para mostrar ``p`` com ``folga`` (mm) em volta. */
+export function incluir(v: Vista, p: [number, number], folga = 1500): Vista {
+  const [x, y, w, h] = v;
+  const [x0, y0] = [Math.min(x, p[0] - folga), Math.min(y, p[1] - folga)];
+  return [x0, y0, Math.max(x + w, p[0] + folga) - x0, Math.max(y + h, p[1] + folga) - y0];
+}

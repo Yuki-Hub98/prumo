@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { comEspaco, type Vista, zoom } from "./vista";
+import { comEspaco, type Vista, zoom, incluir } from "./vista";
 
 describe("enquadramento da planta", () => {
   it("zoom deixa o ponto do mouse parado", () => {
@@ -20,5 +20,12 @@ describe("enquadramento da planta", () => {
   it("desenhar: abre espaço em volta do centro, e não encolhe planta grande", () => {
     expect(comEspaco([0, 0, 1000, 1000])).toEqual([-4000, -3000, 9000, 7000]);
     expect(comEspaco([0, 0, 20000, 15000])).toEqual([0, 0, 20000, 15000]);
+  });
+});
+
+describe("incluir", () => {
+  it("abre só o lado que falta; com o ponto já folgado, não mexe", () => {
+    expect(incluir([0, 0, 9000, 7000], [4000, 6500])).toEqual([0, 0, 9000, 8000]);
+    expect(incluir([0, 0, 9000, 7000], [4000, 3000])).toEqual([0, 0, 9000, 7000]);
   });
 });
