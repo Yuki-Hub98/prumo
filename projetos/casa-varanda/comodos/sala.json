@@ -513,6 +513,192 @@
           }
         ]
       }
+    },
+    {
+      "id": "tacas-vinho-1",
+      "tipo": "taca",
+      "modelo": "jogo_vinho",
+      "nome": "Taças e copos",
+      "centro": [
+        5775,
+        6549
+      ],
+      "rotacao": 180,
+      "largura": {
+        "valor": 380,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (taças e copos 4 taças de vinho em fila)"
+      },
+      "profundidade": {
+        "valor": 85,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (taças e copos 4 taças de vinho em fila)"
+      },
+      "altura": {
+        "valor": 220,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (taças e copos 4 taças de vinho em fila)"
+      },
+      "elevacao": {
+        "valor": 2077,
+        "origem": "estimada",
+        "obs": "estimada: apoiado em 'Nichos iluminados' (nicho 1)"
+      }
+    },
+    {
+      "id": "tacas-vinho-2",
+      "tipo": "taca",
+      "modelo": "jogo_vinho",
+      "nome": "Taças e copos",
+      "centro": [
+        5775,
+        6549
+      ],
+      "rotacao": 180,
+      "largura": {
+        "valor": 380,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (taças e copos 4 taças de vinho em fila)"
+      },
+      "profundidade": {
+        "valor": 85,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (taças e copos 4 taças de vinho em fila)"
+      },
+      "altura": {
+        "valor": 220,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (taças e copos 4 taças de vinho em fila)"
+      },
+      "elevacao": {
+        "valor": 1107,
+        "origem": "estimada",
+        "obs": "estimada: apoiado em 'Nichos iluminados' (nicho 3)"
+      }
+    },
+    {
+      "id": "taca-espumante-1",
+      "tipo": "taca",
+      "modelo": "espumante",
+      "nome": "Taças e copos",
+      "centro": [
+        5655,
+        6549
+      ],
+      "rotacao": 180,
+      "largura": {
+        "valor": 65,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (taças e copos Taça de espumante (1))"
+      },
+      "profundidade": {
+        "valor": 65,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (taças e copos Taça de espumante (1))"
+      },
+      "altura": {
+        "valor": 240,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (taças e copos Taça de espumante (1))"
+      },
+      "elevacao": {
+        "valor": 1592,
+        "origem": "estimada",
+        "obs": "estimada: apoiado em 'Nichos iluminados' (nicho 2)"
+      }
+    },
+    {
+      "id": "taca-espumante-2",
+      "tipo": "taca",
+      "modelo": "espumante",
+      "nome": "Taças e copos",
+      "centro": [
+        5735,
+        6549
+      ],
+      "rotacao": 180,
+      "largura": {
+        "valor": 65,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (taças e copos Taça de espumante (1))"
+      },
+      "profundidade": {
+        "valor": 65,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (taças e copos Taça de espumante (1))"
+      },
+      "altura": {
+        "valor": 240,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (taças e copos Taça de espumante (1))"
+      },
+      "elevacao": {
+        "valor": 1592,
+        "origem": "estimada",
+        "obs": "estimada: apoiado em 'Nichos iluminados' (nicho 2)"
+      }
+    },
+    {
+      "id": "taca-espumante-3",
+      "tipo": "taca",
+      "modelo": "espumante",
+      "nome": "Taças e copos",
+      "centro": [
+        5815,
+        6549
+      ],
+      "rotacao": 180,
+      "largura": {
+        "valor": 65,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (taças e copos Taça de espumante (1))"
+      },
+      "profundidade": {
+        "valor": 65,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (taças e copos Taça de espumante (1))"
+      },
+      "altura": {
+        "valor": 240,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (taças e copos Taça de espumante (1))"
+      },
+      "elevacao": {
+        "valor": 1592,
+        "origem": "estimada",
+        "obs": "estimada: apoiado em 'Nichos iluminados' (nicho 2)"
+      }
+    },
+    {
+      "id": "taca-espumante-4",
+      "tipo": "taca",
+      "modelo": "espumante",
+      "nome": "Taças e copos",
+      "centro": [
+        5895,
+        6549
+      ],
+      "rotacao": 180,
+      "largura": {
+        "valor": 65,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (taças e copos Taça de espumante (1))"
+      },
+      "profundidade": {
+        "valor": 65,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (taças e copos Taça de espumante (1))"
+      },
+      "altura": {
+        "valor": 240,
+        "origem": "estimada",
+        "obs": "estimada: padrão do catálogo (taças e copos Taça de espumante (1))"
+      },
+      "elevacao": {
+        "valor": 1592,
+        "origem": "estimada",
+        "obs": "estimada: apoiado em 'Nichos iluminados' (nicho 2)"
+      }
     }
   ]
 }

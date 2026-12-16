@@ -19,6 +19,7 @@ import {
 import { btn } from "../estilo";
 import { corDaOrigem, desenho, visiveis } from "../cotas";
 import { fechaContorno, grudarNoEixo } from "../estruturas";
+import { comEspaco, type Vista, zoom } from "../vista";
 
 /** Aba Estruturas aberta: pilar e viga clicáveis, laje contornada, pilar arrastável. */
 export type ModoEstrutura = {
@@ -191,7 +192,33 @@ export function Planta({
   const margem = mostrarCotas ? 1300 : 600; // as cotas gerais ficam por fora
   const [x0, y0] = lim[0];
   const [x1, y1] = lim[1];
-  const viewBox = `${x0 - margem} ${-y1 - margem} ${x1 - x0 + 2 * margem} ${y1 - y0 + 2 * margem}`;
+  const inteira: Vista = [x0 - margem, -y1 - margem, x1 - x0 + 2 * margem, y1 - y0 + 2 * margem];
+  // ``null``: a planta inteira, acompanhando o que muda; roda e arrastar o fundo mexem nela
+  const [vista, setVista] = useState<Vista | null>(null);
+  const [vx, vy, vw, vh] = vista ?? inteira;
+  const inteiraRef = useRef(inteira);
+  inteiraRef.current = inteira;
+  // desenhando paredes a vista fica parada, com espaço em volta: reenquadrar a cada parede
+  // deixava a próxima fora da tela
+  useEffect(() => setVista(desenhando ? comEspaco(inteiraRef.current) : null), [desenhando, geometria.id]);
+  // roda = zoom no ponto do mouse (ouvinte próprio: o do React não deixa segurar a rolagem)
+  useEffect(() => {
+    const s = svg.current;
+    if (!s) return;
+    const aoRodar = (ev: WheelEvent) => {
+      ev.preventDefault();
+      const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(s.getScreenCTM()!.inverse());
+      setVista((v) => zoom(v ?? inteiraRef.current, [p.x, p.y], ev.deltaY > 0 ? 1.15 : 1 / 1.15));
+    };
+    s.addEventListener("wheel", aoRodar, { passive: false });
+    return () => s.removeEventListener("wheel", aoRodar);
+  }, []);
+  // arrastar o fundo (ou o botão do meio, em qualquer lugar) desloca a planta
+  const [deslocando, setDeslocando] = useState<{ tela: Pt; v: Vista; escala: number; solto: boolean } | null>(null);
+  const comecarDeslocar = (e: React.PointerEvent) => {
+    svg.current!.setPointerCapture(e.pointerId);
+    setDeslocando({ tela: [e.clientX, e.clientY], v: [vx, vy, vw, vh], escala: svg.current!.getScreenCTM()!.a, solto: false });
+  };
 
   /** Ponto do mouse em mm no sistema do pavimento. */
   function emMm(ev: React.PointerEvent): Pt {
@@ -498,11 +525,25 @@ export function Planta({
   const posBalao = alinhar && !canto ? naTela(alinhar.onde) : null;
   return (
     <div ref={wrapper} className="relative h-full w-full">
+    {vista && !desenhando && (
+      <button
+        className="absolute bottom-3 right-3 z-10 rounded-md border border-linha-forte bg-superficie px-2 py-0.5 text-sm shadow-sm"
+        onClick={() => setVista(null)}
+      >
+        Ver tudo
+      </button>
+    )}
     <svg
       ref={svg}
-      viewBox={viewBox}
-      className="h-full w-full touch-none select-none bg-papel"
+      viewBox={[vx, vy, vw, vh].join(" ")}
+      className={`h-full w-full touch-none select-none bg-papel ${deslocando?.solto ? "cursor-grabbing" : ""}`}
       onPointerDownCapture={(e) => {
+        if (e.button === 1) {
+          e.preventDefault();
+          e.stopPropagation();
+          comecarDeslocar(e);
+          return;
+        }
         // traçando viga/laje: o clique é do desenho, não do que estiver embaixo
         if (!tracar) return;
         e.stopPropagation();
@@ -527,6 +568,7 @@ export function Planta({
           return;
         }
         if (e.target === svg.current) {
+          if (e.button === 0) comecarDeslocar(e);
           setCantoSel(null);
           setAlinhar(null);
           origem.current = null;
@@ -550,6 +592,14 @@ export function Planta({
         }
       }}
       onPointerMove={(e) => {
+        if (deslocando) {
+          const [dx, dy] = [e.clientX - deslocando.tela[0], e.clientY - deslocando.tela[1]];
+          if (!deslocando.solto && Math.hypot(dx, dy) < FOLGA_PX) return;
+          if (!deslocando.solto) setDeslocando({ ...deslocando, solto: true });
+          const [x, y, w, h] = deslocando.v;
+          setVista([x - dx / deslocando.escala, y - dy / deslocando.escala, w, h]);
+          return;
+        }
         if (tracar) {
           setCursor(pontoTracado(e));
           return;
@@ -575,7 +625,12 @@ export function Planta({
         const [x, y] = emMm(e);
         setArrasto({ ...arrasto, solto, d: [arredonda(x - arrasto.ini[0]), arredonda(y - arrasto.ini[1])] });
       }}
+      onPointerCancel={() => setDeslocando(null)}
       onPointerUp={() => {
+        if (deslocando) {
+          setDeslocando(null);
+          return;
+        }
         if (canto) {
           if (timerTeclado.current !== null) return; // é do teclado: grava quando parar
           moverCanto(canto.de, canto.para);
@@ -597,10 +652,10 @@ export function Planta({
     >
       {/* malha do papel: 10 cm, mais forte a cada 1 m */}
       <rect
-        x={x0 - margem * 4}
-        y={-y1 - margem * 4}
-        width={x1 - x0 + margem * 8}
-        height={y1 - y0 + margem * 8}
+        x={vx - vw * 2}
+        y={vy - vh * 2}
+        width={vw * 5}
+        height={vh * 5}
         fill="url(#malha)"
         pointerEvents="none"
       />
