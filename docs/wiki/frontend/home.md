@@ -247,6 +247,18 @@ gavetas, geladeira, sofá-cama, chuveiro, torneira, TV e luzes. **Abrir tudo**, 
 **Noite** valem para a cena mostrada. Nada é gravado: ao desligar, tudo volta ao lugar. As ações
 vêm do core, junto da cena (`acoes` em `GET .../cena`).
 
+### Imersão
+
+**Imersão** põe a câmera dentro do cômodo (`visor/Imersao.tsx`), com teto e sem corte de parede. Por
+onde dá para andar sai da própria cena (`visor/andar.ts`): um mapa do piso com quadradinhos de 5 cm,
+ocupado a menos de 18 cm de parede ou móvel; o caminho do clique desvia deles. No 3D de um cômodo
+entram também os vizinhos do pavimento (`visor/vizinhos.ts`), sem as cores do painel. Nada é gravado.
+
+### Exportar
+
+**Exportar** (`componentes/Exportar.tsx`) baixa a casa toda ou um cômodo por
+`GET .../exportar/{formato}`. Na API, um módulo só dele (`interiores_api/exportar.py`).
+
 ### Pintar no 3D
 
 O cômodo da lista fica selecionado, e o painel **Cores** abre ao lado. Na "base", o botão

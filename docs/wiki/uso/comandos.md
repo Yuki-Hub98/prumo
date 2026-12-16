@@ -238,6 +238,15 @@ Junta a imagem pronta de cada variação (final ou, sem ela, o rascunho) numa gr
 de cada uma: `out/casa/terreo/quarto/_comparacao/comparacao-<vista>.png`. Precisa de pelo menos
 duas variações renderizadas (`make render P=casa C=quarto V=todas`).
 
+### Planilha de medidas
+
+```bash
+make medidas P=casa U=cm                         # planilha com todas as medidas, uma aba por cômodo
+make medidas P=casa C=quarto                     # só o quarto
+```
+
+Planilha `out/casa/medidas.xlsx` (ou na pasta do cômodo). Pela tela, é o botão **Exportar**.
+
 ### Tinta
 
 ```bash
