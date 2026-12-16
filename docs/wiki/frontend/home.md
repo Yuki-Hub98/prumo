@@ -226,7 +226,7 @@ medida, parede, porta ou planejado aparecem no 3D e na planta juntos, sem pedir 
 para girar, roda para zoom, botão direito para mover; editar não tira a câmera do lugar.
 Vistas prontas: **De cima** (sem teto, como maquete), **Perspectiva**, **Frente**, **Fundo**,
 **Esquerda** e **Direita** — nas de lado a parede do lado da câmera é **cortada** para ver o
-cômodo por dentro. A caixa **teto** mostra o teto e a luminária. No 3D vão as cores lisas; as
+cômodo por dentro. A caixa **teto** mostra o teto e a luminária; em **De cima**, também o forro rebaixado. No 3D vão as cores lisas; as
 fotos realistas (texturas, luz) são do Blender, na aba **Imagens**.
 
 Na lista, **Pavimento inteiro** mostra o andar todo (todos os cômodos, sem teto), também ao

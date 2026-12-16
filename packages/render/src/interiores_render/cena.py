@@ -71,7 +71,7 @@ from interiores_render.interacao import (
     tomba,
 )
 
-VERSAO_CENA = 36
+VERSAO_CENA = 37
 GUARDA_CORPO = 40
 """Largura do corrimão do guarda-corpo (mm)."""
 CORRIMAO = 50
@@ -1025,6 +1025,9 @@ class _Cena:
         mat = self.material("porta", CORES_PADRAO["porta"], rugosidade=0.5)
         d0, larg, alt = porta.distancia_inicio.valor, porta.largura.valor, float(porta.altura.valor)
         fundo, e = parede.espessura.valor + 20, 40.0
+        # vão até o teto: a travessa encostada nele dividia o plano com o topo de um forro
+        # (listras na vista de cima)
+        alt = min(alt, self.pe - 2)
         # dentro do vão: invadir a parede/verga deixa faces no mesmo plano (saem pretas)
         for lado, x in (("e", d0 + e / 2), ("d", d0 + larg - e / 2)):
             self._no_vao(
@@ -1065,8 +1068,9 @@ class _Cena:
                                oculto)  # fmt: skip
 
     def chuveiros(self) -> None:
-        """Chuveiro em cada box: no ponto de água alto da parede dele ou, sem ponto, no meio
-        das costas do box. Braço, crivo e registro; no visor, a água liga e desliga."""
+        """Chuveiro em cada box: no ponto de água alto da parede dele (a das costas ou uma das
+        laterais) ou, sem ponto, no meio das costas do box. Braço, crivo e registro; no visor, a
+        água liga e desliga."""
         metal = self.material("metal", CORES_PADRAO["metal"], rugosidade=0.3, metal=True)
         for m in self.moveis:
             item = catalogo.item_do_tipo(m.tipo)
@@ -1081,11 +1085,21 @@ class _Cena:
             )  # fmt: skip
             z = float(ponto.altura.valor) if ponto else 2100.0
             z = min(z, self.pe - 60)
-            frente = geometria.frente_movel(m)
-            fx, fy = geometria.girar_movel(m, 0, -m.profundidade.valor / 2)
-            if ponto:  # a saída fica na face da parede, na direção do ponto
-                dx, dy = ponto.posicao[0] - fx, ponto.posicao[1] - fy
-                ao_longo = dx * -frente[1] + dy * frente[0]
+            # lados do box com parede: meio do lado e o sentido para dentro
+            f = geometria.frente_movel(m)
+            mx, my = m.largura.valor / 2, m.profundidade.valor / 2
+            lados = [
+                (geometria.girar_movel(m, 0, -my), f),
+                (geometria.girar_movel(m, -mx, 0), (f[1], -f[0])),
+                (geometria.girar_movel(m, mx, 0), (-f[1], f[0])),
+            ]
+            (fx, fy), frente = lados[0]
+            if ponto:  # a saída fica na face da parede mais perto, na direção do ponto
+                px, py = ponto.posicao
+                (fx, fy), frente = min(
+                    lados, key=lambda s: abs((px - s[0][0]) * s[1][0] + (py - s[0][1]) * s[1][1])
+                )
+                ao_longo = (px - fx) * -frente[1] + (py - fy) * frente[0]
                 fx, fy = fx - frente[1] * ao_longo, fy + frente[0] * ao_longo
             saida = 330.0
             bx, by = fx + frente[0] * saida, fy + frente[1] * saida
@@ -1388,7 +1402,11 @@ class _Cena:
             for a in acoes:
                 nova = a.levar(raiz + a.id, ponto, vetor)
                 self.acoes.append(replace(nova, extras={"movel": m.id}).json())
+            # forro rebaixado: some com o teto na vista de cima, senão tampa o que está embaixo
+            rebaixado = m.tipo == "forro_spots"
             for peca in pecas:
+                if rebaixado:
+                    peca = replace(peca, extras={**peca.extras, "rebaixado": "1"})
                 if "acao" in peca.extras:
                     peca = replace(peca, extras={**peca.extras, "acao": raiz + peca.extras["acao"]})
                 if peca.malha is not None:
@@ -1412,6 +1430,7 @@ class _Cena:
                     float(m.rotacao),
                     self.material_da_parte(m, parte, peca.material),
                     peca.chanfro,
+                    self._oculto_teto if rebaixado else None,
                     extras={"movel": m.id, "parte": parte, **peca.extras},
                 )
 
