@@ -29,6 +29,8 @@ class Config:
     """Sem valor, usa ``INTERIORES_BANCO_URL`` / ``POSTGRES_*``."""
     redis_host: str = "localhost"
     redis_porta: int = 6379
+    cookie_seguro: bool = False
+    """``API_COOKIE_SEGURO=1``: a sessão só viaja por https. Ligue no deploy."""
     ia_chave: str | None = field(default=None, repr=False)
     """``ANTHROPIC_API_KEY``: liga a análise de foto por IA (serviço externo, custa por foto)."""
     ia_modelo: str = "claude-opus-5-5"
@@ -50,6 +52,7 @@ class Config:
             banco_url=env.get("INTERIORES_BANCO_URL"),
             redis_host=env.get("REDIS_HOST", "localhost"),
             redis_porta=int(env.get("REDIS_PORT", "6379")),
+            cookie_seguro=env.get("API_COOKIE_SEGURO", "0") in ("1", "true", "sim"),
             ia_chave=env.get("ANTHROPIC_API_KEY") or None,
             ia_modelo=env.get("INTERIORES_IA_MODELO", "claude-opus-5-5"),
         )

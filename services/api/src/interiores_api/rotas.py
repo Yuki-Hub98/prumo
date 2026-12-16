@@ -6,7 +6,6 @@ gravou antes, a resposta é 409 e a tela recarrega em vez de atropelar.
 
 from __future__ import annotations
 
-from collections.abc import Iterator
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Request, status
@@ -56,8 +55,8 @@ from interiores_api.esquemas import (
     Versoes,
     Vista,
 )
+from interiores_api.permissoes import QuemLogado
 from interiores_api.servicos import Servico
-from interiores_banco.conexao import sessao as abrir_sessao
 from interiores_core import catalogo, catalogo_aberturas, edicao, revestimentos
 from interiores_core import edicao_moveis as em
 from interiores_core.modelo import Parede, Variacao
@@ -65,10 +64,8 @@ from interiores_core.tela import PavimentoTela, PlanejadoTela
 from interiores_core.validacao import Problema
 
 
-def servico(request: Request) -> Iterator[Servico]:
-    """Uma transação por pedido: commit se deu certo, rollback se deu erro."""
-    with abrir_sessao(request.app.state.engine) as s:
-        yield Servico(s, request.app.state.config, request.app.state.fila)
+def servico(request: Request, quem: QuemLogado) -> Servico:
+    return Servico(quem.sessao, request.app.state.config, quem, request.app.state.fila)
 
 
 Svc = Annotated[Servico, Depends(servico)]
@@ -484,6 +481,7 @@ def adicionar_comodo(
     svc: Svc, codigo: str, pavimento: str, versao: Versao, pedido: NovoComodo
 ) -> ResultadoEdicao:
     """O cômodo é posto no lado certo de cada parede pela geometria."""
+    svc.exigir_acabamentos(pedido.comodo.model_dump(exclude_none=True))
     return svc.editar(
         codigo, versao, "adicionar_comodo",
         lambda p: edicao.adicionar_comodo(p, pavimento, pedido.comodo, pedido.ajustar_lados),
@@ -494,6 +492,7 @@ def adicionar_comodo(
 def alterar_comodo(
     svc: Svc, codigo: str, pavimento: str, id_: str, versao: Versao, pedido: AlterarComodo
 ) -> ResultadoEdicao:
+    svc.exigir_acabamentos(pedido.campos)
     return svc.editar(
         codigo, versao, "alterar_comodo",
         lambda p: edicao.alterar_comodo(p, pavimento, id_, pedido.campos, pedido.ajustar_lados),
@@ -595,6 +594,8 @@ def alterar_movel(
     svc: Svc, codigo: str, comodo: str, id_: str, versao: Versao, campos: Campos
 ) -> ResultadoEdicao:
     """Medidas (com origem), nome, modelo, portas, polegadas."""
+    if campos.keys() & {"construcao", "bancada"}:
+        svc.quem.exigir("planejados")
     return svc.editar_moveis(
         codigo, versao, comodo, "alterar_movel",
         lambda p, d, r: em.alterar_movel(p, comodo, d, id_, campos, r),

@@ -718,6 +718,50 @@ def cmd_banco_atualizar() -> None:
     print("banco atualizado")
 
 
+conta_app = typer.Typer(help="Contas: criar o admin e listar (o resto é na tela, em Contas).")
+app.add_typer(conta_app, name="conta")
+
+
+@conta_app.command("admin")
+def cmd_conta_admin(
+    login: Annotated[str, typer.Argument(help="Login do admin. Ex.: yago")],
+    nome: Annotated[str, typer.Option("--nome", help="Nome que aparece na tela.")] = "",
+) -> None:
+    """Cria o admin (pede a senha). Ele fica com os projetos que ainda não têm dono.
+
+    Se a conta já existir, troca a senha dela e a torna admin: serve para quem perdeu o acesso.
+    """
+    from interiores_banco import contas
+    from interiores_banco.conexao import sessao
+    from interiores_core.contas import conferir_login, conferir_senha
+
+    try:
+        login = conferir_login(login)
+        senha = typer.prompt("Senha (pelo menos 8 caracteres)", hide_input=True)
+        conferir_senha(senha, login)
+        if typer.prompt("Repita a senha", hide_input=True) != senha:
+            raise ValueError("as senhas não são iguais")
+        with sessao(_engine()) as s:
+            u = contas.criar_admin(s, login, senha, nome)
+            projetos = contas.projetos_por_dono(s).get(u.id, 0)
+    except ValueError as e:
+        print(f"erro: {e}")
+        raise typer.Exit(2) from e
+    print(f"admin '{login}' pronto, dono de {projetos} projeto(s)")
+
+
+@conta_app.command("listar")
+def cmd_conta_listar() -> None:
+    """Login, nível, plano e se está ativa."""
+    from interiores_banco import contas
+
+    def listar(s: Any) -> None:
+        for u in contas.listar(s):
+            print(f"{u.login:<20} {u.nivel:<7} {u.plano:<10} {'' if u.ativo else 'desativada'}")
+
+    _com_banco(listar)
+
+
 @app.command("importar")
 def cmd_importar(
     projeto: Annotated[str, typer.Argument(help="Nome da pasta em projetos/.")],
@@ -728,7 +772,7 @@ def cmd_importar(
 ) -> None:
     """Traz para o banco o que foi editado direto nos arquivos de projetos/ (e as fotos
     postas em referencias/<cômodo>/)."""
-    from interiores_banco import arquivos, referencias
+    from interiores_banco import arquivos, contas, referencias
     from interiores_banco.conexao import sessao
     from interiores_relatorios.foto import paleta, tipo_da_foto
 
@@ -739,6 +783,7 @@ def cmd_importar(
     try:
         with sessao(_engine()) as s:
             r = arquivos.importar(s, projetos / projeto, forcar)
+            contas.adotar_sem_dono(s)  # projeto novo fica com o primeiro admin
             fotos = referencias.importar_pasta(s, r.codigo, projetos / projeto, ler_foto)
     except arquivos.ConflitoDeSincronizacaoError as e:
         print(f"erro: {e}")
