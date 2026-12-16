@@ -276,6 +276,32 @@ Para testar outra ideia, escreva um nome em **Duplicar como…** e clique em **C
 Mais abaixo, **Tinta do pavimento** diz quantos litros e latas comprar, e **Baixar planilha** leva a
 lista para a loja.
 
+### Piso, cerâmica e forro
+
+Clique no cômodo e abra a aba **Pisos**. O que você escolhe aqui vale para o projeto (entra no
+rascunho, com **Desfazer**) e aparece no 3D, na imersão, na foto e nos desenhos.
+
+![Banheiro com piso em diagonal e pastilha, na aba Pisos](manual/32-pisos.png)
+
+- **Piso:** o tipo (porcelanato, cerâmica, madeira, laminado, vinílico, cimento queimado...), o
+  tamanho da peça, a cor, o rejunte, o brilho e o jeito de assentar: reto, amarrado ou diagonal.
+- **Paredes:** escolha as paredes e o revestimento. Ele vai até o teto, até 1,50 m, numa faixa de 90 cm
+  a 1,50 m (boa para a cozinha) ou na altura que você digitar em **Outra**. Portas e janelas ficam
+  livres.
+- **Forro:** normal (laje pintada), gesso, lambri de madeira, ripado ou PVC. O gesso pode ser reto,
+  com **tabica** (um vão de sombra junto da parede) ou com **sanca com luz**. **Desce do teto** é quanto
+  ele abaixa; começa como **Chute**, então confirme a medida.
+
+De cima, o forro fica escondido: ligue o botão **Teto** ou entre na **Imersão**.
+
+![Suíte com forro ripado, na imersão](manual/33-forro.png)
+
+No fim da aba, **O que comprar no andar** soma os m² com a sobra para os cortes (10%, ou 15% na
+diagonal) e diz quantas caixas. O "~" quer dizer que o tamanho da caixa é estimado: escreva em **m² por
+caixa** o número do rótulo.
+
+Se você pintou o piso ou o teto na aba **Cores**, aquela cor aparece por cima da escolhida aqui.
+
 ## 11. Ver em 3D e interagir
 
 Clique em **3D**, no topo. Na lista, escolha um cômodo, o **Pavimento inteiro** ou a **Casa toda**.
@@ -355,7 +381,7 @@ clique no que quer:
 
 | Arquivo | O que tem |
 |---|---|
-| **Planilha de medidas** | uma aba por cômodo, com paredes, portas, pontos e móveis; a lista de todas as medidas; e a aba **Falta medir**, para imprimir e levar com a trena |
+| **Planilha de medidas** | uma aba por cômodo, com paredes, portas, pontos e móveis; a lista de todas as medidas; o que comprar de **pisos e forros**; e a aba **Falta medir**, para imprimir e levar com a trena |
 | **Desenhos com cotas** | plantas, cortes, vista de cada parede e móveis planejados, num PDF só |
 | **Desenhos para CAD** | os mesmos desenhos em DXF |
 | **Projeto em um arquivo** | tudo em JSON, para outro programa ler |
@@ -372,6 +398,7 @@ sai com o aviso **PRELIMINAR — NÃO USAR PARA OBRA**.
 - **Digitar um comprimento novo para uma parede já pronta.** Acerte o canto com as setas, ou apague
   a parede e desenhe de novo.
 - **Ralo e esgoto no piso.** Esses pontos, pela tela, ficam presos a uma parede.
+- **Assentar em espinha de peixe**, ou pôr duas cerâmicas diferentes na mesma parede.
 - **Espelhar** um cômodo ou um conjunto de móveis.
 - **Mudar os limites das conferências**, como a passagem mínima de 70 cm.
 - **Criar uma peça com desenho totalmente novo**, fora do catálogo, do "Criar do zero" e do planejado.

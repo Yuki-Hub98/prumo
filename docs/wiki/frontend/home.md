@@ -62,8 +62,8 @@ Mudou alguma rota ou esquema da API? `make frontend-tipos` regera `openapi.json`
 No topo da coluna da direita fica o título (**Painel de edição**, ou **Editar planta** no
 editor) e o botão **☰**, que fecha a coluna (sobra uma faixa com o ☰ para reabrir; fica
 lembrado no navegador). Em "Móveis e cores" a coluna tem **abas**: **Móvel** (o móvel selecionado e
-adicionar do catálogo; clicar num móvel na planta abre esta aba), **Cores**, **Imagens**,
-**Estruturas** (ver abaixo) e, por último, **Problemas** (com a contagem, e o que falta medir). A **largura é ajustável**: arraste a faixa
+adicionar do catálogo; clicar num móvel na planta abre esta aba), **Cores**, **Pisos**,
+**Imagens**, **Estruturas** (ver abaixo) e, por último, **Problemas** (com a contagem, e o que falta medir). A **largura é ajustável**: arraste a faixa
 cinza da borda esquerda (ou use ← → com ela em foco; clique duplo volta ao padrão); fica
 lembrada neste navegador. Em "Editar planta" a coluna mostra o editor, sem abas.
 
@@ -189,6 +189,14 @@ e latas). Parede de destaque conta à parte. **Baixar planilha (.xlsx)** traz a 
 pronta mais recente de cada variação, na vista escolhida (marque quais comparar; Esc fecha).
 
 ## Fotos de referência
+
+A aba **Pisos** (`PainelAcabamentos`) escolhe piso, revestimento por parede e forro do cômodo. Os tipos,
+cores e tamanhos vêm de `GET /catalogo/acabamentos`; a escolha vai no `PATCH` do cômodo
+(`revestimento_piso`, `revestimentos`, `forro`) e a lista de compra vem de
+`GET /projetos/{codigo}/pavimentos/{pavimento}/acabamentos`. No 3D, `visor/placa.ts` desenha as peças com
+os mesmos dados que o Blender recebe (`Material3D.placa`). A sobra dos cortes muda na seção
+`[revestimento]` do `regras.toml` (`reto`, `amarrado`, `diagonal`, `forro`, em %), e a altura mínima sob o
+forro em `forro_altura_min` (2300 mm).
 
 Na aba **Imagens**, com um cômodo escolhido, **Subir foto** guarda fotos de referência do
 cômodo (JPEG, PNG ou WebP: um quarto do Pinterest, uma revista). Ficam no projeto (banco e
