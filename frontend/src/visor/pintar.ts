@@ -25,7 +25,7 @@ export type Papel =
     };
 
 /** O que o render grava em cada peça de móvel (extras do glTF). */
-export type Extras = { movel?: unknown; parte?: unknown };
+export type Extras = { movel?: unknown; parte?: unknown; /** Peça de outro cômodo (imersão). */ vizinho?: unknown };
 
 export type Contexto = {
   /** Cômodo pintado. */
@@ -40,6 +40,7 @@ export type Contexto = {
 
 /** O que é este objeto do modelo, para o cômodo do contexto (``null`` = não se pinta). */
 export function papel(objeto: string, material: string, ctx: Contexto, extras: Extras = {}): Papel | null {
+  if (extras.vizinho) return null;
   if (typeof extras.movel === "string") {
     const id = extras.movel;
     if (!(id in ctx.moveis)) return null;

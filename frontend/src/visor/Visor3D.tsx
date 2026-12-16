@@ -1,13 +1,14 @@
 import { opcao } from "../estilo";
 import { Line, OrbitControls } from "@react-three/drei";
-import { Hand, Lightbulb, LightbulbOff, Moon, RotateCw, Sun } from "lucide-react";
+import { Hand, Lightbulb, LightbulbOff, LogOut, Moon, PersonStanding, RotateCw, Sun } from "lucide-react";
 import { Canvas, type ThreeEvent, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Box3, Color, Mesh, MeshStandardMaterial, Plane, Vector3, type Object3D } from "three";
 import type { Cores } from "../api/cliente";
-import { type Acao, alternar, Animador, convite, type Estados, ligada, type Modo, MODO_PARADO, todas } from "./acoes";
+import { type Acao, alternar, Animador, convite, type Estados, ligada, type Modo, MODO_PARADO, sairDaImersao, todas } from "./acoes";
 import { Agua, Luzes } from "./Efeitos";
 import { arestas, ehForro, ehTeto, enquadrar, VISTAS_3D, type Vista3D } from "./enquadrar";
+import { type Andando, type Destino, Imersao, MarcaNoPiso, pontoDaPlanta, SetasDeAndar } from "./Imersao";
 import { type Cena3D, descartar, montarCena } from "./montarCena";
 import { acimaDoMostrado, caixasMostradas, mostrar } from "./mostrados";
 import { type Contexto, corDo, movelDaPeca, papel } from "./pintar";
@@ -86,6 +87,8 @@ type Controles = { target: Vector3; update: () => void; enabled: boolean };
 /** Passo do arrastar no 3D (m): 1 cm, como na planta. */
 const PASSO_3D = 0.01;
 const PISO = new Plane(new Vector3(0, 1, 0), 0);
+/** Imersão: clique até esta altura é no piso (ou no tapete) e anda até lá (m). */
+const RENTE_AO_PISO = 0.12;
 
 /** Malhas de um móvel (para mover juntas). */
 function pecasDo(scene: Object3D, id: string): Object3D[] {
@@ -110,10 +113,18 @@ function Modelo({
   andares,
   ate,
   interagir,
+  imersao,
   estados,
   aoAcionar,
   aoApontar,
+  aoPiso,
+  aoAndar,
 }: {
+  /** Dentro do cômodo: a câmera é da :func:`Imersao`, com teto e sem corte de parede. */
+  imersao: boolean;
+  /** Imersão: mouse em cima do piso (``null``: saiu) e clique nele. */
+  aoPiso: (p: Vector3 | null) => void;
+  aoAndar: (p: Vector3) => void;
   /** Modo interagir: o clique aciona a peça em vez de selecionar o móvel. */
   interagir: boolean;
   estados: Estados;
@@ -176,16 +187,17 @@ function Modelo({
       if (acimaDoMostrado(o, andares, ate)) mostrar(o, false);
       // no modo interagir as lâmpadas aparecem mesmo sem o teto: é nelas que se clica
       else if (ehTeto(o.name, o.userData))
-        mostrar(o, teto || (ehForro(o.userData) && vista !== "cima") || (topo >= 0 && i < topo) || (interagir && !!o.userData.acao));
+        mostrar(o, teto || imersao || (ehForro(o.userData) && vista !== "cima") || (topo >= 0 && i < topo) || (interagir && !!o.userData.acao));
       else if (o.userData.pavimento) mostrar(o, true);
     });
-  }, [scene, teto, ate, andares, interagir, vista]);
+  }, [scene, teto, ate, andares, interagir, imersao, vista]);
 
   // a câmera só volta para a vista pronta quando ela muda (ou outro cômodo): editar o projeto
   // não pode tirar a câmera de onde a pessoa girou
   const caixas = useRef({ todo, piso });
   caixas.current = { todo, piso };
   useEffect(() => {
+    if (imersao) return;
     const e = enquadrar(vista, caixas.current.todo, caixas.current.piso);
     camera.position.set(...e.posicao);
     camera.lookAt(...e.alvo);
@@ -193,11 +205,11 @@ function Modelo({
       controles.target.set(...e.alvo);
       controles.update();
     }
-  }, [vista, chave, ate, camera, controles]); // trocar o "mostrar até" reenquadra
+  }, [vista, chave, ate, camera, controles, imersao]); // trocar o "mostrar até" reenquadra
   useEffect(() => {
     const e = enquadrar(vista, todo, piso);
-    gl.clippingPlanes = e.corte ? [new Plane(new Vector3(...e.corte.normal), e.corte.constante)] : [];
-  }, [vista, todo, piso, gl]);
+    gl.clippingPlanes = e.corte && !imersao ? [new Plane(new Vector3(...e.corte.normal), e.corte.constante)] : [];
+  }, [vista, todo, piso, gl, imersao]);
 
   return (
     <>
@@ -233,6 +245,7 @@ function Modelo({
           e.stopPropagation(); // só a peça da frente: não abre a gaveta atrás da porta
           const a = acaoDe(e.object);
           if (a) aoAcionar(a);
+          else if (imersao && e.point.y < RENTE_AO_PISO) aoAndar(e.point);
           return;
         }
         if (!aoMovel) return;
@@ -258,7 +271,9 @@ function Modelo({
         }
         if (interagir) {
           const x = acaoDe(e.object);
-          gl.domElement.style.cursor = x ? "pointer" : "";
+          const piso = imersao && !x && !e.buttons && e.point.y < RENTE_AO_PISO; // arrastando, olha em volta
+          if (imersao) aoPiso(piso ? e.point.clone() : null);
+          gl.domElement.style.cursor = x || piso ? "pointer" : "";
           aoApontar(x);
           return;
         }
@@ -268,6 +283,7 @@ function Modelo({
       onPointerOut={() => {
         gl.domElement.style.cursor = "";
         if (interagir) aoApontar(null);
+        if (imersao) aoPiso(null);
       }}
     />
     </>
@@ -293,7 +309,12 @@ export default function Visor3D({
   ate = null,
   modo,
   aoModo,
+  comodo = null,
+  comodos = [],
 }: {
+  /** Cômodo da lista: onde a imersão começa. */
+  comodo?: string | null;
+  comodos?: { id: string; nome?: string | null }[];
   /** Interagir, noite e o que está aberto: guardado por quem chama, para não se perder ao
    * trocar de cômodo (o visor é remontado). */
   modo: Modo;
@@ -318,7 +339,16 @@ export default function Visor3D({
 }) {
   const [vista, setVista] = useState<Vista3D>("cima");
   const [teto, setTeto] = useState(false);
-  const { interagir, noite, estados } = modo;
+  const { noite, estados } = modo;
+  const casa = andares.length > 0;
+  const imersao = modo.imersao && !casa; // a casa toda não tem por onde andar entre os andares
+  const interagir = modo.interagir || imersao;
+  const andando = useRef<Andando>(new Set());
+  const [marca, setMarca] = useState<Vector3 | null>(null);
+  const [destino, setDestino] = useState<Destino | null>(null);
+  // "Ir para": vale até trocar o cômodo na lista de cima
+  const [ida, setIda] = useState<{ de: string | null; para: string; vez: number } | null>(null);
+  const inicio = ida && ida.de === comodo ? ida.para : comodo;
   const setEstados = (f: (e: Estados) => Estados) => aoModo((m) => ({ ...m, estados: f(m.estados) }));
   const [sobre, setApontada] = useState<Acao | null>(null);
   const acoes = cena.acoes ?? [];
@@ -335,19 +365,38 @@ export default function Visor3D({
     setApontada(null);
     aoModo(() => ({ ...MODO_PARADO, interagir: !interagir })); // ao sair, tudo como no desenho
   };
+  const trocarImersao = () => {
+    setApontada(null);
+    setMarca(null);
+    setDestino(null);
+    setIda(null);
+    aoModo((m) => (m.imersao ? sairDaImersao(m) : { ...m, imersao: true }));
+  };
+  const convidar = apontada && interagir ? convite(apontada, estados) : null;
+  const porFora = "arraste o fundo para girar · roda para zoom · botão direito para deslocar a vista";
+  const cortada = vista !== "cima" && vista !== "perspectiva" ? " · parede da frente cortada" : "";
+  const dica = imersao
+    ? `${convidar ?? "Clique no piso para andar até lá, e nas portas e luzes para usar"} · arraste para olhar em volta · setas ou W A S D andam · roda aproxima · Esc sai`
+    : interagir
+      ? `${convidar ?? "Clique em portas, gavetas, torneiras, luzes, TV e sofá-cama"} · ${porFora}${cortada}`
+      : `Clique num móvel para selecionar${aoArrastar ? " · arraste o selecionado para mover" : ""} · ${porFora}${cortada}`;
   return (
     <div className="relative h-full w-full bg-visor">
       <div className="absolute left-3 top-3 z-10 flex flex-wrap gap-1">
-        {VISTAS_3D.map((v) => (
-          <button key={v.nome} className={botao(vista === v.nome)} onClick={() => setVista(v.nome)}>
-            {v.titulo}
-          </button>
-        ))}
-        <label className="ml-2 flex items-center gap-1 rounded-md border border-linha-forte bg-superficie px-2 py-0.5 text-sm">
-          <input type="checkbox" checked={teto} onChange={(e) => setTeto(e.target.checked)} />
-          Teto
-        </label>
-        {acoes.length > 0 && (
+        {!imersao && (
+          <>
+            {VISTAS_3D.map((v) => (
+              <button key={v.nome} className={botao(vista === v.nome)} onClick={() => setVista(v.nome)}>
+                {v.titulo}
+              </button>
+            ))}
+            <label className="ml-2 flex items-center gap-1 rounded-md border border-linha-forte bg-superficie px-2 py-0.5 text-sm">
+              <input type="checkbox" checked={teto} onChange={(e) => setTeto(e.target.checked)} />
+              Teto
+            </label>
+          </>
+        )}
+        {acoes.length > 0 && !imersao && (
           <button
             className={`ml-2 px-2 py-0.5 text-sm ${opcao(interagir)}`}
             aria-pressed={interagir}
@@ -357,6 +406,43 @@ export default function Visor3D({
             <Hand size={14} className="mr-1 inline" />
             Interagir
           </button>
+        )}
+        <button
+          className={`px-2 py-0.5 text-sm ${opcao(imersao)} disabled:cursor-not-allowed disabled:opacity-45`}
+          aria-pressed={imersao}
+          disabled={casa}
+          onClick={trocarImersao}
+          title={
+            casa
+              ? "Escolha um cômodo ou o pavimento inteiro para entrar"
+              : imersao
+                ? "Voltar a ver por fora (Esc)"
+                : "Entrar no cômodo: olhar em volta e andar lá dentro"
+          }
+        >
+          {imersao ? <LogOut size={14} className="mr-1 inline" /> : <PersonStanding size={14} className="mr-1 inline" />}
+          {imersao ? "Sair da imersão" : "Imersão"}
+        </button>
+        {imersao && comodos.length > 1 && (
+          <select
+            className="rounded-md border text-sm"
+            aria-label="Ir para o cômodo"
+            value=""
+            onChange={(e) => {
+              const para = e.target.value;
+              e.currentTarget.blur(); // as setas do teclado voltam a andar
+              setIda((i) => ({ de: comodo, para, vez: (i?.vez ?? 0) + 1 }));
+            }}
+          >
+            <option value="" disabled>
+              Ir para…
+            </option>
+            {comodos.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.nome ?? c.id}
+              </option>
+            ))}
+          </select>
         )}
         {interagir && (
           <>
@@ -388,22 +474,38 @@ export default function Visor3D({
           </button>
         )}
       </div>
-      <p className={`absolute bottom-3 left-3 z-10 text-xs ${escuro ? "text-white/80" : "text-tinta-suave"}`}>
-        {interagir
-          ? apontada
-            ? convite(apontada, estados)
-            : "Clique em portas, gavetas, torneiras, luzes, TV e sofá-cama"
-          : `Clique num móvel para selecionar${aoArrastar ? " · arraste o selecionado para mover" : ""}`}{" "}
-        · arraste o fundo para girar · roda para zoom · botão direito para deslocar a vista
-        {vista !== "cima" && vista !== "perspectiva" && " · parede da frente cortada"}
+      <p
+        className={`absolute bottom-3 left-3 z-10 text-xs ${
+          imersao ? "rounded-md bg-superficie/85 px-2 py-0.5 text-tinta" : escuro ? "text-white/80" : "text-tinta-suave"
+        }`}
+      >
+        {dica}
       </p>
       <Canvas camera={{ fov: 45, near: 0.05, far: 200 }} gl={{ localClippingEnabled: true, logarithmicDepthBuffer: true }}>
-        {escuro && <color attach="background" args={["#141922"]} />}
+        {escuro ? (
+          <color attach="background" args={["#141922"]} />
+        ) : (
+          imersao && <color attach="background" args={["#cfe2ee"]} /> // o céu pela janela
+        )}
         <ambientLight intensity={escuro ? 0.12 : 0.7} />
         <hemisphereLight args={["#ffffff", "#b9a88f", escuro ? 0.08 : 0.6]} />
         <directionalLight position={[4, 9, 6]} intensity={escuro ? 0.08 : 1.4} />
         {interagir && <Luzes acoes={visiveis} estados={estados} noite={noite} />}
         {interagir && <Agua acoes={visiveis} estados={estados} />}
+        {imersao && (
+          <Imersao
+            cena={cena}
+            comodo={inicio}
+            partida={`${chave}|${inicio}|${ida?.vez ?? 0}`}
+            destino={destino}
+            andando={andando}
+            acoes={acoes}
+            estados={estados}
+            aoAbrir={(a) => setEstados((e) => ({ ...e, [a.id]: true }))}
+            aoSair={trocarImersao}
+          />
+        )}
+        {imersao && marca && <MarcaNoPiso ponto={marca} />}
         <Modelo
           cena={cena}
           chave={chave}
@@ -417,12 +519,16 @@ export default function Visor3D({
           andares={andares}
           ate={ate}
           interagir={interagir}
+          imersao={imersao}
+          aoPiso={setMarca}
+          aoAndar={(p) => setDestino({ p: pontoDaPlanta(p) })}
           estados={estados}
           aoAcionar={(a) => setEstados((e) => alternar(a, e))}
           aoApontar={setApontada}
         />
-        <OrbitControls makeDefault enableDamping={false} />
+        {!imersao && <OrbitControls makeDefault enableDamping={false} />}
       </Canvas>
+      {imersao && <SetasDeAndar andando={andando} />}
     </div>
   );
 }
