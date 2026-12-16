@@ -23,6 +23,9 @@ from interiores_core.modelo import DadosComodo, Projeto, Variacao
 
 Dados = dict[str, Any]
 
+ACABAMENTOS = ("revestimento_piso", "revestimentos", "forro")
+"""Campos do cômodo guardados juntos na coluna ``acabamentos``."""
+
 
 @dataclass(frozen=True)
 class Conteudo:
@@ -231,14 +234,17 @@ def para_linhas(conteudo: Conteudo, linha: t.Projeto) -> None:
                 )
             )
         for j, cm in enumerate(pav.get("comodos", [])):
+            acabamentos = {k: cm[k] for k in ACABAMENTOS if k in cm}
             c, _ = sep.separar(
-                cm,
+                {k: v for k, v in cm.items() if k not in acabamentos},
                 {"id", "nome", "tipo", "paredes", "piso", "teto"},
                 f"{cam}.comodos[{cm['id']}]",
                 "comodo",
                 **ref,
             )
             lc = t.Comodo(codigo=c.pop("id"), ordem=j, **c)
+            if acabamentos:
+                lc.acabamentos = acabamentos
             lp.comodos.append(lc)
             _moveis_e_variacoes(conteudo, lc, sep, pav["id"])
 
@@ -377,6 +383,7 @@ def de_linhas(linha: t.Projeto) -> Conteudo:
                         "paredes": list(c.paredes),
                         "piso": c.piso,
                         "teto": c.teto,
+                        **(c.acabamentos or {}),
                     },
                 )
             )

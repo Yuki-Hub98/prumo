@@ -19,7 +19,7 @@ from typing import Literal
 from shapely import Polygon
 from shapely.geometry.base import BaseGeometry
 
-from interiores_core import geometria
+from interiores_core import geometria, revestimentos
 from interiores_core.modelo import Comodo, CoresVariacao, Janela, Parede, Pavimento, Porta
 
 Tinta = Literal["latex", "esmalte"]
@@ -166,7 +166,12 @@ def _do_comodo(
     util = _maior(geometria.poligono_util(pav, c))
     if util is None:
         return []
-    pe = float((c.pe_direito or pav.pe_direito).valor)
+    pe = revestimentos.altura_forro(pav, c)  # acima do forro não se pinta
+    cobertas: dict[str, list[tuple[tuple[float, float], revestimentos.Face]]] = defaultdict(list)
+    for f in revestimentos.faces(pav, c):
+        w0 = pav.parede(f.parede)
+        assert w0 is not None
+        cobertas[f.parede].append((_trecho(w0, f.p, f.q), f))
     por_cor: dict[str | None, float] = defaultdict(float)
     destaque: dict[str, tuple[str, float]] = {}
     faixa_rodape = 0.0
@@ -193,9 +198,14 @@ def _do_comodo(
                 portas_na_face += ov
             elif isinstance(ab, Janela) and ab.peitoril.valor < rodape:
                 portas_na_face += ov  # janela até o chão também corta o rodapé
-        faixa = max(0.0, tam - portas_na_face) * rodape
-        faixa_rodape += faixa
-        area -= faixa
+        # a cerâmica tira a tinta e, se desce até o piso, também o rodapé
+        coberta = next((f for t, f in cobertas[w.id] if _sobreposto(t, trecho) > 1), None)
+        if coberta is not None:
+            area -= coberta.area_m2 * 1e6
+        if coberta is None or (coberta.revestimento.de and coberta.revestimento.de.valor > 0):
+            faixa = max(0.0, tam - portas_na_face) * rodape
+            faixa_rodape += faixa
+            area -= faixa
         propria = cores.paredes.get(w.id) if cores else None
         if propria:
             atual = destaque.get(w.id, (propria, 0.0))
@@ -210,7 +220,9 @@ def _do_comodo(
         for pid, (cor, a) in sorted(destaque.items())
         if a > 0
     ]
-    saida.append(Superficie(c.id, "Teto", "latex", cores.teto if cores else None, util.area / 1e6))
+    if c.forro is None or c.forro.tipo == "gesso":  # madeira e PVC não levam tinta
+        cor_teto = (cores.teto if cores else None) or (c.forro.cor if c.forro else None)
+        saida.append(Superficie(c.id, "Teto", "latex", cor_teto, util.area / 1e6))
     if faixa_rodape > 0:
         cor_rodape = cores.rodape if cores else None
         saida.append(Superficie(c.id, "Rodapé", "esmalte", cor_rodape, faixa_rodape / 1e6))

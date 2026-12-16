@@ -348,6 +348,11 @@ def dividir_parede(
         for c in pav["comodos"]:
             if id_ in c["paredes"]:
                 c["paredes"].insert(c["paredes"].index(id_) + 1, nid)
+            propria = next(
+                (r for r in c.get("revestimentos") or [] if r.get("parede") == id_), None
+            )
+            if propria is not None:  # a cerâmica continua nos dois pedaços
+                c["revestimentos"].append({**propria, "parede": nid})
         p["fim"] = corte
         pav["paredes"].insert(pav["paredes"].index(p) + 1, segunda)
 
@@ -384,6 +389,7 @@ def remover_parede(projeto: Projeto, pavimento: str, id_: str, cascata: bool = F
         ]
         for c in pav["comodos"]:
             c["paredes"] = [x for x in c["paredes"] if x != id_]
+            _podar_revestimentos(c)
             if c["id"] in comodos and len(c["paredes"]) < 3:
                 raise EdicaoInvalidaError(
                     f"sem esta parede, '{c['nome']}' fica com menos de 3 paredes. Para tirar o "
@@ -503,7 +509,19 @@ def remover_estrutura(projeto: Projeto, pavimento: str, id_: str) -> Edicao:
 
 # ---------------------------------------------------------------- cômodos
 
-CAMPOS_COMODO = {"nome", "tipo", "paredes", "piso", "teto", "pe_direito"}
+CAMPOS_COMODO = {
+    "nome", "tipo", "paredes", "piso", "teto", "pe_direito",
+    "revestimento_piso", "revestimentos", "forro",
+}  # fmt: skip
+
+
+def _podar_revestimentos(c: Dados) -> None:
+    """Revestimento de parede que não é mais do cômodo sai junto."""
+    if c.get("revestimentos") is None:
+        return
+    c["revestimentos"] = [r for r in c["revestimentos"] if r.get("parede") in (None, *c["paredes"])]
+    if not c["revestimentos"]:
+        del c["revestimentos"]
 
 
 def _ajustar_lados(pav: Dados, comodo_id: str, antigas: list[str], novas: list[str]) -> None:
@@ -583,6 +601,7 @@ def alterar_comodo(
         c = _item(pav["comodos"], id_, "cômodo")
         antigas = list(c["paredes"])
         _mesclar(c, campos, CAMPOS_COMODO)
+        _podar_revestimentos(c)
         if "pe_direito" in campos:
             _luzes_no_teto(projeto, pav, {id_}, c.get("pe_direito") or pav["pe_direito"])
         if ajustar_lados and "paredes" in campos:

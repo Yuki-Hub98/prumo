@@ -6,8 +6,16 @@ from shapely import LineString, Point, Polygon
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import nearest_points, unary_union
 
-from interiores_core import bancada, catalogo, cozinha_planejada, enfeites, geometria, planejado
-from interiores_core.modelo import Movel, PontoInstalacao, TipoInstalacao
+from interiores_core import (
+    bancada,
+    catalogo,
+    cozinha_planejada,
+    enfeites,
+    geometria,
+    planejado,
+    revestimentos,
+)
+from interiores_core.modelo import Janela, Movel, PontoInstalacao, TipoInstalacao
 from interiores_core.regras.contexto import Contexto, Regra, lado_local
 from interiores_core.validacao import Severidade
 
@@ -25,6 +33,7 @@ LIMITES = {
     "escada_blondel_max": 650,
     "escada_largura_min": 800,
     "escada_altura_livre": 2100,
+    "forro_altura_min": 2300,
     "porta_largura_min": 700,
     "porta_banheiro_largura_min": 600,
     "porta_entrada_largura_min": 800,
@@ -40,6 +49,7 @@ LIMITES = {
   (cabide ~450 + folga) e largura mínima de vão com gaveta.
 - escadas (mm): espelho confortável, piso mínimo, faixa da fórmula de Blondel
   (2 × espelho + piso), largura mínima de residência e altura livre (cabeça).
+- forro (mm): altura livre mínima do piso ao forro rebaixado.
 - portas (mm): vão mínimo em geral, de banheiro/lavabo e de entrada (a que dá para fora).
 """
 
@@ -485,7 +495,45 @@ def enfeite_no_ar(ctx: Contexto) -> None:
         )
 
 
+def forro_rebaixado(ctx: Contexto) -> None:
+    """Altura livre sob o forro, e o que fica alto demais para caber embaixo dele (na sanca,
+    só debaixo da moldura)."""
+    forro = ctx.comodo.forro
+    if forro is None:
+        return
+    altura = round(revestimentos.altura_forro(ctx.pavimento, ctx.comodo))
+    limite = ctx.limites["forro_altura_min"]
+    if altura < limite:
+        ctx.add(
+            Severidade.AVISO,
+            "forro_baixo",
+            f"forro a {altura} mm do piso (mínimo {limite} mm): diminua o rebaixo",
+        )
+    area = revestimentos.area_rebaixada(forro, ctx.util)
+    for m in ctx.moveis:
+        topo = _faixa_altura(m)[1]
+        if topo <= altura:
+            continue
+        if area is not None and ctx.poligonos[m.id].intersection(area).area > SOBRA:
+            ctx.add(
+                Severidade.AVISO,
+                "movel_no_forro",
+                f"'{m.nome or m.id}' chega a {topo} mm e o forro está a {altura} mm",
+                elemento=m.id,
+            )
+    for ab in ctx.pavimento.vaos():
+        topo = ab.altura.valor + (ab.peitoril.valor if isinstance(ab, Janela) else 0)
+        if ab.parede in ctx.comodo.paredes and topo > altura:
+            ctx.add(
+                Severidade.AVISO,
+                "abertura_no_forro",
+                f"o vão '{ab.id}' chega a {topo} mm e o forro está a {altura} mm",
+                elemento=ab.id,
+            )
+
+
 REGRAS: list[Regra] = [
+    forro_rebaixado,
     moveis_no_lugar,
     enfeite_no_ar,
     movel_na_estrutura,

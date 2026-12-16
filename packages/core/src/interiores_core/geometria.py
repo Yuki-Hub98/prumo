@@ -457,7 +457,7 @@ def poligono_estrutura(pavimento: Pavimento, e: ElementoEstrutural) -> Polygon |
         resto: BaseGeometry = laje
         for furo in [Polygon(f) for f in e.furos] + furos_de_escada(pavimento):
             resto = resto.difference(furo)
-        return _maior_poligono(resto)
+        return maior_poligono(resto)
     if isinstance(e, Envidracamento):  # o trecho da parede que vira vidro
         parede = pavimento.parede(e.parede)
         if parede is None or comprimento(parede) == 0:
@@ -489,7 +489,7 @@ def furos_de_escada(pavimento: Pavimento) -> list[Polygon]:
     ]
 
 
-def _maior_poligono(g: BaseGeometry) -> Polygon | None:
+def maior_poligono(g: BaseGeometry) -> Polygon | None:
     if isinstance(g, Polygon):
         return g if not g.is_empty else None
     poligonos = [p for p in getattr(g, "geoms", []) if isinstance(p, Polygon)]

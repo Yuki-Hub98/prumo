@@ -62,6 +62,46 @@
           ],
           "default": null,
           "description": "Se omitido, vale o do pavimento."
+        },
+        "revestimento_piso": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Revestimento"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Piso escolhido peça a peça; vale mais que o texto de ``piso``."
+        },
+        "revestimentos": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/RevestimentoParede"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Paredes com cerâmica, pedra, madeira... (uma entrada por parede).",
+          "title": "Revestimentos"
+        },
+        "forro": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Forro"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Sem ele, laje pintada."
         }
       },
       "required": [
@@ -284,6 +324,75 @@
         "largura"
       ],
       "title": "Escada",
+      "type": "object"
+    },
+    "Forro": {
+      "additionalProperties": false,
+      "description": "Forro abaixo da laje. Cômodo sem forro tem a laje pintada.",
+      "properties": {
+        "tipo": {
+          "enum": [
+            "gesso",
+            "madeira",
+            "ripado",
+            "pvc"
+          ],
+          "title": "Tipo",
+          "type": "string"
+        },
+        "rebaixo": {
+          "$ref": "#/$defs/Medida",
+          "description": "Do pé-direito até a face de baixo do forro."
+        },
+        "borda": {
+          "default": "simples",
+          "description": "Só no gesso. Tabica: vão de sombra junto da parede. Sanca: moldura em volta com luz embutida e o meio na altura da laje.",
+          "enum": [
+            "simples",
+            "tabica",
+            "sanca"
+          ],
+          "title": "Borda",
+          "type": "string"
+        },
+        "cor": {
+          "anyOf": [
+            {
+              "description": "Cor em hexadecimal: #RRGGBB.",
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cor"
+        },
+        "regua": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Medida"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Largura da régua ou da ripa."
+        },
+        "girar": {
+          "default": false,
+          "description": "Réguas no outro sentido.",
+          "title": "Girar",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "tipo",
+        "rebaixo"
+      ],
+      "title": "Forro",
       "type": "object"
     },
     "Imovel": {
@@ -1059,6 +1168,315 @@
         "para"
       ],
       "title": "Porta",
+      "type": "object"
+    },
+    "Revestimento": {
+      "additionalProperties": false,
+      "description": "O que cobre o piso (ou a parede): material, tamanho da peça e como é assentado.\n\nNomes, tamanhos de loja e padrões de cada tipo: ``interiores_core.revestimentos``.",
+      "properties": {
+        "tipo": {
+          "enum": [
+            "porcelanato",
+            "ceramica",
+            "pastilha",
+            "pedra",
+            "tijolinho",
+            "cimento",
+            "madeira",
+            "laminado",
+            "vinilico"
+          ],
+          "title": "Tipo",
+          "type": "string"
+        },
+        "cor": {
+          "anyOf": [
+            {
+              "description": "Cor em hexadecimal: #RRGGBB.",
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Cor da peça; sem ela, a padrão do tipo.",
+          "title": "Cor"
+        },
+        "comprimento": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Medida"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Lado comprido da peça. Cimento não tem peça (sem medidas)."
+        },
+        "largura": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Medida"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Lado curto da peça (ou da tábua)."
+        },
+        "acabamento": {
+          "anyOf": [
+            {
+              "enum": [
+                "polido",
+                "acetinado",
+                "fosco"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Acabamento"
+        },
+        "rejunte": {
+          "anyOf": [
+            {
+              "description": "Cor em hexadecimal: #RRGGBB.",
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Sem ela, um tom mais escuro que a peça.",
+          "title": "Rejunte"
+        },
+        "assentamento": {
+          "anyOf": [
+            {
+              "enum": [
+                "reto",
+                "amarrado",
+                "diagonal"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Sem ele: tábua e tijolinho amarrados, o resto reto.",
+          "title": "Assentamento"
+        },
+        "girar": {
+          "default": false,
+          "description": "Peças viradas 90° (tábuas no outro sentido, placa em pé).",
+          "title": "Girar",
+          "type": "boolean"
+        },
+        "caixa_m2": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 20,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "m² por caixa, do rótulo; sem ele, uma estimativa.",
+          "title": "Caixa M2"
+        }
+      },
+      "required": [
+        "tipo"
+      ],
+      "title": "Revestimento",
+      "type": "object"
+    },
+    "RevestimentoParede": {
+      "additionalProperties": false,
+      "description": "Revestimento na face da parede voltada para o cômodo, inteira ou numa faixa.",
+      "properties": {
+        "tipo": {
+          "enum": [
+            "porcelanato",
+            "ceramica",
+            "pastilha",
+            "pedra",
+            "tijolinho",
+            "cimento",
+            "madeira",
+            "laminado",
+            "vinilico"
+          ],
+          "title": "Tipo",
+          "type": "string"
+        },
+        "cor": {
+          "anyOf": [
+            {
+              "description": "Cor em hexadecimal: #RRGGBB.",
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Cor da peça; sem ela, a padrão do tipo.",
+          "title": "Cor"
+        },
+        "comprimento": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Medida"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Lado comprido da peça. Cimento não tem peça (sem medidas)."
+        },
+        "largura": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Medida"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Lado curto da peça (ou da tábua)."
+        },
+        "acabamento": {
+          "anyOf": [
+            {
+              "enum": [
+                "polido",
+                "acetinado",
+                "fosco"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Acabamento"
+        },
+        "rejunte": {
+          "anyOf": [
+            {
+              "description": "Cor em hexadecimal: #RRGGBB.",
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Sem ela, um tom mais escuro que a peça.",
+          "title": "Rejunte"
+        },
+        "assentamento": {
+          "anyOf": [
+            {
+              "enum": [
+                "reto",
+                "amarrado",
+                "diagonal"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Sem ele: tábua e tijolinho amarrados, o resto reto.",
+          "title": "Assentamento"
+        },
+        "girar": {
+          "default": false,
+          "description": "Peças viradas 90° (tábuas no outro sentido, placa em pé).",
+          "title": "Girar",
+          "type": "boolean"
+        },
+        "caixa_m2": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 20,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "m² por caixa, do rótulo; sem ele, uma estimativa.",
+          "title": "Caixa M2"
+        },
+        "parede": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Sem ela, vale para as paredes do cômodo que não têm um próprio.",
+          "title": "Parede"
+        },
+        "de": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Medida"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Onde começa (do piso); sem ela, no piso."
+        },
+        "ate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Medida"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Onde termina (do piso); sem ela, no teto."
+        }
+      },
+      "required": [
+        "tipo"
+      ],
+      "title": "RevestimentoParede",
       "type": "object"
     },
     "TipoComodo": {

@@ -20,7 +20,9 @@ from interiores_core.tipos import modulo_do_tipo
 from interiores_core.validacao import ORDEM_SEVERIDADE, Problema, Severidade
 
 SECAO_GERAL = "geral"
-VERSAO_REGRAS = "regras v8"
+SECOES_DE_CONTA = {"tinta", "revestimento"}
+"""Rendimento, perda e sobra: lidas por ``tinta`` e ``revestimentos``, não são limites."""
+VERSAO_REGRAS = "regras v9"
 """Suba quando o resultado de alguma checagem mudar: invalida o cache das saídas."""
 
 
@@ -62,6 +64,8 @@ def validar_regras(regras: Mapping[str, object]) -> list[Problema]:
     """Seções e chaves do ``regras.toml`` que não correspondem a nenhuma regra."""
     problemas = []
     for secao, valores in regras.items():
+        if secao in SECOES_DE_CONTA:
+            continue
         if secao != SECAO_GERAL and secao not in set(TipoComodo):
             problemas.append(
                 Problema(
