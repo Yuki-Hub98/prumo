@@ -17,6 +17,7 @@ from sqlalchemy import Engine
 
 from interiores_api import __version__
 from interiores_api.config import Config
+from interiores_api.exportar import exportar
 from interiores_api.fila import Fila, FilaArq
 from interiores_api.rotas import geral, moveis, planta, projetos, referencias, render, variacoes
 from interiores_api.visao import IaFalhouError, IaIndisponivelError
@@ -58,6 +59,7 @@ def criar_app(
         allow_origins=config.cors,
         allow_methods=["*"],
         allow_headers=["*"],
+        expose_headers=["Content-Disposition"],  # a tela lê o nome do arquivo exportado
     )
     app.include_router(projetos)
     app.include_router(planta)
@@ -66,6 +68,7 @@ def criar_app(
     app.include_router(render)
     app.include_router(geral)
     app.include_router(referencias)
+    app.include_router(exportar)
 
     @app.get("/saude", tags=["infra"])
     def saude() -> dict[str, str]:

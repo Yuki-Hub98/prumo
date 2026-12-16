@@ -1343,6 +1343,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/projetos/{codigo}/exportar/{formato}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Baixar
+         * @description Baixa a casa toda ou um cômodo: ``medidas``, ``pdf``, ``dxf``, ``json`` ou ``tudo``.
+         */
+        get: operations["baixar_projetos__codigo__exportar__formato__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/saude": {
         parameters: {
             query?: never;
@@ -6689,6 +6709,41 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ReferenciaResumo"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    baixar_projetos__codigo__exportar__formato__get: {
+        parameters: {
+            query?: {
+                /** @description Só este cômodo (sem = a casa toda). */
+                comodo?: string | null;
+                /** @description Unidade da planilha de medidas. */
+                unidade?: "mm" | "cm" | "m";
+            };
+            header?: never;
+            path: {
+                codigo: string;
+                formato: "medidas" | "pdf" | "dxf" | "json" | "tudo";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

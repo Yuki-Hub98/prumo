@@ -13,9 +13,13 @@ export type Acao = Esquemas["Acao3D"];
 /** Ação → aberta/ligada. Fora do mapa, vale como veio no desenho (``acao.aberta``). */
 export type Estados = Readonly<Record<string, boolean>>;
 
-/** O modo interagir do visor. */
-export type Modo = { interagir: boolean; noite: boolean; estados: Estados };
-export const MODO_PARADO: Modo = { interagir: false, noite: false, estados: {} };
+/** O modo do visor: interagir (por fora) e imersão (dentro do cômodo; nela também se clica em
+ * tudo). Noite e o que está aberto valem para os dois. */
+export type Modo = { interagir: boolean; imersao: boolean; noite: boolean; estados: Estados };
+export const MODO_PARADO: Modo = { interagir: false, imersao: false, noite: false, estados: {} };
+
+/** Sai da imersão: volta a ser como antes dela; sem o Interagir, tudo como no desenho. */
+export const sairDaImersao = (m: Modo): Modo => (m.interagir ? { ...m, imersao: false } : MODO_PARADO);
 
 /** Segundos para abrir ou fechar. */
 export const DURACAO = 0.7;

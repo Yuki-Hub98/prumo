@@ -295,6 +295,26 @@ embaixo, o que o clique faz.
 **Abrir tudo** e **Fechar tudo** fazem de uma vez. **Noite** escurece para ver as luzes acesas. Nada
 disso muda o projeto: ao desligar o **Interagir**, tudo volta ao lugar.
 
+### Entrar no cômodo: a imersão
+
+O botão **Imersão**, ao lado do **Interagir**, coloca você dentro do cômodo, em pé, na altura dos
+olhos. Começa sempre no meio dele (ou no lugar livre mais perto, se houver um móvel ali).
+
+| Para | Faça |
+|---|---|
+| Olhar em volta, para cima e para baixo | arraste com o mouse |
+| Andar até um lugar | clique no piso: a marca amarela mostra onde |
+| Andar passo a passo | as setas da tela, as do teclado ou **W A S D** |
+| Ir a outro cômodo | passe pela porta, que abre sozinha, ou use **Ir para…** |
+| Ver mais de perto | role a roda do mouse |
+| Sair | **Sair da imersão** ou a tecla **Esc** |
+
+Você não atravessa parede nem móvel: se não passa, é porque ali falta espaço. Portas, luzes, torneiras
+e gavetas funcionam com um clique, como no **Interagir**. Em **Casa toda** o botão fica apagado: escolha
+um cômodo ou o pavimento inteiro.
+
+![Dentro da sala, com a cozinha e a varanda ao fundo](manual/30-imersao.png)
+
 ## 12. Tirar a foto realista
 
 1. Escolha o cômodo e a variação de cor na aba **Cores**. A foto sai com a variação escolhida.
@@ -328,13 +348,31 @@ escada abre sozinha o furo na laje.
 
 ![Aba Estruturas](manual/27-estruturas.png)
 
-## 14. O que ainda não dá para fazer pela tela
+## 14. Exportar medidas e desenhos
+
+O botão **Exportar**, ao lado do **Histórico**, baixa o projeto. Escolha **Casa toda** ou um cômodo e
+clique no que quer:
+
+| Arquivo | O que tem |
+|---|---|
+| **Planilha de medidas** | uma aba por cômodo, com paredes, portas, pontos e móveis; a lista de todas as medidas; e a aba **Falta medir**, para imprimir e levar com a trena |
+| **Desenhos com cotas** | plantas, cortes, vista de cada parede e móveis planejados, num PDF só |
+| **Desenhos para CAD** | os mesmos desenhos em DXF |
+| **Projeto em um arquivo** | tudo em JSON, para outro programa ler |
+| **Baixar tudo** | os arquivos acima e as listas de corte; na casa toda, também a tinta |
+
+![O quadro Exportar](manual/31-exportar.png)
+
+A planilha sai na unidade da tela, e a cor diz de onde veio a medida: verde é **Medi**, azul é **Quero
+assim** e amarelo é **Chute**. Os desenhos da casa toda podem levar 1 minuto. Enquanto houver chute, tudo
+sai com o aviso **PRELIMINAR — NÃO USAR PARA OBRA**.
+
+## 15. O que ainda não dá para fazer pela tela
 
 - **Digitar um comprimento novo para uma parede já pronta.** Acerte o canto com as setas, ou apague
   a parede e desenhe de novo.
 - **Ralo e esgoto no piso.** Esses pontos, pela tela, ficam presos a uma parede.
 - **Espelhar** um cômodo ou um conjunto de móveis.
-- **Baixar a planta cotada do cômodo** em PDF ou DXF. Pela tela saem só os móveis planejados.
 - **Mudar os limites das conferências**, como a passagem mínima de 70 cm.
 - **Criar uma peça com desenho totalmente novo**, fora do catálogo, do "Criar do zero" e do planejado.
 

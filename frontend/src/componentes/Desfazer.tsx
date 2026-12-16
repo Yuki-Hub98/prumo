@@ -73,10 +73,10 @@ export function BotoesDesfazer({ acoes, aoHistorico }: { acoes: AcoesRascunho; a
   return (
     <div className="flex items-center gap-1">
       <button className={botao} disabled={!podeDesfazer} onClick={() => voltar("desfazer")} title="Desfazer (Ctrl+Z)">
-        <Undo2 size={16} /> Desfazer
+        <Undo2 size={16} /> <span className="max-[1500px]:sr-only">Desfazer</span>
       </button>
       <button className={botao} disabled={!podeRefazer} onClick={() => voltar("refazer")} title="Refazer (Ctrl+Shift+Z)">
-        <Redo2 size={16} /> Refazer
+        <Redo2 size={16} /> <span className="max-[1500px]:sr-only">Refazer</span>
       </button>
       <button className={botao} onClick={aoHistorico} title="Ver e voltar para uma versão">
         <History size={16} /> Histórico

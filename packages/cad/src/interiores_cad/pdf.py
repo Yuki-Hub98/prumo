@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from io import BytesIO
 from pathlib import Path
 from typing import BinaryIO
@@ -15,6 +16,7 @@ from ezdxf.addons.drawing.config import (
 from ezdxf.addons.drawing.frontend import Frontend
 from ezdxf.addons.drawing.matplotlib import MatplotlibBackend
 from ezdxf.addons.drawing.properties import RenderContext
+from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.figure import Figure
 
 from interiores_cad.estilo import AVISO_OBRA
@@ -82,3 +84,13 @@ def salvar_pdf(desenho: Desenho, caminho: Path | BinaryIO) -> None:
                 "CreationDate": None,
             },
         )
+
+
+def pdf_de_folhas(desenhos: Iterable[Desenho], titulo: str) -> bytes:
+    """Um PDF só, com um desenho por página (cada página no tamanho e na escala dela)."""
+    buffer = BytesIO()
+    meta = {"Title": titulo, "Creator": "interiores-cad", "Producer": None, "CreationDate": None}
+    with matplotlib.rc_context({"pdf.fonttype": 42}), PdfPages(buffer, metadata=meta) as pdf:
+        for desenho in desenhos:
+            pdf.savefig(montar_figura(desenho))
+    return buffer.getvalue()

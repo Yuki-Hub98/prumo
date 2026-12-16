@@ -1,6 +1,6 @@
 # Atalhos do projeto — ver CLAUDE.md §12.
 .DEFAULT_GOAL := help
-.PHONY: help setup sync lint format typecheck test check schema validate cad planejado tinta compare render blender-imagem wiki banco importar exportar api frontend frontend-tipos worker dev up down logs
+.PHONY: help setup sync lint format typecheck test check schema validate cad planejado medidas tinta compare render blender-imagem wiki banco importar exportar api frontend frontend-tipos worker dev up down logs
 
 help: ## Lista os comandos
 	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-12s\033[0m %s\n",$$1,$$2}'
@@ -44,6 +44,10 @@ cad: ## Plantas DXF/PDF: make cad P=casa [A=terreo] [C=quarto] [F=1 força]
 planejado: ## Desenho e lista de corte: make planejado P=casa C=quarto [M=móvel] [F=1]
 	@test -n "$(P)" -a -n "$(C)" || { echo "informe: make planejado P=<projeto> C=<cômodo> [M=<móvel>]"; exit 2; }
 	uv run interiores planejado gerar $(P) $(C) $(M) $(if $(F),--forcar)
+
+medidas: ## Planilha com todas as medidas: make medidas P=casa [C=quarto] [U=cm]
+	@test -n "$(P)" || { echo "informe: make medidas P=<projeto> [C=<cômodo>] [U=mm|cm|m]"; exit 2; }
+	uv run interiores medidas $(P) $(if $(C),--comodo $(C)) $(if $(U),--unidade $(U))
 
 tinta: ## Planilha de tinta: make tinta P=casa [A=terreo] [VAR="quarto=escura"] [F=1]
 	@test -n "$(P)" || { echo "informe: make tinta P=<projeto> [A=<pavimento>] [VAR=\"cômodo=variação ...\"]"; exit 2; }

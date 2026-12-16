@@ -630,6 +630,38 @@ def cmd_tinta(
         print("  PRELIMINAR: há medidas estimadas (confira as áreas antes de comprar)")
 
 
+@app.command("medidas")
+def cmd_medidas(
+    projeto: Annotated[str, typer.Argument(help="Nome da pasta em projetos/.")],
+    comodo: Annotated[
+        str | None, typer.Option("--comodo", "-c", help="Só este cômodo (padrão: a casa toda).")
+    ] = None,
+    unidade: Annotated[str, typer.Option(help="mm, cm ou m.")] = "mm",
+    projetos: PastaProjetos = Path("projetos"),
+    saida: Annotated[Path, typer.Option(help="Pasta das saídas geradas.")] = Path("out"),
+) -> None:
+    """Planilha (.xlsx) com todas as medidas, uma aba por cômodo, e a lista do que falta medir."""
+    from interiores_cad.gerar import pasta_saida
+    from interiores_relatorios.medidas import montar_medidas
+
+    if unidade not in ("mm", "cm", "m"):
+        print("erro: unidade é mm, cm ou m")
+        raise typer.Exit(2)
+    carregado = _carregar(projetos / projeto)
+    try:
+        wb = montar_medidas(carregado, comodo, unidade)  # type: ignore[arg-type]
+    except KeyError as e:
+        print(f"erro: {e.args[0]}")
+        raise typer.Exit(2) from e
+    pav = carregado.projeto.pavimento_do_comodo(comodo) if comodo else None
+    pasta = pasta_saida(saida, projeto, pav.id, comodo) if pav else saida / projeto
+    pasta.mkdir(parents=True, exist_ok=True)
+    wb.save(pasta / "medidas.xlsx")
+    print(f"  gerado  {pasta / 'medidas.xlsx'}")
+    if n := len(carregado.estimadas(comodo)):
+        print(f"  PRELIMINAR: {n} medida(s) no chute (aba Falta medir)")
+
+
 @app.command("comparar")
 def cmd_comparar(
     projeto: Annotated[str, typer.Argument(help="Nome da pasta em projetos/.")],

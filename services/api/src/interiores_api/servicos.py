@@ -687,7 +687,7 @@ class Servico:
         campos = ("prismas", "caixas", "malhas", "acoes", "materiais", "aviso")
         return Cena3D.model_validate({"versao": versao, **{k: cena[k] for k in campos}})
 
-    def _carregado(self, codigo: str) -> tuple[ProjetoCarregado, int]:
+    def carregado(self, codigo: str) -> tuple[ProjetoCarregado, int]:
         c, versao = repositorio.ler(self.sessao, codigo)
         return ProjetoCarregado(
             pasta=Path(),
@@ -701,7 +701,7 @@ class Servico:
     def tinta(self, codigo: str, pavimento: str, variacoes: dict[str, str]) -> Tinta:
         """Tinta do pavimento (versão atual, rascunho incluído) com as cores da variação
         escolhida em cada cômodo (os outros: cor padrão)."""
-        carregado, versao = self._carregado(codigo)
+        carregado, versao = self.carregado(codigo)
         pav = next((p for p in carregado.projeto.pavimentos if p.id == pavimento), None)
         if pav is None:
             raise KeyError(f"pavimento '{pavimento}' não existe")
@@ -736,7 +736,7 @@ class Servico:
     def planejado_arquivo(self, codigo: str, comodo: str, id_: str, formato: str) -> bytes:
         """Desenho técnico (``pdf``/``dxf``) ou lista de corte (``xlsx``) do móvel planejado
         ou da bancada, os mesmos do ``interiores planejado gerar``, em memória."""
-        carregado, _ = self._carregado(codigo)
+        carregado, _ = self.carregado(codigo)
         if formato == "xlsx":
             buffer = BytesIO()
             planilha_corte(carregado, comodo, id_).save(buffer)
@@ -750,7 +750,7 @@ class Servico:
 
     def tinta_xlsx(self, codigo: str, pavimento: str, variacoes: dict[str, str]) -> bytes:
         """A planilha de tinta (mesma do ``make tinta``), em memória, para baixar."""
-        carregado, _ = self._carregado(codigo)
+        carregado, _ = self.carregado(codigo)
         buffer = BytesIO()
         planilha_tinta(carregado, pavimento, variacoes).save(buffer)
         return buffer.getvalue()

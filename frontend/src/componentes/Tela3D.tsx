@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import type { Cores, PavimentoTela } from "../api/cliente";
 import { useCena } from "../dados";
 import { MODO_PARADO } from "../visor/acoes";
+import { juntarVizinhos } from "../visor/vizinhos";
 import type { Pintura } from "../visor/Visor3D";
 
 // three.js é pesado: só baixa quando a pessoa abre o 3D
@@ -59,6 +60,16 @@ export function Tela3D({
     casa ? { casa: true } : inteiro ? { pavimento } : { comodo: atual ?? "" },
     casa || inteiro || !!atual,
   );
+  // dentro do cômodo se vê o do lado pela porta: na imersão entram os vizinhos
+  const imerso = interacao.imersao && modo === "comodo";
+  const vizinhos = useCena(codigo, { pavimento }, imerso);
+  const mostrada = useMemo(
+    () =>
+      imerso && atual && cena.data && vizinhos.data?.versao === cena.data.versao
+        ? juntarVizinhos(atual, cena.data, vizinhos.data)
+        : cena.data,
+    [imerso, atual, cena.data, vizinhos.data],
+  );
   const ordem = casa ? (cena.data?.andares ?? []) : [];
   // "Mostrar até": o andar escolhido na tela, se ele estiver na casa; senão o de cima de todos
   const ateEfetivo = casa ? (ate && ordem.includes(ate) ? ate : (ordem.includes(pavimento) ? pavimento : ordem[ordem.length - 1] ?? null)) : null;
@@ -111,10 +122,10 @@ export function Tela3D({
       </div>
       {cena.error && <p className="border-b border-erro bg-erro-fundo px-3 py-1 text-xs text-erro">{cena.error.message}</p>}
       <div className="min-h-0 flex-1">
-        {cena.data ? (
+        {mostrada ? (
           <Suspense fallback={<p className="p-4 text-tinta-suave">Carregando o visor…</p>}>
             <Visor3D
-              cena={cena.data}
+              cena={mostrada}
               chave={casa ? "casa" : inteiro ? `pavimento:${pavimento}` : `comodo:${atual}`}
               andares={ordem}
               ate={ateEfetivo}
@@ -125,6 +136,8 @@ export function Tela3D({
               aoMovel={aoSelecionarMovel}
               aoArrastar={casa ? undefined : aoMoverMovel}
               aoGirar={aoGirarMovel}
+              comodo={atual}
+              comodos={comodos}
               moveis={geometria?.moveis.map((m) => m.id) ?? []}
             />
           </Suspense>
