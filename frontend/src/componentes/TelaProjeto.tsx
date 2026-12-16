@@ -365,6 +365,16 @@ export function TelaProjeto({
                       aoItem: aoItemEditor,
                       aoMoverVertice: moverVertice,
                       aoNovaParede: novaParede,
+                      espessura: espessura?.valor ?? 0,
+                      aoMoverLuz: (id, posicao, comodo) =>
+                        editar.mutate((versao) =>
+                          ou(
+                            api.PATCH("/projetos/{codigo}/pavimentos/{pavimento}/instalacoes/{id_}", {
+                              params: { path: { ...base, id_: id }, query: { versao } },
+                              body: { campos: { posicao, comodo } },
+                            }),
+                          ),
+                        ),
                     }
                   : undefined
               }

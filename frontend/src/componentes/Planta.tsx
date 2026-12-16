@@ -4,7 +4,7 @@ import type { Cores, MovelTela, PavimentoTela, Problema } from "../api/cliente";
 
 type EstruturaTela = NonNullable<PavimentoTela["estrutura"]>[number];
 import { PADRAO } from "./PainelCores";
-import { formatar, type Unidade } from "../unidades";
+import { formatar, paraMm, type Unidade } from "../unidades";
 import {
   alinharOutraPonta,
   digitando,
@@ -19,7 +19,9 @@ import {
 import { btn } from "../estilo";
 import { corDaOrigem, desenho, visiveis } from "../cotas";
 import { fechaContorno, grudarNoEixo } from "../estruturas";
-import { comEspaco, type Vista, zoom } from "../vista";
+import { medir, type ModoComprimento, pontaDigitada } from "../editor/comprimento";
+import { caixa, dentro, encaixarLuz } from "../editor/luz";
+import { comEspaco, incluir, type Vista, zoom } from "../vista";
 
 /** Aba Estruturas aberta: pilar e viga clicáveis, laje contornada, pilar arrastável. */
 export type ModoEstrutura = {
@@ -48,6 +50,10 @@ export type ModoEditor = {
   aoItem: (i: Item | null) => void;
   aoMoverVertice: (de: Pt, para: Pt) => void;
   aoNovaParede: (a: Pt, b: Pt) => void;
+  /** Espessura (mm) da parede que se desenha: o comprimento "por dentro" desconta ela. */
+  espessura: number;
+  /** Soltou a luz do teto arrastada (``comodo``: onde ela ficou). */
+  aoMoverLuz: (id: string, posicao: Pt, comodo: string) => void;
 };
 
 // identidade visual: amarelo trena = selecionado; azul "projeto" = guia de desenho;
@@ -93,6 +99,9 @@ const LETRA: Record<string, string> = {
   ralo: "R",
   gas: "G",
 };
+
+/** Luz presa ao teto (não a uma parede): dá para arrastar. */
+const noTeto = (i: PavimentoTela["instalacoes"][number]) => i.tipo === "ponto_luz" && !i.parede;
 
 export function Planta({
   geometria,
@@ -174,9 +183,36 @@ export function Planta({
   }, [tracar?.tipo]); // eslint-disable-line react-hooks/exhaustive-deps
   const pontoTracado = (e: React.PointerEvent): Pt =>
     grudarNoEixo(encaixar(emMm(e), ima, tracado[tracado.length - 1] ?? null), geometria.paredes);
+  // comprimento digitado: vale para a parede que sai de ``trilha``, para o lado do mouse
+  const [digitado, setDigitado] = useState("");
+  const [porDentro, setPorDentro] = useState(true);
+  const campoComprimento = useRef<HTMLInputElement>(null);
+  const modoComprimento: ModoComprimento = {
+    dentro: porDentro,
+    espessura: editor?.espessura ?? 0,
+    paredes: geometria.paredes,
+    cantos,
+  };
+  const mmDigitado = digitado ? paraMm(digitado, unidade) : null;
+  const ponta = trilha && cursor && mmDigitado ? pontaDigitada(trilha, cursor, mmDigitado, modoComprimento) : null;
+  useEffect(() => setDigitado(""), [trilha]);
   useEffect(() => {
     if (!desenhando) setTrilha(null); // parou de desenhar: a próxima sequência começa do zero
   }, [desenhando]);
+  useEffect(() => {
+    if (!desenhando || !trilha) return;
+    // o número digitado com o mouse na planta vai para o campo, sem precisar clicar nele
+    const tecla = (ev: KeyboardEvent) => {
+      if (digitando(ev.target) || ev.ctrlKey || ev.metaKey || ev.altKey || !/^[0-9]$/.test(ev.key)) return;
+      ev.preventDefault();
+      setDigitado((t) => t + ev.key);
+      campoComprimento.current?.focus();
+    };
+    window.addEventListener("keydown", tecla);
+    return () => window.removeEventListener("keydown", tecla);
+  }, [desenhando, trilha]);
+  // luz do teto sendo arrastada (``para``: já no lugar onde vai ficar)
+  const [luz, setLuz] = useState<{ id: string; para: Pt; comodo: string | null; tela: Pt; solto: boolean } | null>(null);
   // halo nos elementos com problema: o pior (erro > aviso) de cada um
   const HALO: Record<string, string> = {};
   for (const p of problemas) {
@@ -522,6 +558,7 @@ export function Planta({
     );
   };
 
+  const fim = ponta ?? cursor; // a parede que se desenha termina no comprimento digitado ou no mouse
   const posBalao = alinhar && !canto ? naTela(alinhar.onde) : null;
   return (
     <div ref={wrapper} className="relative h-full w-full">
@@ -608,6 +645,15 @@ export function Planta({
           setCursor(encaixar(emMm(e), ima, trilha));
           return;
         }
+        if (luz) {
+          const solto = luz.solto || Math.hypot(e.clientX - luz.tela[0], e.clientY - luz.tela[1]) >= FOLGA_PX;
+          if (!solto) return;
+          const p = emMm(e);
+          const onde = geometria.comodos.find((c) => c.poligono && dentro(p, c.poligono));
+          const para = onde ? encaixarLuz(p, onde.poligono!) : null;
+          setLuz(para ? { ...luz, solto, para, comodo: onde!.id } : { ...luz, solto }); // fora de cômodo: fica onde estava
+          return;
+        }
         if (canto) {
           setCanto({ ...canto, para: encaixar(emMm(e), ima, null, canto.de) });
           return;
@@ -625,10 +671,18 @@ export function Planta({
         const [x, y] = emMm(e);
         setArrasto({ ...arrasto, solto, d: [arredonda(x - arrasto.ini[0]), arredonda(y - arrasto.ini[1])] });
       }}
-      onPointerCancel={() => setDeslocando(null)}
+      onPointerCancel={() => {
+        setDeslocando(null);
+        setLuz(null);
+      }}
       onPointerUp={() => {
         if (deslocando) {
           setDeslocando(null);
+          return;
+        }
+        if (luz) {
+          if (luz.solto && luz.comodo) editor?.aoMoverLuz(luz.id, luz.para, luz.comodo);
+          setLuz(null);
           return;
         }
         if (canto) {
@@ -787,12 +841,16 @@ export function Planta({
           i.posicao && (
             <g
               key={i.id}
-              transform={`translate(${xy(i.posicao)})`}
-              className={editor && !editor.desenhando ? "cursor-pointer" : undefined}
+              transform={`translate(${xy(luz?.id === i.id ? luz.para : i.posicao)})`}
+              className={editor && !editor.desenhando ? (noTeto(i) ? "cursor-move" : "cursor-pointer") : undefined}
               onPointerDown={(e) => {
                 if (!editor || editor.desenhando) return;
                 e.stopPropagation();
                 editor.aoItem({ tipo: "instalacao", id: i.id });
+                if (noTeto(i) && e.button === 0) {
+                  svg.current!.setPointerCapture(e.pointerId);
+                  setLuz({ id: i.id, para: i.posicao as Pt, comodo: null, tela: [e.clientX, e.clientY], solto: false });
+                }
               }}
             >
               <circle
@@ -1121,18 +1179,36 @@ export function Planta({
         </text>
       )}
 
+      {/* luz sendo arrastada: distância da parede da esquerda e da de baixo */}
+      {luz?.solto &&
+        luz.comodo &&
+        (() => {
+          const [bx, by] = caixa(geometria.comodos.find((c) => c.id === luz.comodo)!.poligono!);
+          const [x, y] = luz.para;
+          return (
+            <g pointerEvents="none" stroke={GUIA} strokeWidth={1.5} strokeDasharray="8 5">
+              <line x1={bx} y1={-y} x2={x} y2={-y} vectorEffect="non-scaling-stroke" />
+              <line x1={x} y1={-by} x2={x} y2={-y} vectorEffect="non-scaling-stroke" />
+              <g stroke="none" fill={GUIA} fontSize={100} className="num">
+                <text x={(bx + x) / 2} y={-y - 60} textAnchor="middle">{formatar(Math.round(x - bx), unidade)}</text>
+                <text x={x + 60} y={-(by + y) / 2} dominantBaseline="middle">{formatar(Math.round(y - by), unidade)}</text>
+              </g>
+            </g>
+          );
+        })()}
+
       {/* editor: desenhando paredes (clique a clique; botão direito termina) */}
-      {editor?.desenhando && cursor && (
+      {editor?.desenhando && fim && (
         <g pointerEvents="none">
           {trilha && (
             <>
-              <line x1={trilha[0]} y1={-trilha[1]} x2={cursor[0]} y2={-cursor[1]} stroke={GUIA} strokeWidth={1.5} strokeDasharray="8 5" vectorEffect="non-scaling-stroke" />
-              <text x={(trilha[0] + cursor[0]) / 2} y={-(trilha[1] + cursor[1]) / 2 - 80} fontSize={100} textAnchor="middle" fill={GUIA} className="num">
-                {formatar(Math.round(Math.hypot(cursor[0] - trilha[0], cursor[1] - trilha[1])), unidade)}
+              <line x1={trilha[0]} y1={-trilha[1]} x2={fim[0]} y2={-fim[1]} stroke={GUIA} strokeWidth={1.5} strokeDasharray="8 5" vectorEffect="non-scaling-stroke" />
+              <text x={(trilha[0] + fim[0]) / 2} y={-(trilha[1] + fim[1]) / 2 - 80} fontSize={100} textAnchor="middle" fill={GUIA} className="num">
+                {formatar(medir(trilha, fim, modoComprimento), unidade)}
               </text>
             </>
           )}
-          <circle cx={cursor[0]} cy={-cursor[1]} r={45} fill={GUIA} />
+          <circle cx={fim[0]} cy={-fim[1]} r={45} fill={GUIA} />
         </g>
       )}
 
@@ -1229,6 +1305,49 @@ export function Planta({
         </pattern>
       </defs>
     </svg>
+    {desenhando && trilha && (
+      <form
+        className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-md border border-linha-forte bg-superficie px-3 py-2 text-sm shadow-lg"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!ponta || !editor) return;
+          editor.aoNovaParede(trilha, ponta);
+          setTrilha(ponta);
+          setVista((v) => incluir(v ?? inteiraRef.current, [ponta[0], -ponta[1]])); // a ponta digitada pode cair fora da tela
+          campoComprimento.current?.blur();
+        }}
+      >
+        <label className="flex items-center gap-2">
+          Comprimento
+          <input
+            ref={campoComprimento}
+            className="num w-20 rounded-md border px-1"
+            inputMode="decimal"
+            value={digitado}
+            onChange={(e) => setDigitado(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key !== "Escape") return;
+              setDigitado("");
+              e.currentTarget.blur();
+            }}
+          />
+          <span className="text-tinta-suave">{unidade}</span>
+        </label>
+        <select
+          aria-label="Como o comprimento é medido"
+          className="rounded-md border"
+          value={porDentro ? "dentro" : "eixo"}
+          onChange={(e) => setPorDentro(e.target.value === "dentro")}
+        >
+          <option value="dentro">por dentro</option>
+          <option value="eixo">de meio a meio da parede</option>
+        </select>
+        <button className={btn("primario", "xs")} disabled={!ponta}>
+          Criar parede
+        </button>
+        <span className="text-xs text-tinta-suave">aponte o lado com o mouse, digite e dê Enter</span>
+      </form>
+    )}
     {alinhar && posBalao && (
       <div
         role="dialog"

@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel, ValidationError
+from shapely.geometry import Point
 
 from interiores_core import geometria
 from interiores_core.medidas import Origem
@@ -38,6 +39,7 @@ from interiores_core.modelo import (
     Porta,
     Projeto,
     TipoComodo,
+    TipoInstalacao,
     TrechoInstalacao,
 )
 from interiores_core.validacao import Problema, Severidade, validar
@@ -581,6 +583,8 @@ def alterar_comodo(
         c = _item(pav["comodos"], id_, "cômodo")
         antigas = list(c["paredes"])
         _mesclar(c, campos, CAMPOS_COMODO)
+        if "pe_direito" in campos:
+            _luzes_no_teto(projeto, pav, {id_}, c.get("pe_direito") or pav["pe_direito"])
         if ajustar_lados and "paredes" in campos:
             _ajustar_lados(pav, id_, antigas, c["paredes"])
 
@@ -675,6 +679,27 @@ def alterar_instalacao(
     return _aplicar(projeto, mudar)
 
 
+def _luzes_no_teto(projeto: Projeto, pav: Dados, comodos: set[str], teto: Dados) -> None:
+    """O pé-direito dos ``comodos`` mudou: a luz que estava no teto deles vai para o novo.
+
+    Luz pendurada mais baixa (altura diferente do pé-direito) ou presa a uma parede fica
+    onde está.
+    """
+    antes = next(p for p in projeto.pavimentos if p.id == pav["id"])
+    tetos = []
+    for c in antes.comodos:
+        pol = geometria.poligono_eixo(antes, c) if c.id in comodos else None
+        if pol is not None:
+            tetos.append((pol, (c.pe_direito or antes.pe_direito).valor))
+    for i in pav["instalacoes"]:
+        if i["forma"] != "ponto" or i["tipo"] != TipoInstalacao.PONTO_LUZ or i.get("parede"):
+            continue
+        ponto = Point(i["posicao"])
+        if any(pol.contains(ponto) and i["altura"]["valor"] == alt for pol, alt in tetos):
+            nova = {"valor": teto["valor"], "origem": teto["origem"], "obs": "no teto"}
+            i["altura"] = registrar_anterior(i["altura"], nova)
+
+
 def remover_instalacao(projeto: Projeto, pavimento: str, id_: str) -> Edicao:
     def mudar(d: Dados) -> None:
         pav = _pav(d, pavimento)
@@ -693,7 +718,11 @@ def alterar_pavimento(projeto: Projeto, pavimento: str, campos: Mapping[str, Any
     """Muda nome, cota do piso, pé-direito ou rodapé do pavimento."""
 
     def mudar(d: Dados) -> None:
-        _mesclar(_pav(d, pavimento), campos, CAMPOS_PAVIMENTO)
+        pav = _pav(d, pavimento)
+        _mesclar(pav, campos, CAMPOS_PAVIMENTO)
+        if campos.get("pe_direito") is not None:
+            sem_proprio = {c["id"] for c in pav["comodos"] if not c.get("pe_direito")}
+            _luzes_no_teto(projeto, pav, sem_proprio, pav["pe_direito"])
 
     return _aplicar(projeto, mudar)
 

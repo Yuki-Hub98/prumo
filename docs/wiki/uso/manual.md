@@ -73,17 +73,20 @@ Clique em **Editar planta**, no topo.
 
 1. Digite a **Espessura** da parede e diga de onde ela veio.
 2. Clique em **Começar a desenhar**.
-3. Clique no primeiro canto. Leve o mouse até o próximo: o comprimento aparece em azul. Quando
-   o número estiver certo, clique.
-4. Continue canto a canto até voltar ao primeiro. O ponto gruda nos cantos que já existem e a
-   linha fica reta sozinha.
+3. Clique no primeiro canto. Aponte com o mouse para o lado da parede, **digite o comprimento** e
+   dê **Enter**. O número vai sozinho para o campo de baixo.
+4. Continue canto a canto. A última parede, clique no primeiro canto: o ponto gruda nele e o cômodo
+   fecha certinho.
 5. Clique com o **botão direito** para terminar a sequência, e depois em **Parar de desenhar**.
 
-![Desenhando a primeira parede, com 780 cm](manual/05-desenhar-linha.png)
+![Desenhando a primeira parede, com 765 cm digitados](manual/05-desenhar-linha.png)
 
-> **Cuidado com a medida.** O número azul vai do **meio** de uma parede ao **meio** da outra. Se
-> você mediu por dentro do cômodo, some a espessura. Exemplo: 350 cm por dentro com paredes de
-> 15 cm → desenhe 365.
+Não sabe a medida? Em vez de digitar, leve o mouse até o próximo canto e clique: o comprimento
+aparece em azul enquanto você anda.
+
+> **Por dentro** é a medida da trena, de uma parede à outra dentro do cômodo. O sistema soma a
+> espessura sozinho. Se a sua medida vai do meio de uma parede ao meio da outra, troque a lista para
+> **de meio a meio da parede**.
 
 **Andar pela planta:** a roda do mouse aproxima e afasta. Fora do desenho, arraste o fundo para
 deslocar. **Ver tudo** volta a mostrar a planta inteira.
@@ -141,7 +144,21 @@ Em **Editar planta**, clique na parede e escolha **+ Porta**, **+ Janela** ou **
 
 ![Criando uma janela](manual/09-janela.png)
 
-Para mudar depois, clique na porta ou na janela: aparecem as medidas, o botão **Trocar lado da
+### Luz no teto
+
+1. Em **Editar planta**, clique no cômodo e em **+ Luz no teto**. Ela entra no meio.
+2. Para mudar de lugar, arraste a luz, ou digite a distância da parede esquerda e da de baixo e
+   clique em **Mover**. **Pôr no meio** centraliza.
+
+![Luz no meio da sala](manual/10-luz-teto.png)
+
+A luz fica na altura do teto e acompanha o pé-direito se você mudar essa medida. Para uma luz
+pendente, edite a **Altura do piso**: o valor vai para os desenhos, mas no 3D e na foto ela ainda
+aparece colada no teto. Clique de novo em **+ Luz no teto** para pôr outra.
+
+### Mudar depois
+
+Clique na porta ou na janela: aparecem as medidas, o botão **Trocar lado da
 dobradiça** (nas portas de abrir), **Editar em detalhe** (puxar em 3D) e **Remover**.
 
 ## 5. Salvar, desfazer e voltar atrás
@@ -313,9 +330,9 @@ escada abre sozinha o furo na laje.
 
 ## 14. O que ainda não dá para fazer pela tela
 
-- **Digitar o comprimento da parede.** Hoje é acompanhar o número ao desenhar, ou acertar o canto
-  com as setas.
-- **Luz no teto, ralo e esgoto no piso.** Todo ponto criado pela tela fica preso a uma parede.
+- **Digitar um comprimento novo para uma parede já pronta.** Acerte o canto com as setas, ou apague
+  a parede e desenhe de novo.
+- **Ralo e esgoto no piso.** Esses pontos, pela tela, ficam presos a uma parede.
 - **Espelhar** um cômodo ou um conjunto de móveis.
 - **Baixar a planta cotada do cômodo** em PDF ou DXF. Pela tela saem só os móveis planejados.
 - **Mudar os limites das conferências**, como a passagem mínima de 70 cm.

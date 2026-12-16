@@ -404,3 +404,26 @@ def test_remover_parede_que_desmonta_o_comodo_explica_o_caminho() -> None:
     with pytest.raises(edicao.EdicaoInvalidaError, match="remover cômodo"):
         for pid in list(alvo.paredes):
             projeto = edicao.remover_parede(projeto, pav.id, pid, cascata=True).projeto
+
+
+def test_luz_no_teto_acompanha_o_pe_direito(casa: Projeto) -> None:
+    def altura(p: Projeto, id_: str) -> Medida:
+        return next(i.altura for i in _pav(p).instalacoes if i.id == id_)
+
+    medido = Medida(valor=2550, origem=Origem.TRENA)
+    ed = edicao.alterar_pavimento(casa, "terreo", {"pe_direito": medido})
+    luz = altura(ed.projeto, "luz-quarto")
+    assert (luz.valor, luz.origem) == (2550, Origem.TRENA)
+    assert altura(ed.projeto, "luz-banheiro").valor == 2620  # o banheiro tem pé-direito próprio
+    assert "instalacao_acima_do_teto" not in _codigos(ed)
+
+    ed = edicao.alterar_comodo(casa, "terreo", "banheiro", {"pe_direito": medido})
+    assert altura(ed.projeto, "luz-banheiro").valor == 2550
+    assert altura(ed.projeto, "luz-quarto").valor == 2600
+
+    # pendente (mais baixa que o teto) não anda
+    baixa = edicao.alterar_instalacao(
+        casa, "terreo", "luz-quarto", {"altura": Medida(valor=2000, origem=Origem.PROJETO)}
+    )
+    ed = edicao.alterar_pavimento(baixa.projeto, "terreo", {"pe_direito": medido})
+    assert altura(ed.projeto, "luz-quarto").valor == 2000

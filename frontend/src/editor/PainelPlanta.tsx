@@ -9,7 +9,8 @@ import { type AberturaDetalhe, EditarDetalheAbertura, type ParedeDetalhe } from 
 import { useCatalogoAberturas, useEditar, useModelosAberturas, useProjeto } from "../dados";
 import { formatar, paraMm, type Origem, type Unidade } from "../unidades";
 import type { Item } from "../componentes/Planta";
-import { paraId, proximoId } from "./geometria";
+import { paraId, proximoId, type Pt } from "./geometria";
+import { caixa, dentro, lugarLivre, meio } from "./luz";
 
 const botao = btn("secundario", "xs");
 const perigo = "rounded-md border border-erro px-2 py-0.5 text-sm text-erro hover:bg-erro-fundo disabled:opacity-45";
@@ -146,8 +147,9 @@ function Ferramentas({ pav, unidade, base, fazer, ocupado, desenhando, aoDesenha
         {desenhando ? (
           <>
             <p className="mb-2 text-sm text-tinta-suave">
-              Clique na planta canto a canto. Gruda nos cantos existentes e alinha reto. Botão direito
-              termina a sequência.
+              Clique no primeiro canto, aponte o lado com o mouse, digite o comprimento e dê Enter (ou
+              clique no outro canto). Gruda nos cantos existentes e alinha reto. Botão direito termina a
+              sequência.
             </p>
             <button className={botao} onClick={() => aoDesenhar(false)}>
               Parar de desenhar
@@ -228,7 +230,7 @@ function Ferramentas({ pav, unidade, base, fazer, ocupado, desenhando, aoDesenha
           />
         ))}
         <p className="mt-2 text-xs text-tinta-suave">
-          Clique numa parede, porta, janela, tomada ou cômodo para editar. Arraste os cantos (quadradinhos)
+          Clique numa parede, porta, janela, tomada ou cômodo para editar; a luz do teto fica no cômodo. Arraste os cantos (quadradinhos)
           para mover paredes, ou clique num canto e use as setas: 1 cm por toque, Shift 10 cm, Alt 1 mm
           (grava quando você para; Esc desiste). Se uma parede ficar torta, a planta pergunta se alinha a outra ponta.
         </p>
@@ -845,7 +847,67 @@ function PainelAbertura({ id, pav, unidade, base, fazer, ocupado, aoItem }: Ctx 
 
 // ------------------------------------------------------------------ instalação
 
-function PainelInstalacao({ id, pav, unidade, base, fazer, ocupado, aoItem }: Ctx & { id: string }) {
+/** Luz do teto: distância das paredes por dentro do cômodo (ou arrastar na planta). */
+function LugarDaLuz({
+  posicao,
+  comodo,
+  unidade,
+  ocupado,
+  aoMover,
+}: {
+  posicao: Pt;
+  comodo: PavimentoTela["comodos"][number];
+  unidade: Unidade;
+  ocupado: boolean;
+  aoMover: (p: Pt) => void;
+}) {
+  const [x0, y0] = caixa(comodo.poligono!);
+  const atual = [posicao[0] - x0, posicao[1] - y0].map((v) => formatar(Math.round(v), unidade, false));
+  const [texto, setTexto] = useState(atual);
+  const mm = texto.map((t) => paraMm(t, unidade));
+  // campo não mexido guarda o lugar exato (a tela arredonda)
+  const novo = mm.map((v, k) => (texto[k] === atual[k] ? posicao[k] : v === null ? null : Math.round((k ? y0 : x0) + v)));
+  const fora = novo[0] !== null && novo[1] !== null && !dentro(novo as Pt, comodo.poligono!);
+  const centro = meio(comodo.poligono!, comodo.centro ?? posicao);
+  return (
+    <form
+      className="mt-1 text-sm"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (novo[0] !== null && novo[1] !== null && !fora) aoMover(novo as Pt);
+      }}
+    >
+      {["Da parede esquerda", "Da parede de baixo"].map((rotulo, k) => (
+        <label key={rotulo} className="flex items-center gap-2 py-1">
+          <span className="w-36 text-tinta-suave">{rotulo}</span>
+          <input
+            className="w-16 rounded-md border px-1"
+            value={texto[k]}
+            onChange={(e) => setTexto(texto.map((t, j) => (j === k ? e.target.value : t)))}
+          />
+          <span className="text-tinta-suave">{unidade}</span>
+        </label>
+      ))}
+      {fora && <p className="text-xs text-erro">Fora do cômodo.</p>}
+      <div className="mt-1 flex gap-2">
+        <button className={botao} disabled={ocupado || fora || novo.includes(null) || texto.every((t, k) => t === atual[k])}>
+          Mover
+        </button>
+        <button
+          type="button"
+          className={botao}
+          disabled={ocupado || (centro[0] === posicao[0] && centro[1] === posicao[1])}
+          onClick={() => aoMover(centro)}
+        >
+          Pôr no meio
+        </button>
+      </div>
+      <p className="mt-1 text-xs text-tinta-suave">Ou arraste a luz na planta.</p>
+    </form>
+  );
+}
+
+function PainelInstalacao({ id, pav, geometria, unidade, base, fazer, ocupado, aoItem }: Ctx & { id: string }) {
   const i = pav.instalacoes?.find((x) => x.id === id);
   const [dist, setDist] = useState("");
   if (!i) return null;
@@ -854,11 +916,21 @@ function PainelInstalacao({ id, pav, unidade, base, fazer, ocupado, aoItem }: Ct
     fazer((versao) =>
       ou(api.PATCH("/projetos/{codigo}/pavimentos/{pavimento}/instalacoes/{id_}", { params: { path: caminho, query: { versao } }, body: { campos, distancia } })),
     );
-  const nome = TIPOS_INSTALACAO[i.tipo as TipoInstalacao] ?? i.tipo;
+  const posicao = "posicao" in i && !i.parede && i.tipo === "ponto_luz" ? (i.posicao as Pt) : null;
+  const comodo = posicao && geometria.comodos.find((c) => c.poligono && dentro(posicao, c.poligono));
+  const nome = posicao ? "Luz no teto" : (TIPOS_INSTALACAO[i.tipo as TipoInstalacao] ?? i.tipo);
   return (
     <Caixa titulo={`${nome} ${id}`}>
+      {comodo && <p className="mb-1 text-sm text-tinta-suave">No cômodo {comodo.nome}</p>}
       {"parede" in i && i.parede && <p className="mb-1 text-sm text-tinta-suave">Na parede {i.parede}</p>}
       <CampoMedida rotulo="Altura do piso" medida={i.altura} unidade={unidade} ocupado={ocupado} aoSalvar={(m) => alterar({ altura: m })} />
+      {posicao && comodo && (
+        <LugarDaLuz
+          key={posicao.join()}
+          {...{ posicao, comodo, unidade, ocupado }}
+          aoMover={(p) => alterar({ posicao: p, comodo: comodo.id })}
+        />
+      )}
       {"parede" in i && i.parede && (
         <form
           className="mt-2 flex items-center gap-1 text-sm"
@@ -892,7 +964,7 @@ function PainelInstalacao({ id, pav, unidade, base, fazer, ocupado, aoItem }: Ct
 
 // ------------------------------------------------------------------ cômodo
 
-function PainelComodo({ id, pav, unidade, base, fazer, ocupado, aoItem }: Ctx & { id: string }) {
+function PainelComodo({ id, pav, geometria, unidade, base, fazer, ocupado, aoItem }: Ctx & { id: string }) {
   const c = pav.comodos?.find((x) => x.id === id);
   const [nome, setNome] = useState(c?.nome ?? "");
   if (!c) return null;
@@ -901,6 +973,33 @@ function PainelComodo({ id, pav, unidade, base, fazer, ocupado, aoItem }: Ctx & 
     fazer((versao) =>
       ou(api.PATCH("/projetos/{codigo}/pavimentos/{pavimento}/comodos/{id_}", { params: { path: caminho, query: { versao } }, body: { campos } })),
     );
+  const forma = geometria.comodos.find((x) => x.id === id);
+  const luzes = geometria.instalacoes.filter(
+    (i) => i.tipo === "ponto_luz" && !i.parede && i.posicao && forma?.poligono && dentro(i.posicao, forma.poligono),
+  );
+  const novaLuz = () => {
+    const luz = proximoId("luz-", (pav.instalacoes ?? []).map((i) => i.id));
+    const teto = c.pe_direito ?? pav.pe_direito;
+    fazer(
+      (versao) =>
+        ou(
+          api.POST("/projetos/{codigo}/pavimentos/{pavimento}/instalacoes", {
+            params: { path: base, query: { versao } },
+            body: {
+              instalacao: {
+                id: luz,
+                forma: "ponto",
+                tipo: "ponto_luz",
+                posicao: lugarLivre(forma!.poligono!, forma!.centro!, luzes.map((l) => l.posicao!)),
+                altura: { valor: teto.valor, origem: teto.origem, obs: "no teto" }, // acompanha o pé-direito
+                comodo: id,
+              },
+            },
+          }),
+        ),
+      () => aoItem({ tipo: "instalacao", id: luz }),
+    );
+  };
   return (
     <Caixa titulo={`Cômodo ${c.nome}`}>
       <form className="mb-2 flex gap-1 text-sm" onSubmit={(e) => (e.preventDefault(), nome.trim() && alterar({ nome: nome.trim() }))}>
@@ -914,6 +1013,19 @@ function PainelComodo({ id, pav, unidade, base, fazer, ocupado, aoItem }: Ctx & 
         </select>
       </label>
       <CampoMedida rotulo="Pé-direito" medida={c.pe_direito ?? pav.pe_direito} unidade={unidade} ocupado={ocupado} aoSalvar={(m) => alterar({ pe_direito: m })} />
+      <button className={`${botao} mt-1`} disabled={ocupado || !forma?.poligono} onClick={novaLuz}>
+        + Luz no teto
+      </button>
+      {luzes.length > 0 && (
+        <p className="mt-1 text-xs text-tinta-suave">
+          luzes:{" "}
+          {luzes.map((l) => (
+            <button key={l.id} className="mr-1 link" onClick={() => aoItem({ tipo: "instalacao", id: l.id })}>
+              {l.id}
+            </button>
+          ))}
+        </p>
+      )}
       <p className="mt-1 text-xs text-tinta-suave">
         paredes:{" "}
         {c.paredes.map((p) => (
