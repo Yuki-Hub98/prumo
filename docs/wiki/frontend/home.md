@@ -355,8 +355,8 @@ medidas, forma (arredondado, redondo, em L), portas e a montagem por dentro do p
 um nome. Ele aparece em **Adicionar móvel → Meus modelos**, em qualquer cômodo e em qualquer
 projeto, e sai igual ao original: cada medida vem com a origem que tinha (um chute continua
 chute e entra em "Falta medir"). **Apagar modelo** tira da lista sem mexer nos móveis já
-colocados. Os modelos ficam no banco (por enquanto valem para todos; com login, cada pessoa
-terá os seus).
+colocados. Os modelos ficam no banco (cada pessoa
+tem os seus).
 
 **Portas e janelas** também: no painel da porta/janela (Editar planta), **Salvar como modelo**
 guarda tudo menos o lugar (parede, posição e os cômodos dos lados) — medidas, folha, estilo,

@@ -407,9 +407,9 @@ O que não for medido entra como `estimada`, e os desenhos saem como preliminare
       e uma variação de cor parecida para comparar com o render; **IA de visão** (API da
       Claude, com `ANTHROPIC_API_KEY`; custa por foto) lê estilo, cores, materiais e móveis e
       sugere acabamento, puxador e pés para os móveis do cômodo, aplicados só com "Aplicar"
-- [ ] Perfis e login (pedido do usuário, 2026-11-18): cada pessoa com conta, seus projetos
-      (vários por pessoa) e suas preferências (ex.: unidade cm/m/mm); projetos podem ser
-      compartilhados. O banco já guarda vários projetos; falta o dono de cada um
+- [x] **Contas e permissões**: login, níveis (admin, editor, leitor), módulos e planos que o admin
+      monta na tela, projetos de cada pessoa e divididos com outras
+- [ ] Planos pagos: cadastro pela própria pessoa, cobrança e vencimento
 - [ ] Deploy
 
 ## Contribuindo / commits

@@ -18,6 +18,12 @@ Ele monta uma casa pequena de exemplo, com quarto e sala, do projeto vazio até 
 **Para abrir:** com o sistema ligado, entre em <http://localhost:5173> no navegador. Se a página
 não abrir, peça para quem instalou ligar o sistema (ver [Instalação](/uso/instalacao)).
 
+**Entrar:** digite o login e a senha. Na primeira vez, use a senha provisória que você recebeu; o
+sistema pede para criar a sua. Depois de 5 senhas erradas seguidas, espere 1 minuto. O botão com o seu
+nome, no alto à direita, tem **Trocar senha** e **Sair**.
+
+Se aparecer um cadeado, aquela parte não está liberada no seu plano.
+
 ## O caminho, em resumo
 
 1. [Criar o projeto](#1-criar-o-projeto)
@@ -33,7 +39,9 @@ não abrir, peça para quem instalou ligar o sistema (ver [Instalação](/uso/in
 11. [Ver em 3D e interagir](#11-ver-em-3d-e-interagir)
 12. [Tirar a foto realista](#12-tirar-a-foto-realista)
 13. [Andares e estrutura](#13-andares-e-estrutura)
-14. [O que ainda não dá para fazer pela tela](#14-o-que-ainda-não-dá-para-fazer-pela-tela)
+14. [Exportar medidas e desenhos](#14-exportar-medidas-e-desenhos)
+15. [Dividir o projeto e gerenciar contas](#15-dividir-o-projeto-e-gerenciar-contas)
+16. [O que ainda não dá para fazer pela tela](#16-o-que-ainda-não-dá-para-fazer-pela-tela)
 
 ## Antes de começar: de onde veio a medida
 
@@ -393,12 +401,41 @@ A planilha sai na unidade da tela, e a cor diz de onde veio a medida: verde é *
 assim** e amarelo é **Chute**. Os desenhos da casa toda podem levar 1 minuto. Enquanto houver chute, tudo
 sai com o aviso **PRELIMINAR — NÃO USAR PARA OBRA**.
 
-## 15. O que ainda não dá para fazer pela tela
+## 15. Dividir o projeto e gerenciar contas
+
+Cada pessoa vê só os próprios projetos. Para mostrar um a alguém, clique em **Dividir** no cartão dele,
+digite o login da pessoa e escolha **Só ver** ou **Ver e editar**. Só o dono divide, troca o código e
+exclui.
+
+### Contas (só o admin)
+
+No botão com o seu nome, **Gerenciar contas**:
+
+![Contas, com os módulos de uma delas](manual/34-contas.png)
+
+| Nível | O que faz |
+|---|---|
+| **Admin** | tudo, e gerencia as contas |
+| **Editor** | cria e edita os próprios projetos e os divididos com ele para editar |
+| **Leitor** | só vê os projetos divididos com ele |
+
+- **Criar conta** mostra uma senha provisória uma única vez: copie e mande para a pessoa.
+- Clique numa conta para mudar o nível, o plano, ou liberar e bloquear módulos só para ela.
+- Quem esqueceu a senha: **Gerar senha nova**. Quem saiu: **Desativar** (os projetos ficam guardados).
+- Em **Planos** você escolhe os módulos de cada plano; em **Módulos**, as páginas e funções de cada
+  módulo. Toda mudança vale na hora.
+
+![Módulos e o que cada um libera](manual/35-modulos.png)
+
+O admin gerencia as contas, mas não abre os projetos dos outros: precisa ser convidado como todo mundo.
+
+## 16. O que ainda não dá para fazer pela tela
 
 - **Digitar um comprimento novo para uma parede já pronta.** Acerte o canto com as setas, ou apague
   a parede e desenhe de novo.
 - **Ralo e esgoto no piso.** Esses pontos, pela tela, ficam presos a uma parede.
 - **Assentar em espinha de peixe**, ou pôr duas cerâmicas diferentes na mesma parede.
+- **Criar a própria conta e pagar um plano.** Por enquanto o admin cria as contas e escolhe o plano.
 - **Espelhar** um cômodo ou um conjunto de móveis.
 - **Mudar os limites das conferências**, como a passagem mínima de 70 cm.
 - **Criar uma peça com desenho totalmente novo**, fora do catálogo, do "Criar do zero" e do planejado.
@@ -410,6 +447,7 @@ Até lá, esses pedidos passam por quem cuida do sistema.
 | O que aparece | O que fazer |
 |---|---|
 | "Não consegui falar com a API" | O sistema está desligado. Peça para ligar e recarregue a página. |
+| "Login ou senha não conferem" | Confira a senha. Se esqueceu, peça uma nova para quem cuida das contas. |
 | Um botão está apagado | Falta preencher algo. Quase sempre é a origem: **Medi**, **Quero assim** ou **Chute**. |
 | A foto não sai da fila | O serviço de imagens está parado. Avise quem cuida do sistema. |
 | Estraguei tudo | **Desfazer**, **Descartar** ou **Histórico → Voltar para esta**. |

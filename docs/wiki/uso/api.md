@@ -38,6 +38,27 @@ make api                # http://localhost:8010/docs (documentação interativa)
   volta **422** e nada é gravado. Problemas de desenho (cômodo ainda aberto) não bloqueiam:
   voltam em `novos` / `problemas` na resposta.
 
+## Contas e permissões
+
+A sessão é um cookie `HttpOnly` (`POST /sessao`); no banco fica só o resumo dele. Sem login, 401
+(`entrar`). Toda rota passa por `permissoes.py`, que diz o que cada uma exige; rota sem regra é recusada.
+
+| O quê | Onde muda | Para que serve |
+|---|---|---|
+| **Função** (`planta`, `fotos`, `exportar`...) | código: `interiores_core.contas.FUNCOES` | uma página ou ação protegida |
+| **Módulo** | tela, pelo admin | pacote de funções |
+| **Plano** | tela, pelo admin | pacote de módulos |
+| **Conta** | tela, pelo admin | nível, plano e módulos liberados ou bloqueados só nela |
+
+403 traz `erro`: `nivel` (não pode mudar, ou só o dono/admin), `modulo` (o plano não tem) ou
+`trocar_senha`. Projeto de outra pessoa responde 404, igual a projeto que não existe, até para o admin.
+
+**Função nova:** acrescente em `FUNCOES`, ligue a rota em `permissoes.py` e use `pode("...")` na tela;
+depois ponha num módulo pela tela. **Imersão e interagir** são barrados só na tela, porque usam a mesma
+cena do 3D.
+
+No deploy, com https, ligue `API_COOKIE_SEGURO=1` e sirva a tela e a API no mesmo domínio.
+
 ## Rotas
 
 | Método | Caminho | Para quê |
