@@ -1,3 +1,4 @@
+import { usePode } from "../conta";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ImagePlus, Sparkles, Trash2 } from "lucide-react";
 import { useRef } from "react";
@@ -56,6 +57,7 @@ function Foto({
   const qc = useQueryClient();
   const editar = useEditar(codigo);
   const recarregar = () => qc.invalidateQueries({ queryKey: [...chaves.projeto(codigo), "referencias"] });
+  const pode = usePode();
   const analisar = useMutation({
     mutationFn: () => ou(api.POST("/projetos/{codigo}/referencias/{id_}/analisar", { params: { path: { codigo, id_: r.id } } })),
     onSuccess: recarregar,
@@ -107,7 +109,7 @@ function Foto({
         </button>
         <button
           className={btn("secundario", "xs")}
-          disabled={!ia?.visao || analisar.isPending}
+          disabled={!ia?.visao || !pode("ia") || analisar.isPending}
           onClick={() => analisar.mutate()}
           title={
             ia?.visao

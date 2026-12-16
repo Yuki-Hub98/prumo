@@ -1,3 +1,4 @@
+import { usePode } from "../conta";
 import { EscolhaOrigem } from "../componentes/Origem";
 import { btn } from "../estilo";
 import { useState } from "react";
@@ -743,6 +744,7 @@ function NovaInstalacao({
 // ------------------------------------------------------------------ abertura
 
 function PainelAbertura({ id, pav, unidade, base, fazer, ocupado, aoItem }: Ctx & { id: string }) {
+  const pode = usePode();
   const cat = useCatalogoAberturas().data;
   const [detalhe, setDetalhe] = useState(false);
   const a = pav.aberturas?.find((x) => x.id === id);
@@ -768,7 +770,7 @@ function PainelAbertura({ id, pav, unidade, base, fazer, ocupado, aoItem }: Ctx 
           <Box size={14} /> Editar em detalhe
         </button>
       )}
-      <SalvarModeloAbertura codigo={base.codigo} pavimento={base.pavimento} abertura={id} tipo={a.tipo} />
+      {pode("modelos") && <SalvarModeloAbertura codigo={base.codigo} pavimento={base.pavimento} abertura={id} tipo={a.tipo} />}
       {detalhe && parede && (
         <EditarDetalheAbertura
           codigo={base.codigo}

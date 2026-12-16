@@ -1,5 +1,7 @@
 import { Download, LoaderCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { buscarApi } from "../api/cliente";
+import { usePode } from "../conta";
 import { btn } from "../estilo";
 import { type Formato, FORMATOS, nomeDoArquivo, urlExportar } from "../exportar";
 import type { Unidade } from "../unidades";
@@ -20,6 +22,7 @@ export function Exportar({
   comodo: string | null;
   unidade: Unidade;
 }) {
+  const liberado = usePode()("exportar");
   const [aberto, setAberto] = useState(false);
   const [alvo, setAlvo] = useState("");
   const [baixando, setBaixando] = useState<Formato | null>(null);
@@ -41,7 +44,7 @@ export function Exportar({
     setBaixando(formato);
     setErro(null);
     try {
-      const r = await fetch(urlExportar(codigo, formato, alvo || null, unidade));
+      const r = await buscarApi(urlExportar(codigo, formato, alvo || null, unidade));
       if (!r.ok) {
         const corpo = (await r.json().catch(() => null)) as { mensagem?: string } | null;
         throw new Error(corpo?.mensagem ?? `a API respondeu ${r.status}`);
@@ -66,6 +69,7 @@ export function Exportar({
         type="button"
         className={btn("fantasma", "sm")}
         aria-expanded={aberto}
+        disabled={!liberado}
         onClick={() => {
           if (!aberto && !baixando) {
             setAlvo(comodo ?? "");
@@ -73,7 +77,7 @@ export function Exportar({
           }
           setAberto(!aberto);
         }}
-        title="Baixar medidas, desenhos e o projeto"
+        title={liberado ? "Baixar medidas, desenhos e o projeto" : "Exportar não está liberado na sua conta"}
       >
         {baixando ? <LoaderCircle size={16} className="animate-spin" /> : <Download size={16} />} Exportar
       </button>

@@ -4,6 +4,219 @@
  */
 
 export interface paths {
+    "/sessao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver Sessao
+         * @description Quem está logado neste navegador (``conta`` vazia: ninguém).
+         */
+        get: operations["ver_sessao_sessao_get"];
+        put?: never;
+        /** Entrar */
+        post: operations["entrar_sessao_post"];
+        /** Sair */
+        delete: operations["sair_sessao_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sessao/senha": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Trocar Minha Senha
+         * @description Pede a senha atual. Sai de todos os outros aparelhos.
+         */
+        post: operations["trocar_minha_senha_sessao_senha_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar Contas */
+        get: operations["listar_contas_contas_get"];
+        put?: never;
+        /**
+         * Criar Conta
+         * @description Cria a conta com uma senha provisória, mostrada só nesta resposta.
+         */
+        post: operations["criar_conta_contas_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contas/{login}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Apagar Conta
+         * @description Só conta sem projetos; com projetos, desative.
+         */
+        delete: operations["apagar_conta_contas__login__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Alterar Conta
+         * @description Nome, nível, plano, módulos só desta conta e ativa/desativada. Só muda o que vier.
+         */
+        patch: operations["alterar_conta_contas__login__patch"];
+        trace?: never;
+    };
+    "/contas/{login}/senha": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Nova Senha Provisoria
+         * @description Para quem esqueceu a senha. Sai de todos os aparelhos da pessoa.
+         */
+        post: operations["nova_senha_provisoria_contas__login__senha_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contas/planos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver Planos
+         * @description Funções do sistema, módulos e planos, como estão agora.
+         */
+        get: operations["ver_planos_contas_planos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contas/modulos/{codigo_modulo}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Salvar Modulo
+         * @description Cria ou muda um módulo: nome e as funções que ele libera. Vale na hora.
+         */
+        put: operations["salvar_modulo_contas_modulos__codigo_modulo__put"];
+        post?: never;
+        /**
+         * Apagar Modulo
+         * @description Sai também dos planos e das contas que o usavam.
+         */
+        delete: operations["apagar_modulo_contas_modulos__codigo_modulo__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contas/planos/{codigo_plano}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Salvar Plano
+         * @description Cria ou muda um plano: nome e os módulos dele. Vale na hora para quem o tem.
+         */
+        put: operations["salvar_plano_contas_planos__codigo_plano__put"];
+        post?: never;
+        /**
+         * Apagar Plano
+         * @description Só plano que nenhuma conta usa.
+         */
+        delete: operations["apagar_plano_contas_planos__codigo_plano__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projetos/{codigo}/pessoas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar Pessoas */
+        get: operations["listar_pessoas_projetos__codigo__pessoas_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projetos/{codigo}/pessoas/{login}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Convidar
+         * @description Deixa outra conta ver (ou editar) este projeto.
+         */
+        put: operations["convidar_projetos__codigo__pessoas__login__put"];
+        post?: never;
+        /** Desconvidar */
+        delete: operations["desconvidar_projetos__codigo__pessoas__login__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/projetos": {
         parameters: {
             query?: never;
@@ -1563,6 +1776,21 @@ export interface components {
              */
             ajustar_lados?: boolean;
         };
+        /** AlterarConta */
+        AlterarConta: {
+            /** Nome */
+            nome?: string | null;
+            /** Nivel */
+            nivel?: ("admin" | "editor" | "leitor") | null;
+            /** Plano */
+            plano?: string | null;
+            /** Liberados */
+            liberados?: string[] | null;
+            /** Bloqueados */
+            bloqueados?: string[] | null;
+            /** Ativo */
+            ativo?: boolean | null;
+        };
         /** AlterarInstalacao */
         AlterarInstalacao: {
             /** Campos */
@@ -1892,6 +2120,51 @@ export interface components {
              */
             vaos: components["schemas"]["Vao"][];
         };
+        /** Conta */
+        Conta: {
+            /** Login */
+            login: string;
+            /** Nome */
+            nome: string;
+            /**
+             * Nivel
+             * @enum {string}
+             */
+            nivel: "admin" | "editor" | "leitor";
+            /**
+             * Plano
+             * @description Código do plano.
+             */
+            plano: string;
+            /**
+             * Liberados
+             * @description Módulos além dos do plano.
+             */
+            liberados: string[];
+            /**
+             * Bloqueados
+             * @description Módulos tirados desta conta.
+             */
+            bloqueados: string[];
+            /** Ativo */
+            ativo: boolean;
+            /** Trocar Senha */
+            trocar_senha: boolean;
+            /** Projetos */
+            projetos: number;
+            /** Ultimo Acesso */
+            ultimo_acesso?: string | null;
+            /** Criado Em */
+            criado_em: string;
+        };
+        /** Convite */
+        Convite: {
+            /**
+             * Pode Editar
+             * @default false
+             */
+            pode_editar?: boolean;
+        };
         /**
          * CorDaFoto
          * @description Uma cor da paleta e quanto da foto ela ocupa.
@@ -2027,6 +2300,13 @@ export interface components {
             /** Novo Id */
             novo_id?: string | null;
         };
+        /** Entrar */
+        Entrar: {
+            /** Login */
+            login: string;
+            /** Senha */
+            senha: string;
+        };
         /**
          * Envidracamento
          * @description Varanda/sacada de vidro num trecho de parede.
@@ -2080,6 +2360,16 @@ export interface components {
              * @enum {string}
              */
             em_cima?: "retratil" | "aberto";
+        };
+        /** ErroApi */
+        ErroApi: {
+            /**
+             * Erro
+             * @description entrar, trocar_senha, nivel, modulo, versao...
+             */
+            erro: string;
+            /** Mensagem */
+            mensagem: string;
         };
         /**
          * Escada
@@ -2203,6 +2493,15 @@ export interface components {
             /** Modelo */
             modelo: string;
         };
+        /** EstadoSessao */
+        EstadoSessao: {
+            conta?: components["schemas"]["MinhaConta"] | null;
+            /**
+             * Sem Contas
+             * @description Ninguém criou o admin ainda.
+             */
+            sem_contas: boolean;
+        };
         /**
          * EstruturaTela
          * @description Pilar, viga ou laje projetados na planta.
@@ -2292,6 +2591,15 @@ export interface components {
              * @default false
              */
             girar?: boolean;
+        };
+        /** FuncaoResumo */
+        FuncaoResumo: {
+            /** Codigo */
+            codigo: string;
+            /** Nome */
+            nome: string;
+            /** Descricao */
+            descricao: string;
         };
         /**
          * GrupoTinta
@@ -2664,6 +2972,33 @@ export interface components {
             valor: number;
             /** Obs */
             obs: string | null;
+        };
+        /** MinhaConta */
+        MinhaConta: {
+            /** Login */
+            login: string;
+            /** Nome */
+            nome: string;
+            /**
+             * Nivel
+             * @enum {string}
+             */
+            nivel: "admin" | "editor" | "leitor";
+            /**
+             * Plano
+             * @description Nome do plano.
+             */
+            plano: string;
+            /**
+             * Funcoes
+             * @description O que a conta pode usar (contas.FUNCOES).
+             */
+            funcoes: string[];
+            /**
+             * Trocar Senha
+             * @description A senha é provisória: troque antes de continuar.
+             */
+            trocar_senha: boolean;
         };
         /** ModeloAberturaResumo */
         ModeloAberturaResumo: {
@@ -3075,6 +3410,27 @@ export interface components {
             /** Depois */
             depois?: unknown;
         };
+        /** NovaConta */
+        NovaConta: {
+            /** Login */
+            login: string;
+            /**
+             * Nome
+             * @default
+             */
+            nome?: string;
+            /**
+             * Nivel
+             * @default editor
+             * @enum {string}
+             */
+            nivel?: "admin" | "editor" | "leitor";
+            /**
+             * Plano
+             * @default gratis
+             */
+            plano?: string;
+        };
         /** NovaInstalacao */
         NovaInstalacao: {
             /**
@@ -3232,6 +3588,20 @@ export interface components {
          * @enum {string}
          */
         Origem: "trena" | "estimada" | "projeto";
+        /** PacoteResumo */
+        PacoteResumo: {
+            /** Codigo */
+            codigo: string;
+            /** Nome */
+            nome: string;
+            /** Descricao */
+            descricao: string;
+            /**
+             * Itens
+             * @description Funções do módulo, ou módulos do plano.
+             */
+            itens: string[];
+        };
         /**
          * Parede
          * @description Parede como entidade própria, compartilhada entre cômodos.
@@ -3426,6 +3796,15 @@ export interface components {
              */
             vistas?: string[];
         };
+        /** Pessoa */
+        Pessoa: {
+            /** Login */
+            login: string;
+            /** Nome */
+            nome: string;
+            /** Pode Editar */
+            pode_editar: boolean;
+        };
         /** Pilar */
         Pilar: {
             /** Id */
@@ -3528,6 +3907,15 @@ export interface components {
             /** Ferragens */
             ferragens: string[];
         };
+        /** PlanosEModulos */
+        PlanosEModulos: {
+            /** Funcoes */
+            funcoes: components["schemas"]["FuncaoResumo"][];
+            /** Modulos */
+            modulos: components["schemas"]["PacoteResumo"][];
+            /** Planos */
+            planos: components["schemas"]["PacoteResumo"][];
+        };
         /**
          * PontoInstalacao
          * @description Ponto (tomada, interruptor, saída de água...) com altura do piso.
@@ -3612,7 +4000,7 @@ export interface components {
         };
         /**
          * Preferencias
-         * @description Preferências do usuário (por ora um só; com login, uma por pessoa).
+         * @description Preferências de quem está logado.
          */
         Preferencias: {
             /**
@@ -3815,6 +4203,17 @@ export interface components {
              * @default false
              */
             rascunho?: boolean;
+            /**
+             * Acesso
+             * @description O que quem pediu pode neste projeto.
+             * @enum {string}
+             */
+            acesso: "dono" | "edicao" | "leitura";
+            /**
+             * Dono
+             * @description Nome do dono, quando é de outra pessoa.
+             */
+            dono?: string | null;
         };
         /** ResumoVersao */
         ResumoVersao: {
@@ -3963,6 +4362,28 @@ export interface components {
             de?: components["schemas"]["Medida"] | null;
             /** @description Onde termina (do piso); sem ela, no teto. */
             ate?: components["schemas"]["Medida"] | null;
+        };
+        /** SalvarPacote */
+        SalvarPacote: {
+            /** Nome */
+            nome: string;
+            /**
+             * Descricao
+             * @default
+             */
+            descricao?: string;
+            /** Itens */
+            itens: string[];
+        };
+        /** SenhaProvisoria */
+        SenhaProvisoria: {
+            /** Login */
+            login: string;
+            /**
+             * Senha
+             * @description Mostrada só agora; a pessoa troca ao entrar.
+             */
+            senha: string;
         };
         /**
          * Severidade
@@ -4161,6 +4582,13 @@ export interface components {
             /** Obs */
             obs?: string | null;
         };
+        /** TrocarSenha */
+        TrocarSenha: {
+            /** Atual */
+            atual: string;
+            /** Nova */
+            nova: string;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -4277,6 +4705,521 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    ver_sessao_sessao_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstadoSessao"];
+                };
+            };
+        };
+    };
+    entrar_sessao_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Entrar"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MinhaConta"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroApi"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sair_sessao_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    trocar_minha_senha_sessao_senha_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrocarSenha"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MinhaConta"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_contas_contas_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Conta"][];
+                };
+            };
+        };
+    };
+    criar_conta_contas_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NovaConta"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SenhaProvisoria"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apagar_conta_contas__login__delete: {
+        parameters: {
+            query: {
+                /** @description Repita o login para confirmar. */
+                confirmar: string;
+            };
+            header?: never;
+            path: {
+                login: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    alterar_conta_contas__login__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                login: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AlterarConta"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Conta"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    nova_senha_provisoria_contas__login__senha_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                login: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SenhaProvisoria"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ver_planos_contas_planos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanosEModulos"];
+                };
+            };
+        };
+    };
+    salvar_modulo_contas_modulos__codigo_modulo__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                codigo_modulo: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SalvarPacote"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanosEModulos"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apagar_modulo_contas_modulos__codigo_modulo__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                codigo_modulo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanosEModulos"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    salvar_plano_contas_planos__codigo_plano__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                codigo_plano: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SalvarPacote"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanosEModulos"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apagar_plano_contas_planos__codigo_plano__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                codigo_plano: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanosEModulos"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_pessoas_projetos__codigo__pessoas_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                codigo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pessoa"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    convidar_projetos__codigo__pessoas__login__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                codigo: string;
+                login: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Convite"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pessoa"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    desconvidar_projetos__codigo__pessoas__login__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                codigo: string;
+                login: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pessoa"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     listar_projetos_get: {
         parameters: {
             query?: never;

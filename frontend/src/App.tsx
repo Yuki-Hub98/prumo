@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
+import { AVISO_SAIU } from "./api/cliente";
+import { ContaAtual, useSessao, useTrocarConta } from "./conta";
+import { TelaEntrar, TrocarSenha } from "./componentes/Entrar";
 import { ListaProjetos } from "./componentes/ListaProjetos";
+import { TelaContas } from "./componentes/TelaContas";
 import { TelaProjeto } from "./componentes/TelaProjeto";
 
 /**
@@ -27,14 +31,42 @@ function projetoDoHash(): {
   };
 }
 
+/** Só passa daqui quem entrou; com senha provisória, só depois de trocar. */
 export function App() {
+  const sessao = useSessao();
+  const trocar = useTrocarConta();
+  useEffect(() => {
+    const saiu = () => trocar(null);
+    window.addEventListener(AVISO_SAIU, saiu);
+    return () => window.removeEventListener(AVISO_SAIU, saiu);
+  });
+  if (!sessao.data)
+    return (
+      <p className={`p-6 ${sessao.error ? "text-erro" : "text-tinta-suave"}`}>
+        {sessao.error ? `Não consegui falar com a API (${sessao.error.message}). Ela está rodando?` : "Carregando…"}
+      </p>
+    );
+  const conta = sessao.data.conta;
+  if (!conta) return <TelaEntrar semContas={sessao.data.sem_contas} />;
+  return (
+    <ContaAtual.Provider value={conta}>{conta.trocar_senha ? <TrocarSenha /> : <Telas admin={conta.nivel === "admin"} />}</ContaAtual.Provider>
+  );
+}
+
+function Telas({ admin }: { admin: boolean }) {
+  const [pagina, setPagina] = useState(window.location.hash);
   const [local, setLocal] = useState(projetoDoHash);
   useEffect(() => {
-    const ouvir = () => setLocal(projetoDoHash());
+    const ouvir = () => {
+      setLocal(projetoDoHash());
+      setPagina(window.location.hash);
+    };
     window.addEventListener("hashchange", ouvir);
     return () => window.removeEventListener("hashchange", ouvir);
   }, []);
   const ir = (c: string | null) => (window.location.hash = c ? `/p/${c}` : "");
+  if (pagina === "#/senha") return <TrocarSenha aoCancelar={() => ir(null)} />;
+  if (pagina === "#/contas" && admin) return <TelaContas aoVoltar={() => ir(null)} />;
   return local ? (
     <TelaProjeto
       key={local.codigo}

@@ -1,8 +1,8 @@
 import { BotaoTema } from "./BotaoTema";
 import { Box, PencilRuler } from "lucide-react";
 import { Marca } from "./Logo";
-import { alternar } from "../estilo";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { alternar, opcao } from "../estilo";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { api, ou, type Cores, type Medida, type MovelTela, type Problema } from "../api/cliente";
 import { proximoId, type Pt } from "../editor/geometria";
 import { lajeComContorno, vigaEntre, type Elemento } from "../estruturas";
@@ -18,7 +18,10 @@ import { NovoAndar } from "./NovoAndar";
 import { PainelTinta } from "./PainelTinta";
 import { Tela3D } from "./Tela3D";
 import { Abas, ColunaLateral } from "./ColunaLateral";
-import { useEditar, useGeometria, useProblemas, useProjeto, useUnidade, useVariacoes } from "../dados";
+import { Bloqueado } from "./Bloqueado";
+import { MenuConta } from "./MenuConta";
+import { type Funcao, useConta, usePode } from "../conta";
+import { useEditar, useGeometria, useProblemas, useProjeto, useProjetos, useUnidade, useVariacoes } from "../dados";
 import { AdicionarMovel, FaixaPreliminar, FaltaMedir, PainelMovel, PainelProblemas, piorGravidade } from "./Paineis";
 import { Planta, type Item, type LadoMovel } from "./Planta";
 
@@ -38,6 +41,21 @@ export function TelaProjeto({
   variacaoInicial?: string;
   aoVoltar: () => void;
 }) {
+  const pode = usePode();
+  const { nivel } = useConta();
+  const acesso = useProjetos().data?.find((p) => p.codigo === codigo)?.acesso;
+  /** Leitor, ou projeto dividido só para ver: nada na tela muda o projeto. */
+  const soLer = nivel === "leitor" || acesso === "leitura";
+  const podeMover = !soLer && pode("moveis");
+  /** O painel, se a conta tem a função dele; para quem só lê, com os campos travados. */
+  const painel = (f: Funcao, o_que: string, conteudo: () => ReactNode) =>
+    pode(f) || (soLer && f === "fotos") ? ( // quem só vê olha as fotos que o dono já fez
+      <fieldset disabled={soLer} className="min-w-0">
+        {conteudo()}
+      </fieldset>
+    ) : (
+      <Bloqueado o_que={o_que} />
+    );
   const projeto = useProjeto(codigo);
   const pavimentos = projeto.data?.projeto.pavimentos ?? [];
   const [pav, setPav] = useState<string | null>(null);
@@ -68,7 +86,7 @@ export function TelaProjeto({
     if (m) setComodo(m.comodo);
   };
   const [novos, setNovos] = useState<Problema[]>([]);
-  const acoes = useRascunho(codigo, setNovos);
+  const acoes = useRascunho(codigo, setNovos, soLer);
   // "Ver na planta" de um problema (pisca na planta) e "Ver o que falta medir" da faixa
   const [destaque, setDestaque] = useState<{ p: Problema; vez: number } | null>(null);
   const [pedidoFalta, setPedidoFalta] = useState(0);
@@ -210,7 +228,7 @@ export function TelaProjeto({
 
   return (
     <div className="flex h-screen flex-col">
-      <header className="flex items-center gap-4 border-b border-linha bg-superficie px-4 py-2">
+      <header className="flex items-center gap-2 border-b border-linha bg-superficie px-3 py-2 whitespace-nowrap">
         <button
           className="flex items-center gap-1.5 rounded-md px-1 text-sm text-tinta-suave hover:text-tinta"
           onClick={aoVoltar}
@@ -238,7 +256,7 @@ export function TelaProjeto({
               </option>
             ))}
           </select>
-          <NovoAndar
+          {!soLer && pode("planta") && <NovoAndar
             codigo={codigo}
             pavimentos={pavimentos}
             atual={pavimento}
@@ -250,9 +268,10 @@ export function TelaProjeto({
               setVer3d(false);
               setModo("planta");
             }}
-          />
+          />}
         </div>
-        <div className="ml-4 flex shrink-0 overflow-hidden rounded-md border border-linha-forte text-sm">
+        {soLer && <span className="rounded-md bg-superficie-2 px-2 py-0.5 text-xs text-tinta-suave">Só ver</span>}
+        {!soLer && <div className="flex shrink-0 overflow-hidden rounded-md border border-linha-forte text-sm">
           {(["moveis", "planta"] as const).map((m) => (
             <button
               key={m}
@@ -268,7 +287,7 @@ export function TelaProjeto({
               {m === "moveis" ? "Móveis e cores" : "Editar planta"}
             </button>
           ))}
-        </div>
+        </div>}
         <div className="flex shrink-0 overflow-hidden rounded-md border border-linha-forte text-sm">
           {([false, true] as const).map((v) => (
             <button
@@ -283,12 +302,13 @@ export function TelaProjeto({
             </button>
           ))}
         </div>
-        <BotoesDesfazer acoes={acoes} aoHistorico={() => setHistorico((h) => !h)} />
+        {!soLer && <BotoesDesfazer acoes={acoes} aoHistorico={() => setHistorico((h) => !h)} />}
         <Exportar codigo={codigo} pavimentos={pavimentos} comodo={comodo} unidade={unidade} />
         {editar.isPending && <span className="text-xs text-tinta-suave">Gravando…</span>}
         {editar.error && <span className="text-sm text-erro">{editar.error.message}</span>}
-        <span className="ml-auto">
+        <span className="ml-auto flex items-center">
           <BotaoTema />
+          <MenuConta compacto />
         </span>
       </header>
       <FaixaPreliminar
@@ -306,7 +326,9 @@ export function TelaProjeto({
               Cotas <span className="text-xs text-tinta-suave">({unidade})</span>
             </label>
           )}
-          {ver3d ? (
+          {ver3d && !pode("visor3d") ? (
+            <Bloqueado o_que="Ver em 3D" />
+          ) : ver3d ? (
             <Tela3D
               codigo={codigo}
               andares={pavimentos.map((p) => ({ id: p.id, nome: p.nome }))}
@@ -318,14 +340,22 @@ export function TelaProjeto({
               geometria={geometria.data}
               selecionado={selecionado}
               aoSelecionarMovel={selecionar}
-              aoMoverMovel={(id, [dx, dy]) => {
-                const m = geometria.data?.moveis.find((x) => x.id === id);
-                if (m) mover(m, [m.centro[0] + dx, m.centro[1] + dy]);
-              }}
-              aoGirarMovel={(id) => {
-                const m = geometria.data?.moveis.find((x) => x.id === id);
-                if (m) girar(m);
-              }}
+              aoMoverMovel={
+                podeMover
+                  ? (id, [dx, dy]) => {
+                      const m = geometria.data?.moveis.find((x) => x.id === id);
+                      if (m) mover(m, [m.centro[0] + dx, m.centro[1] + dy]);
+                    }
+                  : undefined
+              }
+              aoGirarMovel={
+                podeMover
+                  ? (id) => {
+                      const m = geometria.data?.moveis.find((x) => x.id === id);
+                      if (m) girar(m);
+                    }
+                  : undefined
+              }
             />
           ) : geometria.data ? (
             <Planta
@@ -335,6 +365,7 @@ export function TelaProjeto({
               selecionado={selecionado}
               aoSelecionar={selecionar}
               aoMover={mover}
+              fixo={!podeMover}
               aoRedimensionar={redimensionar}
               comodoSelecionado={comodo}
               aoSelecionarComodo={setComodo}
@@ -343,7 +374,7 @@ export function TelaProjeto({
               destaque={destaque}
               mostrarCotas={cotas}
               estrutura={
-                modo === "moveis" && aba === "estruturas"
+                modo === "moveis" && aba === "estruturas" && !soLer && pode("estruturas")
                   ? {
                       sel: estruturaSel,
                       aoSelecionar: setEstruturaSel,
@@ -361,7 +392,7 @@ export function TelaProjeto({
                   : undefined
               }
               editor={
-                modo === "planta"
+                modo === "planta" && pode("planta")
                   ? {
                       item,
                       destacadas: escolhendo ?? [],
@@ -387,7 +418,7 @@ export function TelaProjeto({
             <p className="p-4 text-tinta-suave">{geometria.error?.message ?? "Carregando…"}</p>
           )}
         </main>
-        <ColunaLateral titulo={modo === "planta" ? "Editar planta" : "Painel de edição"}>
+        <ColunaLateral titulo={soLer ? "Detalhes" : modo === "planta" ? "Editar planta" : "Painel de edição"}>
           {historico && (
             <div className="max-h-[50%] shrink-0 overflow-y-auto border-b border-linha">
               <PainelHistorico codigo={codigo} aoFechar={() => setHistorico(false)} />
@@ -395,7 +426,8 @@ export function TelaProjeto({
           )}
           {modo === "planta" ? (
             <div className="min-h-0 flex-1 overflow-y-auto">
-              {geometria.data && (
+              {!pode("planta") && <Bloqueado o_que="Editar planta" />}
+              {geometria.data && pode("planta") && (
                 <PainelPlanta
                   codigo={codigo}
                   pavimento={pavimento}
@@ -430,7 +462,7 @@ export function TelaProjeto({
                 aoTrocar={setAba}
               />
               <div className="min-h-0 flex-1 overflow-y-auto" role="tabpanel">
-                {aba === "movel" && (
+                {aba === "movel" && painel("moveis", "Mexer nos móveis", () => (
                   <>
                     {sel && geometria.data ? (
                       <PainelMovel
@@ -444,15 +476,22 @@ export function TelaProjeto({
                       />
                     ) : (
                       <p className="border-b border-linha p-3 text-sm text-tinta-suave">
-                        Clique num móvel na planta para editar medidas, girar ou encostar na parede.
+                        Clique num móvel na planta para {soLer ? "ver as medidas" : "editar medidas, girar ou encostar na parede"}.
                       </p>
                     )}
-                    {geometria.data && (
+                    {geometria.data && !soLer && (
                       <AdicionarMovel codigo={codigo} geometria={geometria.data} unidade={unidade} aoCriado={selecionar} />
                     )}
                   </>
+                ))}
+                {aba === "cores" && soLer && (
+                  <VariacoesParaVer
+                    nomes={comodo ? Object.entries(variacoesComodo ?? {}).map(([id, v]) => [id, v.nome ?? id]) : null}
+                    ativa={variacaoAtiva}
+                    aoAtivar={(nome) => comodo && setAtiva((a) => ({ ...a, [comodo]: nome }))}
+                  />
                 )}
-                {aba === "cores" &&
+                {aba === "cores" && !soLer && painel("cores", "Pintar", () =>
                   (comodo && geometria.data ? (
                     <PainelCores
                       key={comodo}
@@ -467,8 +506,8 @@ export function TelaProjeto({
                     />
                   ) : (
                     <p className="p-3 text-sm text-tinta-suave">Clique num cômodo para pintar paredes, piso e móveis.</p>
-                  ))}
-                {aba === "acabamentos" &&
+                  )))}
+                {aba === "acabamentos" && painel("pisos", "Escolher pisos e forros", () =>
                   (comodo && geometria.data ? (
                     <PainelAcabamentos
                       key={comodo}
@@ -481,8 +520,8 @@ export function TelaProjeto({
                     />
                   ) : (
                     <p className="p-3 text-sm text-tinta-suave">Clique num cômodo para escolher piso, cerâmica e forro.</p>
-                  ))}
-                {aba === "cores" && (
+                  )))}
+                {aba === "cores" && pode("tinta") && (
                   <PainelTinta
                     codigo={codigo}
                     pavimento={pavimento}
@@ -491,21 +530,21 @@ export function TelaProjeto({
                     )}
                   />
                 )}
-                {aba === "imagens" &&
+                {aba === "imagens" && painel("fotos", "Pedir fotos realistas", () =>
                   (comodo ? (
                     <>
-                      <PainelReferencias
+                      {pode("referencias") && <PainelReferencias
                         key={`ref-${comodo}`}
                         codigo={codigo}
                         comodo={comodo}
                         aoAtivarVariacao={(nome) => setAtiva((a) => ({ ...a, [comodo]: nome }))}
-                      />
+                      />}
                       <PainelImagens key={`img-${comodo}`} codigo={codigo} comodo={comodo} variacao={ativa[comodo] ?? "base"} />
                     </>
                   ) : (
                     <p className="p-3 text-sm text-tinta-suave">Clique num cômodo para pedir as imagens 3D dele.</p>
-                  ))}
-                {aba === "estruturas" && geometria.data && (
+                  )))}
+                {aba === "estruturas" && geometria.data && painel("estruturas", "Mexer nas estruturas", () => geometria.data && (
                   <PainelEstruturas
                     codigo={codigo}
                     pavimento={pavimento}
@@ -517,7 +556,7 @@ export function TelaProjeto({
                     tracando={tracando}
                     aoTracar={setTracando}
                   />
-                )}
+                ))}
                 {aba === "problemas" && (
                   <>
                     <PainelProblemas problemas={problemas} novos={novos} aoVer={verNaPlanta} />
@@ -529,7 +568,30 @@ export function TelaProjeto({
           )}
         </ColunaLateral>
       </div>
-      <BarraRascunho acoes={acoes} />
+      {!soLer && <BarraRascunho acoes={acoes} />}
+    </div>
+  );
+}
+
+/** Para quem só vê: troca entre as variações de cor prontas, sem mudar nenhuma. */
+function VariacoesParaVer({
+  nomes,
+  ativa,
+  aoAtivar,
+}: {
+  /** ``[código, nome]``; ``null``: nenhum cômodo escolhido. */
+  nomes: string[][] | null;
+  ativa: string;
+  aoAtivar: (codigo: string) => void;
+}) {
+  if (!nomes) return <p className="p-3 text-sm text-tinta-suave">Clique num cômodo para ver as variações de cor dele.</p>;
+  return (
+    <div className="flex flex-wrap gap-1 p-3 text-sm">
+      {[["base", "base"], ...nomes].map(([id, nome]) => (
+        <button key={id} className={`px-2 py-0.5 ${opcao(ativa === id)}`} aria-pressed={ativa === id} onClick={() => aoAtivar(id)}>
+          {nome}
+        </button>
+      ))}
     </div>
   );
 }

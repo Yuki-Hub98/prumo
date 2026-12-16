@@ -111,6 +111,7 @@ export function Planta({
   aoSelecionar,
   aoMover,
   aoRedimensionar,
+  fixo = false,
   comodoSelecionado,
   aoSelecionarComodo,
   cores,
@@ -142,6 +143,8 @@ export function Planta({
   aoSelecionar: (id: string | null) => void;
   aoMover: (movel: MovelTela, centro: [number, number]) => void;
   /** Puxar um lado do móvel selecionado: o lado oposto fica parado. */
+  /** Só olhar: clicar seleciona, mas nada se arrasta. */
+  fixo?: boolean;
   aoRedimensionar?: (movel: MovelTela, lado: LadoMovel, tamanho: number) => void;
 }) {
   const svg = useRef<SVGSVGElement>(null);
@@ -355,7 +358,7 @@ export function Planta({
         const c = canto ?? { de: cantoSel, para: cantoSel };
         setCanto({ de: c.de, para: [c.para[0] + dx, c.para[1] + dy] });
         setAlinhar(null);
-      } else if (!editor && selecionado) {
+      } else if (!editor && !fixo && selecionado) {
         const m = geometria.moveis.find((x) => x.id === selecionado);
         if (!m || (arrasto && !teclando)) return;
         ev.preventDefault();
@@ -889,14 +892,14 @@ export function Planta({
           <g
             key={m.id}
             transform={`translate(${d[0]},${-d[1]})`}
-            className={editor ? undefined : "cursor-move"}
+            className={editor ? undefined : fixo ? "cursor-pointer" : "cursor-move"}
             opacity={editor ? 0.35 : 1}
             pointerEvents={editor ? "none" : undefined}
             onPointerDown={(e) => {
               e.stopPropagation();
               (e.target as Element).setPointerCapture?.(e.pointerId);
               aoSelecionar(m.id);
-              setArrasto({ id: m.id, ini: emMm(e), d: [0, 0], tela: [e.clientX, e.clientY], solto: false });
+              if (!fixo) setArrasto({ id: m.id, ini: emMm(e), d: [0, 0], tela: [e.clientX, e.clientY], solto: false });
             }}
           >
             {/* halo do problema: 8 px na cor da gravidade, 40 % */}
@@ -954,6 +957,7 @@ export function Planta({
 
       {/* lados do móvel selecionado: puxar a alça muda a largura/profundidade (o lado oposto fica) */}
       {!editor &&
+        !fixo &&
         aoRedimensionar &&
         geometria.moveis
           .filter((m) => m.id === selecionado && !arrasto?.solto)

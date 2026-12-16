@@ -1,3 +1,4 @@
+import { usePode } from "../conta";
 import { opcao } from "../estilo";
 import { Line, OrbitControls } from "@react-three/drei";
 import { Hand, Lightbulb, LightbulbOff, LogOut, Moon, PersonStanding, RotateCw, Sun } from "lucide-react";
@@ -337,6 +338,8 @@ export default function Visor3D({
   /** Clique num móvel do modelo. */
   aoMovel?: (id: string) => void;
 }) {
+  const liberada = usePode()("imersao"); // interagir e imersão são do mesmo módulo
+  const semPlano = "Não está liberado na sua conta";
   const [vista, setVista] = useState<Vista3D>("cima");
   const [teto, setTeto] = useState(false);
   const { noite, estados } = modo;
@@ -398,10 +401,11 @@ export default function Visor3D({
         )}
         {acoes.length > 0 && !imersao && (
           <button
-            className={`ml-2 px-2 py-0.5 text-sm ${opcao(interagir)}`}
+            className={`ml-2 px-2 py-0.5 text-sm ${opcao(interagir)} disabled:cursor-not-allowed disabled:opacity-45`}
             aria-pressed={interagir}
+            disabled={!liberada}
             onClick={trocarModo}
-            title="Clique nas portas, gavetas, torneiras e luzes para usá-las"
+            title={liberada ? "Clique nas portas, gavetas, torneiras e luzes para usá-las" : semPlano}
           >
             <Hand size={14} className="mr-1 inline" />
             Interagir
@@ -410,10 +414,12 @@ export default function Visor3D({
         <button
           className={`px-2 py-0.5 text-sm ${opcao(imersao)} disabled:cursor-not-allowed disabled:opacity-45`}
           aria-pressed={imersao}
-          disabled={casa}
+          disabled={casa || !liberada}
           onClick={trocarImersao}
           title={
-            casa
+            !liberada
+              ? semPlano
+              : casa
               ? "Escolha um cômodo ou o pavimento inteiro para entrar"
               : imersao
                 ? "Voltar a ver por fora (Esc)"

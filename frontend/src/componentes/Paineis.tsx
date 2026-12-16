@@ -1,3 +1,4 @@
+import { usePode } from "../conta";
 import { EscolhaOrigem } from "./Origem";
 import { btn, opcao } from "../estilo";
 import { maiuscula } from "../texto";
@@ -50,6 +51,7 @@ export function PainelMovel({
   unidade: Unidade;
   aoRemovido: () => void;
 }) {
+  const pode = usePode();
   const projeto = useProjeto(codigo).data;
   const catalogo = useCatalogo().data as { itens: ItemCatalogo[] } | undefined;
   const editar = useEditar(codigo);
@@ -137,7 +139,7 @@ export function PainelMovel({
           aoFechar={() => setDetalhe(false)}
         />
       )}
-      <SalvarComoModelo codigo={codigo} comodo={comodo} movel={id} nomeAtual={movel.nome ?? ""} />
+      {pode("modelos") && <SalvarComoModelo codigo={codigo} comodo={comodo} movel={id} nomeAtual={movel.nome ?? ""} />}
       <form
         className="mb-2 flex flex-wrap items-center gap-1 text-sm"
         onSubmit={(e) => {
@@ -218,7 +220,7 @@ export function PainelMovel({
         }
       />
       {editar.error && <p className="mt-1 text-sm text-erro">{editar.error.message}</p>}
-      {movel.bancada && (
+      {movel.bancada && pode("planejados") && (
         <div className="-mx-3 mt-2 border-t border-linha">
           <EditorBancada
             codigo={codigo}
@@ -232,7 +234,7 @@ export function PainelMovel({
           />
         </div>
       )}
-      {geometria.moveis.find((m) => m.id === id)?.planejavel && (
+      {geometria.moveis.find((m) => m.id === id)?.planejavel && pode("planejados") && (
         <div className="-mx-3 mt-2 border-t border-linha">
           <EditorPlanejado
             codigo={codigo}

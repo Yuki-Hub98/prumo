@@ -1,5 +1,8 @@
 import { BotaoTema } from "./BotaoTema";
 import { Logo } from "./Logo";
+import { MenuConta } from "./MenuConta";
+import { Dividir } from "./Dividir";
+import { useConta } from "../conta";
 import { btn } from "../estilo";
 import { useState } from "react";
 import { api, ou } from "../api/cliente";
@@ -8,6 +11,7 @@ import { paraMm, type Unidade } from "../unidades";
 import { useQueryClient } from "@tanstack/react-query";
 
 export function ListaProjetos({ aoAbrir }: { aoAbrir: (codigo: string) => void }) {
+  const cria = useConta().nivel !== "leitor";
   const projetos = useProjetos();
   const unidade = useUnidade();
   const salvarUnidade = useSalvarUnidade();
@@ -55,6 +59,7 @@ export function ListaProjetos({ aoAbrir }: { aoAbrir: (codigo: string) => void }
             <option value="m">m</option>
           </select>
         </label>
+        <MenuConta />
         </div>
       </div>
       {projetos.error && (
@@ -69,7 +74,10 @@ export function ListaProjetos({ aoAbrir }: { aoAbrir: (codigo: string) => void }
           </li>
         ))}
       </ul>
-      <form onSubmit={criar} className="rounded-lg border border-linha bg-superficie p-4">
+      {projetos.data?.length === 0 && !cria && (
+        <p className="mb-8 text-tinta-suave">Nenhum projeto ainda. Eles aparecem aqui quando alguém dividir um com você.</p>
+      )}
+      {cria && <form onSubmit={criar} className="rounded-lg border border-linha bg-superficie p-4">
         <h2 className="mb-3 font-medium">Novo projeto</h2>
         <div className="flex flex-wrap items-end gap-3 text-sm">
           <label className="flex flex-col">
@@ -97,19 +105,20 @@ export function ListaProjetos({ aoAbrir }: { aoAbrir: (codigo: string) => void }
           </button>
         </div>
         {erro && <p className="mt-2 text-sm text-erro">{erro}</p>}
-      </form>
+      </form>}
     </div>
   );
 }
 
-type Resumo = { codigo: string; versao: number; imovel: string; apelido?: string | null; rascunho?: boolean };
+type Resumo = { codigo: string; versao: number; imovel: string; apelido?: string | null; rascunho?: boolean; acesso: "dono" | "edicao" | "leitura"; dono?: string | null };
 
 const CODIGO_VALIDO = /^[a-z0-9][a-z0-9_-]*$/;
 
 /** Cartão de um projeto na lista: abrir, editar (nome e código) e excluir. */
 function CartaoProjeto({ projeto: p, aoAbrir }: { projeto: Resumo; aoAbrir: (codigo: string) => void }) {
+  const cria = useConta().nivel !== "leitor";
   const qc = useQueryClient();
-  const [modo, setModo] = useState<"ver" | "editar" | "excluir">("ver");
+  const [modo, setModo] = useState<"ver" | "editar" | "excluir" | "dividir">("ver");
   const [apelido, setApelido] = useState(p.apelido ?? "");
   const [codigo, setCodigo] = useState(p.codigo);
   const [confirmar, setConfirmar] = useState("");
@@ -197,13 +206,25 @@ function CartaoProjeto({ projeto: p, aoAbrir }: { projeto: Resumo; aoAbrir: (cod
             {p.codigo} · {p.imovel} · versão {p.versao}
             {p.rascunho && <span className="ml-1 font-semibold text-aviso">· mudanças não salvas</span>}
           </div>
+          {p.dono && (
+            <div className="text-xs text-tinta-suave">
+              De {p.dono} · {p.acesso === "leitura" ? "só ver" : "ver e editar"}
+            </div>
+          )}
         </button>
-        {modo === "ver" && (
-          <button className={btn("fantasma", "xs")} onClick={() => abrirModo("editar")} title="Editar nome e código">
-            Editar
-          </button>
+        {modo === "ver" && p.acesso === "dono" && cria && (
+          <>
+            <button className={btn("fantasma", "xs")} onClick={() => abrirModo("dividir")} title="Deixar outra pessoa ver ou editar">
+              Dividir
+            </button>
+            <button className={btn("fantasma", "xs")} onClick={() => abrirModo("editar")} title="Editar nome e código">
+              Editar
+            </button>
+          </>
         )}
       </div>
+
+      {modo === "dividir" && <Dividir codigo={p.codigo} aoFechar={() => setModo("ver")} />}
 
       {modo === "editar" && (
         <form onSubmit={salvar} className="flex flex-col gap-2 border-t border-linha p-4 text-sm">
