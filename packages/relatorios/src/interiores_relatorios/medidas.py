@@ -23,7 +23,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.worksheet import Worksheet
 
-from interiores_core import catalogo, geometria
+from interiores_core import catalogo, geometria, revestimentos
 from interiores_core.carregar import ProjetoCarregado
 from interiores_core.medidas import Medida, Origem, medidas_em
 from interiores_core.modelo import (
@@ -73,6 +73,12 @@ _CAMPOS = {
     "largura_porta": "largura da folha da porta",
     "modulos": "módulo",
     "pe_direito": "pé-direito",
+    "revestimento_piso": "piso",
+    "revestimentos": "parede revestida",
+    "rebaixo": "desce do teto",
+    "regua": "largura da régua",
+    "de": "começa a (do piso)",
+    "ate": "termina a (do piso)",
     "peitoril": "peitoril",
     "pivo": "distância até o eixo",
     "raio": "raio dos cantos",
@@ -287,8 +293,8 @@ def _aba_comodo(aba: _Aba, carregado: ProjetoCarregado, pav: Pavimento, c: Comod
                 area if area is not None else "paredes não fecham",
                 c.pe_direito or pav.pe_direito,
                 pav.rodape,
-                c.piso,
-                c.teto,
+                revestimentos.descricao(c.revestimento_piso) if c.revestimento_piso else c.piso,
+                revestimentos.descricao(c.forro) if c.forro else c.teto,
             ]
         ],
     )
@@ -439,11 +445,56 @@ def montar_medidas(
         ws = wb.create_sheet(_titulo_aba(wb, c.nome, p.nome or p.id))
         _aba_comodo(_Aba(ws, unidade), carregado, p, c)
 
+    if any(c.revestimento_piso or c.revestimentos or c.forro for _, c in comodos):
+        ws = wb.create_sheet(_titulo_aba(wb, "Pisos e forros", "lista"))
+        _aba_acabamentos(_Aba(ws, unidade), carregado, comodos)
     _aba_lista(_Aba(wb.create_sheet(_titulo_aba(wb, "Todas as medidas", "lista")), unidade), todas)
     if chutes:
         ws = wb.create_sheet(_titulo_aba(wb, "Falta medir", "lista"))
         _aba_lista(_Aba(ws, unidade), chutes, medir=True)
     return wb
+
+
+def _aba_acabamentos(
+    aba: _Aba, carregado: ProjetoCarregado, comodos: list[tuple[Pavimento, Comodo]]
+) -> None:
+    """O que comprar de piso, cerâmica e forro em cada andar e onde vai cada um."""
+    aba.texto("Pisos, revestimentos e forros", TITULO)
+    aba.texto("A quantidade para comprar já tem a sobra dos cortes e das quebras.")
+    for pav in {p.id: p for p, _ in comodos}.values():
+        ids = {c.id for _, c in comodos}
+        so_estes = pav.model_copy(update={"comodos": [c for c in pav.comodos if c.id in ids]})
+        q = revestimentos.quantidades(so_estes, carregado.regras)
+        nomes = _nomes(pav)
+        aba.secao(
+            f"Comprar · {pav.nome or pav.id}",
+            [
+                "Produto", "Cor", "No lugar (m²)", "Comprar (m²)", "Peças", "Caixas",
+                "m² por caixa", "Onde",
+            ],
+            [
+                [
+                    x.produto, x.cor, round(x.area_m2, 2), round(x.comprar_m2, 2),
+                    x.pecas, x.caixas,
+                    f"{x.caixa_m2:.2f} (estimado: veja o rótulo)".replace(".", ",")
+                    if x.caixa_m2 and x.caixa_estimada else x.caixa_m2,
+                    ", ".join(x.onde),
+                ]
+                for x in q.compras
+            ],
+        )  # fmt: skip
+        aba.secao(
+            f"Por cômodo · {pav.nome or pav.id}",
+            ["Cômodo", "Onde", "Área (m²)", "Sobra (%)", "Comprar (m²)", "Produto", "Cor"],
+            [
+                [
+                    nomes[i.comodo], i.onde, round(i.area_m2, 2), i.sobra, round(i.comprar_m2, 2),
+                    i.produto, i.cor,
+                ]
+                for i in q.itens
+            ],
+        )  # fmt: skip
+    aba.larguras([40, 24, 16, 16, 16, 30, 32, 40])
 
 
 def _aba_lista(aba: _Aba, itens: list[Linha], medir: bool = False) -> None:

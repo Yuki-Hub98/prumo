@@ -41,6 +41,7 @@ from interiores_core import (
     geometria,
     lavanderia,
     planejado,
+    revestimentos,
     sala_planejada,
 )
 from interiores_core.acabamentos import ACABAMENTOS, cor_da_pedra
@@ -50,6 +51,7 @@ from interiores_core.modelo import (
     Comodo,
     Envidracamento,
     Escada,
+    Forro,
     Janela,
     Laje,
     Movel,
@@ -57,6 +59,7 @@ from interiores_core.modelo import (
     Pilar,
     PontoInstalacao,
     Porta,
+    Revestimento,
     Variacao,
 )
 from interiores_core.partes import ALTURA_MIN_CAIXA, CORPO, eh_cooktop, eh_cuba, parte_da_peca
@@ -71,7 +74,7 @@ from interiores_render.interacao import (
     tomba,
 )
 
-VERSAO_CENA = 37
+VERSAO_CENA = 38
 GUARDA_CORPO = 40
 """Largura do corrimão do guarda-corpo (mm)."""
 CORRIMAO = 50
@@ -226,6 +229,19 @@ def piso_polido(comodo: Comodo) -> bool:
     return "polid" in (comodo.piso or "").lower()
 
 
+RUGOSIDADE = {"polido": 0.06, "acetinado": 0.3, "fosco": 0.65}
+"""Brilho de cada acabamento de piso e revestimento."""
+ESPESSURA_REVESTIMENTO = 8.0
+"""Quanto a cerâmica avança sobre a face da parede no 3D (mm)."""
+ALTURA_RIPA = 40.0
+"""Ripa do forro ripado, em pé (mm)."""
+
+
+def _escurecer(cor: str, fator: float) -> str:
+    """Mesma cor, mais escura (rejunte, frestas, fundo do ripado)."""
+    return "#" + "".join(f"{round(int(cor[i : i + 2], 16) * fator):02X}" for i in (1, 3, 5))
+
+
 LUZ_W_M2 = 2.5
 """Luz de área no teto, por m² do cômodo (preenchimento; a luz do dia vem da janela)."""
 LUZ_FRACAO = 0.25
@@ -351,6 +367,8 @@ class _Cena:
         self.projeto = carregado.projeto
         self.comodo = comodo
         self.no_pavimento = no_pavimento
+        self.teto_na_foto = not no_pavimento
+        """O teto some só na vista de cima (o pavimento inteiro é visto sempre de fora)."""
         self.decorar = decorar
         """Decoração automática só na foto (cortina, tapete, quadros...): ver ``decoracao``."""
         self.decoracao: list[Polygon] = []
@@ -370,14 +388,18 @@ class _Cena:
         self.cores_paredes: dict[str, str] = {}
         self.cores_pecas: dict[str, dict[str, str]] = {}
         self.textura_piso = textura_piso(comodo)
+        self.cor_forro = revestimentos.cor(comodo.forro) if comodo.forro else ""
         if self.textura_piso == "porcelanato":  # padrão do piso frio (madeira seria marrom)
             self.cores["piso"] = CORES_PADRAO["piso_polido" if piso_polido(comodo) else "piso_frio"]
+        if comodo.revestimento_piso:
+            self.cores["piso"] = revestimentos.cor(comodo.revestimento_piso)
         if variacao is not None:
             c = variacao.cores
             for chave in ("parede", "piso", "teto", "rodape"):
                 valor = getattr(c, chave)
                 if valor:
                     self.cores[chave] = valor
+            self.cor_forro = c.teto or self.cor_forro  # o teto que se vê é o forro
             self.cores_moveis = dict(c.moveis)
             self.cores_paredes = dict(c.paredes)
             self.cores_pecas = {k: dict(v) for k, v in c.pecas.items()}
@@ -519,7 +541,58 @@ class _Cena:
 
     # -- arquitetura
 
+    def _mat_revestimento(
+        self, nome: str, r: Revestimento, cor: str, origem: tuple[float, float, float],
+        parede: float | None = None,
+    ) -> str:  # fmt: skip
+        """Material com o desenho das peças (``placa``), que o Blender e o visor desenham igual.
+        ``origem``: de onde a primeira peça sai; ``parede``: direção da face, em graus
+        (``None`` = deitado, no piso)."""
+        tipo = revestimentos.TIPOS[r.tipo]
+        comprimento = float(r.comprimento.valor) if r.comprimento else 0.0
+        largura = float(r.largura.valor) if r.largura else 0.0
+        jeito = revestimentos.assentamento(r)
+        return self.material(
+            nome, cor, textura="placa",
+            rugosidade=RUGOSIDADE[revestimentos.acabamento(r)],
+            placa={
+                "desenho": tipo.desenho, "comprimento": comprimento, "largura": largura,
+                "junta": float(tipo.junta), "cor_junta": r.rejunte or _escurecer(cor, 0.72),
+                "desloca": 0.5 if jeito == "amarrado" else 0.0, "mancha": tipo.mancha,
+                "angulo": (45.0 if jeito == "diagonal" else 0.0) + (90.0 if r.girar else 0.0),
+                "origem": [round(v, 1) for v in origem], "parede": parede,
+            },
+        )  # fmt: skip
+
+    def _mat_reguas(self, forro: Forro) -> str:
+        """Réguas do forro de madeira ou PVC, ao longo do lado maior do cômodo."""
+        tipo = revestimentos.FORROS[forro.tipo]
+        regua = float(forro.regua.valor if forro.regua else tipo.regua or 100)
+        x0, y0, _, _ = self.util.bounds
+        madeira = forro.tipo != "pvc"
+        return self.material(
+            self._n("forro"), self.cor_forro, textura="placa", rugosidade=0.45,
+            placa={
+                "desenho": "tabua" if madeira else "placa",
+                "comprimento": 2400.0 if madeira else 6000.0, "largura": regua,
+                "junta": 0.0 if forro.tipo == "ripado" else 4.0,
+                "cor_junta": _escurecer(self.cor_forro, 0.45 if madeira else 0.72),
+                "desloca": 0.5, "mancha": 0.08 if madeira else 0.0,
+                "angulo": self._sentido_forro(forro),
+                "origem": [round(x0, 1), round(y0, 1), 0.0], "parede": None,
+            },
+        )  # fmt: skip
+
+    def _sentido_forro(self, forro: Forro) -> float:
+        x0, y0, x1, y1 = self.util.bounds
+        return 90.0 if (y1 - y0 > x1 - x0) != forro.girar else 0.0
+
     def _mat_piso(self) -> str:
+        if self.comodo.revestimento_piso:
+            x0, y0, _, _ = self.util.bounds
+            return self._mat_revestimento(
+                self._n("piso"), self.comodo.revestimento_piso, self.cores["piso"], (x0, y0, 0.0)
+            )
         return self.material(
             self._n("piso"),
             self.cores["piso"],
@@ -537,6 +610,7 @@ class _Cena:
         pedacos = [q for p in _poligonos(chao) for q in _sem_furos(p)]
         for pol in pedacos:  # mesmo nome em todos: é por ele que a tela pinta o piso
             self.prisma(self._n("piso"), pol, -20, 0, piso)
+        self.forro()
         if self._laje_cobre():
             return  # a laje faz o teto (ver :meth:`vigas_e_lajes`)
         teto = self.material("teto", self.cores["teto"])
@@ -544,11 +618,93 @@ class _Cena:
             self._n("teto"), self.util, self.pe, self.pe + 20, teto, oculto_em=self._oculto_teto
         )
 
+    def forro(self) -> None:
+        """Forro abaixo da laje: gesso (liso, com tabica ou com sanca), lambri, ripado ou PVC.
+        Some com o teto nas vistas de cima."""
+        f = self.comodo.forro
+        if f is None:
+            return
+        z = revestimentos.altura_forro(self.pav, self.comodo)
+        if z <= 0:
+            return
+        oculto = self._oculto_teto
+        area: BaseGeometry = self.util
+        for vao in geometria.furos_de_escada(self.pav):  # por onde a escada sobe
+            area = area.difference(vao)
+
+        def por(g: BaseGeometry, z0: float, z1: float, mat: str, nome: str = "forro") -> None:
+            for pol in (q for p in _poligonos(g) for q in _sem_furos(p)):
+                self.prisma(self._n(nome), pol, z0, z1, mat, oculto_em=oculto)
+
+        if f.tipo == "ripado":
+            ripa = float(f.regua.valor if f.regua else revestimentos.FORROS["ripado"].regua or 30)
+            fundo = self.material("forro_fundo", _escurecer(self.cor_forro, 0.3), rugosidade=0.9)
+            por(area, z + ALTURA_RIPA, z + ALTURA_RIPA + 10, fundo, "forro-fundo")
+            mat = self._mat_reguas(f)
+            x0, y0, x1, y1 = self.util.bounds
+            deitada = self._sentido_forro(f) == 0.0
+            a, fim = (y0, y1) if deitada else (x0, x1)
+            while a < fim:  # ripa, vão do mesmo tamanho, ripa...
+                b = a + ripa
+                faixa = shapely_box(x0, a, x1, b) if deitada else shapely_box(a, y0, b, y1)
+                por(area.intersection(faixa), z, z + ALTURA_RIPA, mat)
+                a = b + ripa
+            return
+        if f.tipo in ("madeira", "pvc"):
+            por(area, z, z + 12, self._mat_reguas(f))
+            return
+        gesso = self.material(self._n("forro"), self.cor_forro, rugosidade=0.85)
+        miolo = revestimentos.miolo_da_sanca(self.util) if f.borda == "sanca" else None
+        if f.borda == "tabica":
+            por(area.buffer(-revestimentos.TABICA, join_style="mitre"), z, z + 13, gesso)
+        elif miolo is None:
+            por(area, z, z + 13, gesso)
+        else:
+            por(area.difference(miolo), z, z + 60, gesso)
+            # fita de led na aba, virada para o meio
+            led = self.material("led_sanca", "#FFE2B8", emissao=6.0)
+            fita = miolo.difference(miolo.buffer(-8, join_style="mitre")).intersection(area)
+            por(fita, z + 35, z + 55, led, "forro-led")
+
+    def revestimentos_(self) -> None:
+        """Cerâmica (ou pedra, madeira...) na face das paredes voltada para o cômodo, como uma
+        placa fina por cima da parede, já sem os vãos."""
+        e = ESPESSURA_REVESTIMENTO
+        anel = self.util.difference(self.util.buffer(-e, join_style="mitre"))
+        for i, f in enumerate(revestimentos.faces(self.pav, self.comodo)):
+            tam = math.dist(f.p, f.q)
+            ux, uy = (f.q[0] - f.p[0]) / tam, (f.q[1] - f.p[1]) / tam
+            z0 = min(r.z0 for r in f.retangulos)
+            mat = self._mat_revestimento(
+                self._n(f"revestimento-{f.parede}-{i}"), f.revestimento,
+                revestimentos.cor(f.revestimento), (*f.p, z0), math.degrees(math.atan2(uy, ux)),
+            )  # fmt: skip
+            for k, r in enumerate(f.retangulos):
+                # nas pontas da face avança a espessura: fecha a quina viva de um "L"
+                s0 = r.s0 - (e if r.s0 < 1 else 0)
+                s1 = r.s1 + (e if r.s1 > tam - 1 else 0)
+                cantos = [(s0, -1.0), (s1, -1.0), (s1, e + 1), (s0, e + 1)]
+                faixa = Polygon(
+                    [(f.p[0] + ux * s - uy * d, f.p[1] + uy * s + ux * d) for s, d in cantos]
+                )
+                with self.marcando(parede=f.parede, revestimento="1"):
+                    for pol in _poligonos(anel.intersection(faixa)):
+                        nome = self._n(f"revestimento-{f.parede}-{i}-{k}")
+                        self.prisma(nome, pol, r.z0, r.z1, mat)
+
+    def _teto_em(self, ponto: Point) -> float:
+        """Altura do teto que se vê naquele ponto: o forro ou, fora dele, a laje."""
+        f = self.comodo.forro
+        area = revestimentos.area_rebaixada(f, self.util) if f else None
+        if area is not None and area.contains(ponto):
+            return revestimentos.altura_forro(self.pav, self.comodo)
+        return float(self.pe)
+
     @property
     def _oculto_teto(self) -> list[str]:
         """Vistas onde o teto (e a laje e as vigas) some: no pavimento as duas vistas são de
         fora, por cima."""
-        return ["superior", "perspectiva"] if self.no_pavimento else ["superior"]
+        return ["superior"] if self.teto_na_foto else ["superior", "perspectiva"]
 
     def _laje_cobre(self) -> bool:
         """Alguma laje do pavimento cobre (quase todo) este cômodo."""
@@ -850,7 +1006,12 @@ class _Cena:
             fora = (-n[0] * s, -n[1] * s)  # normal para fora do cômodo
             if fora[0] * dx + fora[1] * dy < 0.2:
                 continue  # parede do fundo ou de lado: fica inteira
-            for item in self.prismas[pecas.p0 : pecas.p1] + self.caixas[pecas.c0 : pecas.c1]:
+            placas = [
+                p for p in self.prismas
+                if (e := p.get("extras", {})).get("revestimento") and e.get("parede") == pid
+            ]  # fmt: skip
+            daqui = self.prismas[pecas.p0 : pecas.p1] + self.caixas[pecas.c0 : pecas.c1]
+            for item in daqui + placas:
                 item["oculto_em"] = [*item.get("oculto_em", []), "superior"]
             for i, pol in enumerate(pecas.cheio):
                 extra = {"oculto_em": outras} if outras else {}
@@ -1058,13 +1219,14 @@ class _Cena:
             no_teto = isinstance(i, PontoInstalacao) and i.tipo == "ponto_luz"
             if no_teto and self.util.contains(Point(i.posicao)):  # type: ignore[union-attr]
                 x, y = i.posicao
+                teto = self._teto_em(Point(x, y))
                 tamanho = (380.0, 380.0, 70.0)
                 oculto = ["superior", "perspectiva"] if self.no_pavimento else ["superior"]
                 with self.agindo(
                     f"luz/{i.id}", "Luz do teto", tipo="luz", aberta=True,
-                    pontos=((x, y, self.pe - 120.0),), cor="#FFE9CC",
+                    pontos=((x, y, teto - 120.0),), cor="#FFE9CC",
                 ):  # fmt: skip
-                    self.caixa(f"luminaria-{i.id}", (x, y, self.pe - 35), tamanho, 0.0, mat, 30,
+                    self.caixa(f"luminaria-{i.id}", (x, y, teto - 35), tamanho, 0.0, mat, 30,
                                oculto)  # fmt: skip
 
     def chuveiros(self) -> None:
@@ -1378,6 +1540,10 @@ class _Cena:
                 portas.append(LineString([a, b]).buffer(parede.espessura.valor, cap_style="flat"))
         if portas:
             faixa = faixa.difference(unary_union(portas))
+        for f in revestimentos.faces(self.pav, self.comodo):  # a cerâmica que desce até o piso
+            if f.revestimento.de is None or f.revestimento.de.valor < h:
+                linha = LineString([f.p, f.q]).buffer(13, cap_style="square")
+                faixa = faixa.difference(linha)
         for i, pol in enumerate(_poligonos(faixa)):
             self.prisma(self._n(f"rodape-{i}"), pol, 0, h, mat)
 
@@ -1873,7 +2039,7 @@ class _Cena:
         return [
             {
                 "tipo": "area",
-                "posicao": [c.x, c.y, self.pe - 30],
+                "posicao": [c.x, c.y, revestimentos.altura_forro(self.pav, self.comodo) - 30],
                 "tamanho": [(x1 - x0) * LUZ_FRACAO, (y1 - y0) * LUZ_FRACAO],
                 # luz de teto menor que o cômodo: as paredes escurecem para os cantos e os
                 # móveis ganham volume (a do tamanho do cômodo deixava tudo chapado)
@@ -3384,6 +3550,7 @@ def montar_cena(
     cena.paredes()
     cena.escadas_()
     cena.vigas_e_lajes()
+    cena.revestimentos_()
     cena.rodape()
     cena.moveis_()
     cena.chuveiros()
@@ -3578,6 +3745,7 @@ def montar_cena_pavimento(
             cena.pilares()  # uma vez só, para o pavimento inteiro
         cena.paredes()
         ocupado = cena.ocupado
+        cena.revestimentos_()
         cena.rodape()
         cena.moveis_()
         cena.chuveiros()

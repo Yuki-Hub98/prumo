@@ -48,6 +48,7 @@ from interiores_core import (
     geometria,
     lavanderia,
     planejado,
+    revestimentos,
     sala_planejada,
 )
 from interiores_core.carregar import ProjetoCarregado
@@ -72,7 +73,7 @@ from interiores_core.regras import VERSAO_REGRAS, checar
 
 GUARDA_CORPO = 40
 """Espessura do guarda-corpo desenhado na planta (mm)."""
-VERSAO_GERADOR = f"interiores-cad {__version__} · planta v15 · {VERSAO_REGRAS}"
+VERSAO_GERADOR = f"interiores-cad {__version__} · planta v16 · {VERSAO_REGRAS}"
 
 
 def caixa_do_texto(linhas: list[str], centro: tuple[float, float], altura: float,
@@ -888,11 +889,14 @@ class _Planta:
             miolo = util.buffer(-self.mm(4)) if not util.buffer(-self.mm(4)).is_empty else util
             vazio: BaseGeometry = miolo.difference(livres) if obstaculos else miolo
             info = f"{area:.2f} m²".replace(".", ",") + f" · pé-direito {pe}"
+            piso = revestimentos.descricao(c.revestimento_piso) if c.revestimento_piso else ""
             # caixa do texto (mm de modelo), para achar um lugar onde ele caiba inteiro
-            larg = max(len(c.nome) * Texto.TITULO_COMODO, len(info) * Texto.INFO_COMODO) * self.mm(
-                LARGURA_LETRA
-            )
+            larg = max(
+                len(c.nome) * Texto.TITULO_COMODO, max(len(info), len(piso)) * Texto.INFO_COMODO
+            ) * self.mm(LARGURA_LETRA)
             alt = self.mm(Texto.TITULO_COMODO * 1.4 + Texto.INFO_COMODO * 1.4)
+            if piso:
+                alt += self.mm(Texto.INFO_COMODO * 1.8)
             cabe = _onde_cabe(vazio, larg, alt)
             alvo = cabe or _maior_poligono(vazio) or _maior_poligono(util)
             if alvo is None:
@@ -901,6 +905,9 @@ class _Planta:
             h = self.mm(Texto.TITULO_COMODO)
             self.texto(c.nome, (p.x, p.y + h * 0.7), Texto.TITULO_COMODO, "TEXTO")
             self.texto(info, (p.x, p.y - h * 0.7), Texto.INFO_COMODO, "TEXTO")
+            if piso:
+                abaixo = p.y - h * 0.7 - self.mm(Texto.INFO_COMODO * 1.6)
+                self.texto(piso, (p.x, abaixo), Texto.INFO_COMODO, "TEXTO")
 
     # -- cotas
 

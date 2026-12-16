@@ -62,6 +62,7 @@ def vizinhos(cena: _Cena, carregado: ProjetoCarregado, longe: bool = False) -> l
             viz = _Cena(carregado, cena.pav, comodo, None, no_pavimento=True)
         except ValueError:  # cômodo que não fecha: fica de fora da foto
             continue
+        viz.teto_na_foto = True  # a câmera está dentro da casa: vê o teto do cômodo ao lado
         viz.prismas, viz.caixas, viz.malhas = cena.prismas, cena.caixas, cena.malhas
         viz.ocupado, viz.paredes_feitas = cena.ocupado, cena.paredes_feitas
         viz.portas_feitas = cena.portas_feitas  # folhas que só saem uma vez
@@ -71,6 +72,7 @@ def vizinhos(cena: _Cena, carregado: ProjetoCarregado, longe: bool = False) -> l
         viz.piso_teto()
         viz.paredes()
         cena.ocupado = viz.ocupado
+        viz.revestimentos_()
         viz.rodape()
         viz.moveis_()
         viz.luminarias()
