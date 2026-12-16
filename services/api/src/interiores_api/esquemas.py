@@ -11,6 +11,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from interiores_core import revestimentos
 from interiores_core.medidas import Medida, Origem
 from interiores_core.modelo import (
     Bancada,
@@ -158,6 +159,23 @@ class Malha3D(_Esquema):
     extras: dict[str, str] = Field(default_factory=dict, description="estrutura, pavimento...")
 
 
+class Placa3D(_Esquema):
+    """Desenho das peças de um piso, revestimento ou forro em réguas (mm e graus)."""
+
+    desenho: Literal["placa", "tabua", "liso"]
+    comprimento: float
+    largura: float
+    junta: float
+    cor_junta: str
+    desloca: float = Field(description="Quanto uma fiada anda em relação à outra (0 a 1).")
+    mancha: float = Field(description="Variação do tom de uma peça para a outra.")
+    angulo: float
+    origem: tuple[float, float, float]
+    parede: float | None = Field(
+        description="Direção da face, em graus; null = deitado (piso e forro)."
+    )
+
+
 class Material3D(_Esquema):
     cor: str
     rugosidade: float = 0.6
@@ -165,6 +183,7 @@ class Material3D(_Esquema):
     metal: bool = False
     vidro: bool = False
     emissao: float | None = None
+    placa: Placa3D | None = None
     tabuas: bool = Field(
         default=True,
         description="Textura de madeira: ``True`` em tábuas com frestas (piso); ``False``, peça "
@@ -251,6 +270,17 @@ class Tinta(_Esquema):
     grupos: list[GrupoTinta]
     superficies: list[SuperficieTinta]
     parametros: dict[str, Any] = Field(description="Rendimento, demãos, perda e latas usados.")
+
+
+class QuantidadesAcabamento(_Esquema):
+    """Quanto comprar de piso, revestimento e forro no pavimento."""
+
+    versao: int
+    preliminar: bool = Field(
+        description="Há medida estimada no pavimento: confira antes de comprar."
+    )
+    itens: list[revestimentos.Item]
+    compras: list[revestimentos.Compra]
 
 
 class PedidoRenderPavimento(_Esquema):

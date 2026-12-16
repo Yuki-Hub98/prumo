@@ -45,6 +45,7 @@ from interiores_api.esquemas import (
     PedidoRenderPavimento,
     Preferencias,
     ProjetoCompleto,
+    QuantidadesAcabamento,
     RedimensionarMovel,
     ReferenciaResumo,
     RendersApagados,
@@ -57,7 +58,7 @@ from interiores_api.esquemas import (
 )
 from interiores_api.servicos import Servico
 from interiores_banco.conexao import sessao as abrir_sessao
-from interiores_core import catalogo, catalogo_aberturas, edicao
+from interiores_core import catalogo, catalogo_aberturas, edicao, revestimentos
 from interiores_core import edicao_moveis as em
 from interiores_core.modelo import Parede, Variacao
 from interiores_core.tela import PavimentoTela, PlanejadoTela
@@ -189,6 +190,12 @@ def criar_modelo_abertura(svc: Svc, pedido: NovoModeloAbertura) -> ModeloAbertur
 @geral.delete("/modelos-aberturas/{codigo_modelo}", status_code=204)
 def apagar_modelo_abertura(svc: Svc, codigo_modelo: str) -> None:
     svc.apagar_modelo_abertura(codigo_modelo)
+
+
+@geral.get("/catalogo/acabamentos")
+def ver_catalogo_acabamentos() -> revestimentos.Catalogo:
+    """Pisos, revestimentos de parede e forros: nomes, cores, tamanhos de loja e padrões."""
+    return revestimentos.catalogo()
 
 
 @geral.get("/catalogo/aberturas")
@@ -787,6 +794,12 @@ def tinta_xlsx(svc: Svc, codigo: str, pavimento: str, variacao: Escolhas = []) -
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         headers={"Content-Disposition": f'attachment; filename="tinta-{codigo}-{pavimento}.xlsx"'},
     )
+
+
+@render.get("/projetos/{codigo}/pavimentos/{pavimento}/acabamentos")
+def acabamentos(svc: Svc, codigo: str, pavimento: str) -> QuantidadesAcabamento:
+    """Pisos, paredes revestidas e forros do andar: m² com a sobra, peças e caixas."""
+    return svc.acabamentos(codigo, pavimento)
 
 
 @render.get("/projetos/{codigo}/comodos/{comodo}/vistas")

@@ -21,6 +21,7 @@ import {
 import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import type { Esquemas } from "../api/cliente";
+import { MaterialPlaca, placaPadrao } from "./placa";
 
 export type Cena3D = Esquemas["Cena3D"];
 type Prisma = Esquemas["Prisma3D"];
@@ -42,7 +43,7 @@ export function giroThree(graus: number): number {
 
 function material(nome: string, m: Mat | undefined): MeshStandardMaterial {
   const cor = new Color(m?.cor ?? "#cccccc");
-  const mat = new MeshStandardMaterial({
+  const parametros = {
     color: cor,
     roughness: m?.rugosidade ?? 0.6,
     metalness: m?.metal ? 0.6 : 0,
@@ -50,7 +51,9 @@ function material(nome: string, m: Mat | undefined): MeshStandardMaterial {
     opacity: m?.vidro ? 0.35 : 1,
     emissive: m?.emissao ? cor : new Color("#000000"),
     emissiveIntensity: m?.emissao ? 0.8 : 1,
-  });
+  };
+  const placa = m?.placa ?? (m && /^piso(-|$)/.test(nome) ? placaPadrao(m) : null);
+  const mat = placa ? new MaterialPlaca(parametros, placa) : new MeshStandardMaterial(parametros);
   mat.name = nome;
   return mat;
 }
