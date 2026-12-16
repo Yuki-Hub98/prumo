@@ -60,11 +60,82 @@ class Base(DeclarativeBase):
 Codigo = String(64)
 
 
+class Modulo(Base):
+    """Pacote de funções do sistema (``interiores_core.contas.FUNCOES``), montado pelo admin."""
+
+    __tablename__ = "modulo"
+
+    codigo: Mapped[str] = mapped_column(String(40), primary_key=True)
+    nome: Mapped[str] = mapped_column(String(60))
+    descricao: Mapped[str] = mapped_column(Text, server_default="")
+    funcoes: Mapped[list[Any]] = mapped_column(JSONB, comment="códigos das funções")
+    ordem: Mapped[int]
+
+
+class Plano(Base):
+    """Pacote de módulos (grátis, pro, premium). Preço e cobrança entram em tabelas próprias."""
+
+    __tablename__ = "plano"
+
+    codigo: Mapped[str] = mapped_column(String(40), primary_key=True)
+    nome: Mapped[str] = mapped_column(String(60))
+    descricao: Mapped[str] = mapped_column(Text, server_default="")
+    modulos: Mapped[list[Any]] = mapped_column(JSONB, comment="códigos dos módulos")
+    ordem: Mapped[int]
+
+
+class Usuario(Base):
+    """Conta de uma pessoa. A senha é guardada só como resumo (scrypt com sal)."""
+
+    __tablename__ = "usuario"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    login: Mapped[str] = mapped_column(String(40), unique=True)
+    nome: Mapped[str] = mapped_column(String(120))
+    nivel: Mapped[str] = mapped_column(String(10), comment="admin | editor | leitor")
+    plano: Mapped[str] = mapped_column(ForeignKey("plano.codigo"))
+    liberados: Mapped[list[Any]] = mapped_column(
+        JSONB, server_default=text("'[]'::jsonb"), comment="módulos além dos do plano"
+    )
+    bloqueados: Mapped[list[Any]] = mapped_column(
+        JSONB, server_default=text("'[]'::jsonb"), comment="módulos tirados desta conta"
+    )
+    senha: Mapped[str] = mapped_column(Text, comment="scrypt$n$r$p$sal$resumo")
+    trocar_senha: Mapped[bool] = mapped_column(
+        Boolean, comment="a senha é provisória: só deixa trocar"
+    )
+    ativo: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
+    falhas: Mapped[int] = mapped_column(
+        Integer, server_default=text("0"), comment="senhas erradas seguidas"
+    )
+    bloqueado_ate: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    ultimo_acesso: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class SessaoLogin(Base):
+    """Quem está com a tela aberta. O código da sessão fica só no navegador; aqui, o resumo."""
+
+    __tablename__ = "sessao_login"
+
+    resumo: Mapped[str] = mapped_column(String(64), primary_key=True, comment="sha256 do código")
+    usuario_id: Mapped[int] = mapped_column(
+        ForeignKey("usuario.id", ondelete="CASCADE"), index=True
+    )
+    expira_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    visto_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
 class Projeto(Base):
     __tablename__ = "projeto"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     codigo: Mapped[str] = mapped_column(Codigo, unique=True)
+    dono_id: Mapped[int | None] = mapped_column(
+        ForeignKey("usuario.id"),
+        index=True,
+        comment="vazio só até existir um admin, que fica com os projetos sem dono",
+    )
     schema_version: Mapped[int]
     imovel_tipo: Mapped[str] = mapped_column(String(20))
     endereco_apelido: Mapped[str | None] = mapped_column(Text)
@@ -91,6 +162,20 @@ class Projeto(Base):
         back_populates="projeto", cascade="all, delete-orphan", order_by="Pavimento.ordem"
     )
     medidas: Mapped[list[Medida]] = relationship(cascade="all, delete-orphan")
+
+
+class ProjetoPessoa(Base):
+    """Pessoa convidada para um projeto que não é dela."""
+
+    __tablename__ = "projeto_pessoa"
+
+    projeto_id: Mapped[int] = mapped_column(
+        ForeignKey("projeto.id", ondelete="CASCADE"), primary_key=True
+    )
+    usuario_id: Mapped[int] = mapped_column(
+        ForeignKey("usuario.id", ondelete="CASCADE"), primary_key=True, index=True
+    )
+    pode_editar: Mapped[bool] = mapped_column(Boolean)
 
 
 class _DoPavimento:
@@ -347,16 +432,14 @@ class Render(Base):
 
 
 class ModeloProprio(Base):
-    """Móvel editado guardado para reaproveitar (vale para todos os projetos).
-
-    Sem dono por ora (um usuário só, CLAUDE.md §13); com login, ganha ``dono`` por migração
-    e o ``codigo`` passa a ser único por dono.
-    """
+    """Móvel editado guardado para reaproveitar (vale para todos os projetos do dono)."""
 
     __tablename__ = "modelo_proprio"
+    __table_args__ = (UniqueConstraint("dono_id", "codigo"),)
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    codigo: Mapped[str] = mapped_column(Codigo, unique=True)
+    dono_id: Mapped[int | None] = mapped_column(ForeignKey("usuario.id", ondelete="CASCADE"))
+    codigo: Mapped[str] = mapped_column(Codigo)
     nome: Mapped[str] = mapped_column(String(120))
     tipo: Mapped[str] = mapped_column(String(40), comment="tipo do catálogo (cama, sob_medida...)")
     dados: Mapped[dict[str, Any]] = mapped_column(
@@ -366,15 +449,14 @@ class ModeloProprio(Base):
 
 
 class ModeloAbertura(Base):
-    """Porta ou janela editada guardada para reaproveitar (vale para todos os projetos).
-
-    Como :class:`ModeloProprio`: sem dono por ora; com login, ganha ``dono`` por migração.
-    """
+    """Porta ou janela editada guardada para reaproveitar (vale para todos os projetos do dono)."""
 
     __tablename__ = "modelo_abertura"
+    __table_args__ = (UniqueConstraint("dono_id", "codigo"),)
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    codigo: Mapped[str] = mapped_column(Codigo, unique=True)
+    dono_id: Mapped[int | None] = mapped_column(ForeignKey("usuario.id", ondelete="CASCADE"))
+    codigo: Mapped[str] = mapped_column(Codigo)
     nome: Mapped[str] = mapped_column(String(120))
     tipo: Mapped[str] = mapped_column(String(10), comment="porta ou janela")
     dados: Mapped[dict[str, Any]] = mapped_column(
@@ -408,9 +490,12 @@ class Referencia(Base):
 
 
 class Preferencia(Base):
-    """Preferências do usuário (por ora um só: CLAUDE.md §13)."""
+    """Preferências de cada pessoa (ex.: a unidade da tela)."""
 
     __tablename__ = "preferencia"
+    __table_args__ = (UniqueConstraint("usuario_id", "chave"),)
 
-    chave: Mapped[str] = mapped_column(String(40), primary_key=True)
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    usuario_id: Mapped[int | None] = mapped_column(ForeignKey("usuario.id", ondelete="CASCADE"))
+    chave: Mapped[str] = mapped_column(String(40))
     valor: Mapped[Any] = mapped_column(JSONB)
