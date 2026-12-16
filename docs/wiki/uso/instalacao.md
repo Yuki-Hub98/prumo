@@ -38,6 +38,8 @@ make blender-imagem    # Blender 4.5 LTS no Docker (~2 GB), só para o render 3D
 make wiki              # esta documentação em http://localhost:3000
 ```
 
+Depois do primeiro `make dev`, crie a sua conta de admin: `uv run interiores conta admin seu-login`.
+
 Sem Docker funcionam: validação, desenhos (CAD), móveis, planejados e planilhas. O Docker
 é necessário para o render (a menos que o Blender esteja instalado: defina
 `INTERIORES_BLENDER=/caminho/do/blender`) e para a infraestrutura (`make up`: Postgres,

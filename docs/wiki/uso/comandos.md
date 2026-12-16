@@ -40,6 +40,17 @@ ele avisa e não sobe. Na primeira vez instala as dependências do frontend.
 
 ---
 
+### Criar o admin (uma vez)
+
+```bash
+uv run interiores conta admin yago    # pede a senha; fica dono dos projetos que já existem
+uv run interiores conta listar
+```
+
+Serve também para recuperar o acesso: numa conta que já existe, troca a senha e a torna admin. As outras
+contas são criadas na tela, em **Gerenciar contas**. Projeto novo trazido por `importar` fica com o
+primeiro admin.
+
 ## 2. Conferir o projeto
 
 ```bash

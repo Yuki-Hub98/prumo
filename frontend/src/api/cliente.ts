@@ -3,7 +3,20 @@ import type { components, paths } from "./esquema";
 
 export const URL_API: string = import.meta.env.VITE_API_URL ?? "http://localhost:8010";
 
-export const api = createClient<paths>({ baseUrl: URL_API });
+/** A sessão acabou (venceu, saiu em outra aba, conta desativada): o App volta para o login. */
+export const AVISO_SAIU = "prumo-saiu";
+
+/** ``fetch`` da API: leva o cookie da sessão e avisa quando ela acabou. */
+export async function buscarApi(pedido: RequestInfo | URL, opcoes?: RequestInit): Promise<Response> {
+  const r = await fetch(pedido, { ...opcoes, credentials: "include" });
+  if (r.status === 401) {
+    const corpo = (await r.clone().json().catch(() => null)) as { erro?: string } | null;
+    if (corpo?.erro === "entrar") window.dispatchEvent(new Event(AVISO_SAIU));
+  }
+  return r;
+}
+
+export const api = createClient<paths>({ baseUrl: URL_API, fetch: buscarApi });
 
 export type Esquemas = components["schemas"];
 /** Medida enviada à API (mm inteiros + origem). */
@@ -81,7 +94,7 @@ export type Referencia = Esquemas["ReferenciaResumo"];
 /** Sobe uma foto de referência do cômodo (o corpo é a própria imagem). */
 export async function enviarFoto(codigo: string, comodo: string, arquivo: File): Promise<Referencia> {
   const caminho = `/projetos/${encodeURIComponent(codigo)}/comodos/${encodeURIComponent(comodo)}/referencias`;
-  const r = await fetch(`${URL_API}${caminho}?nome=${encodeURIComponent(arquivo.name)}`, {
+  const r = await buscarApi(`${URL_API}${caminho}?nome=${encodeURIComponent(arquivo.name)}`, {
     method: "POST",
     headers: { "Content-Type": arquivo.type || "application/octet-stream" },
     body: arquivo,

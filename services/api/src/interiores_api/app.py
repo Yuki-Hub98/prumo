@@ -10,7 +10,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 import structlog
-from fastapi import FastAPI, Request, status
+from fastapi import Depends, FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import Engine
@@ -19,7 +19,9 @@ from interiores_api import __version__
 from interiores_api.config import Config
 from interiores_api.exportar import exportar
 from interiores_api.fila import Fila, FilaArq
+from interiores_api.permissoes import SemPermissaoError, autorizar
 from interiores_api.rotas import geral, moveis, planta, projetos, referencias, render, variacoes
+from interiores_api.rotas_contas import entrada, gerenciar, minha_conta, pessoas
 from interiores_api.visao import IaFalhouError, IaIndisponivelError
 from interiores_banco.arquivos import ConflitoDeSincronizacaoError
 from interiores_banco.conexao import criar_engine
@@ -57,22 +59,25 @@ def criar_app(
     app.add_middleware(
         CORSMiddleware,
         allow_origins=config.cors,
+        allow_credentials=True,  # o cookie da sessão
         allow_methods=["*"],
         allow_headers=["*"],
         expose_headers=["Content-Disposition"],  # a tela lê o nome do arquivo exportado
     )
-    app.include_router(projetos)
-    app.include_router(planta)
-    app.include_router(moveis)
-    app.include_router(variacoes)
-    app.include_router(render)
-    app.include_router(geral)
-    app.include_router(referencias)
-    app.include_router(exportar)
+    app.include_router(entrada)
+    for rotas in (
+        minha_conta, gerenciar, pessoas,
+        projetos, planta, moveis, variacoes, render, geral, referencias, exportar,
+    ):  # fmt: skip
+        app.include_router(rotas, dependencies=[Depends(autorizar)])
 
     @app.get("/saude", tags=["infra"])
     def saude() -> dict[str, str]:
         return {"status": "ok", "versao": __version__}
+
+    @app.exception_handler(SemPermissaoError)
+    async def sem_permissao(_: Request, e: SemPermissaoError) -> JSONResponse:
+        return _erro(e.status, e.erro, str(e))
 
     @app.exception_handler(ProjetoInexistenteError)
     @app.exception_handler(KeyError)

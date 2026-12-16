@@ -16,7 +16,7 @@ def test_saude_e_lista(api: TestClient) -> None:
     assert api.get("/saude").json()["status"] == "ok"
     assert api.get("/projetos").json() == [
         {"codigo": "casa", "versao": 1, "imovel": "casa", "apelido": "minha casa",
-         "rascunho": False}
+         "rascunho": False, "acesso": "dono", "dono": None}
     ]  # fmt: skip
     casa = api.get("/projetos/casa").json()
     assert casa["versao"] == 1

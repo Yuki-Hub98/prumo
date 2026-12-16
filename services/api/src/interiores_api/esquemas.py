@@ -9,9 +9,10 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from interiores_core import revestimentos
+from interiores_core.contas import PLANO_INICIAL, Acesso, Nivel
 from interiores_core.medidas import Medida, Origem
 from interiores_core.modelo import (
     Bancada,
@@ -39,6 +40,110 @@ class _Esquema(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+# ---------------------------------------------------------------- contas
+
+PADRAO_CODIGO = StringConstraints(pattern=r"^[a-z0-9][a-z0-9_-]{0,39}$")
+
+
+class ErroApi(_Esquema):
+    erro: str = Field(description="entrar, trocar_senha, nivel, modulo, versao...")
+    mensagem: str
+
+
+class Entrar(_Esquema):
+    login: str = Field(max_length=200)
+    senha: str = Field(max_length=1000)
+
+
+class TrocarSenha(_Esquema):
+    atual: str = Field(max_length=1000)
+    nova: str = Field(max_length=1000)
+
+
+class MinhaConta(_Esquema):
+    login: str
+    nome: str
+    nivel: Nivel
+    plano: str = Field(description="Nome do plano.")
+    funcoes: list[str] = Field(description="O que a conta pode usar (contas.FUNCOES).")
+    trocar_senha: bool = Field(description="A senha é provisória: troque antes de continuar.")
+
+
+class EstadoSessao(_Esquema):
+    conta: MinhaConta | None = None
+    sem_contas: bool = Field(description="Ninguém criou o admin ainda.")
+
+
+class Conta(_Esquema):
+    login: str
+    nome: str
+    nivel: Nivel
+    plano: str = Field(description="Código do plano.")
+    liberados: list[str] = Field(description="Módulos além dos do plano.")
+    bloqueados: list[str] = Field(description="Módulos tirados desta conta.")
+    ativo: bool
+    trocar_senha: bool
+    projetos: int
+    ultimo_acesso: str | None = None
+    criado_em: str
+
+
+class NovaConta(_Esquema):
+    login: str = Field(max_length=200)
+    nome: str = Field("", max_length=120)
+    nivel: Nivel = "editor"
+    plano: str = PLANO_INICIAL
+
+
+class AlterarConta(_Esquema):
+    nome: str | None = Field(None, max_length=120)
+    nivel: Nivel | None = None
+    plano: str | None = None
+    liberados: list[str] | None = None
+    bloqueados: list[str] | None = None
+    ativo: bool | None = None
+
+
+class SenhaProvisoria(_Esquema):
+    login: str
+    senha: str = Field(description="Mostrada só agora; a pessoa troca ao entrar.")
+
+
+class FuncaoResumo(_Esquema):
+    codigo: str
+    nome: str
+    descricao: str
+
+
+class PacoteResumo(_Esquema):
+    codigo: str
+    nome: str
+    descricao: str
+    itens: list[str] = Field(description="Funções do módulo, ou módulos do plano.")
+
+
+class PlanosEModulos(_Esquema):
+    funcoes: list[FuncaoResumo]
+    modulos: list[PacoteResumo]
+    planos: list[PacoteResumo]
+
+
+class SalvarPacote(_Esquema):
+    nome: str = Field(min_length=1, max_length=60)
+    descricao: str = Field("", max_length=300)
+    itens: list[str]
+
+
+class Pessoa(_Esquema):
+    login: str
+    nome: str
+    pode_editar: bool
+
+
+class Convite(_Esquema):
+    pode_editar: bool = False
+
+
 # ---------------------------------------------------------------- projetos
 
 
@@ -50,6 +155,8 @@ class ResumoProjeto(_Esquema):
     rascunho: bool = Field(
         False, description="Há mudanças não salvas: salve ou descarte antes de renomear."
     )
+    acesso: Acesso = Field(description="O que quem pediu pode neste projeto.")
+    dono: str | None = Field(None, description="Nome do dono, quando é de outra pessoa.")
 
 
 class NovoPavimento(_Esquema):
@@ -85,7 +192,7 @@ class Apagado(_Esquema):
 
 
 class Preferencias(_Esquema):
-    """Preferências do usuário (por ora um só; com login, uma por pessoa)."""
+    """Preferências de quem está logado."""
 
     unidade: Literal["mm", "cm", "m"] = Field(
         "cm", description="Unidade em que a tela mostra e recebe medidas (a API é sempre mm)."

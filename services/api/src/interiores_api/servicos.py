@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import re
 import tomllib
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from io import BytesIO, StringIO
@@ -20,6 +20,7 @@ from typing import Any
 
 import structlog
 from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from interiores_api import visao
@@ -55,6 +56,7 @@ from interiores_api.esquemas import (
     Vista,
 )
 from interiores_api.fila import Fila
+from interiores_api.permissoes import Quem
 from interiores_banco import arquivos, rascunho, referencias, renders, repositorio
 from interiores_banco import tabelas as t
 from interiores_banco import versoes as volta
@@ -170,12 +172,25 @@ def _modelo(r: t.Render) -> str | None:
 class Servico:
     sessao: Session
     config: Config
+    quem: Quem
     fila: Fila | None = None
 
     # ------------------------------------------------------------ leitura
 
     def listar(self) -> list[ResumoProjeto]:
-        linhas = self.sessao.scalars(select(t.Projeto).order_by(t.Projeto.codigo))
+        """Os projetos da pessoa e os que outros dividiram com ela."""
+        eu = self.quem.usuario
+        linhas = self.sessao.execute(
+            select(t.Projeto, t.ProjetoPessoa.pode_editar, t.Usuario.nome)
+            .outerjoin(
+                t.ProjetoPessoa,
+                (t.ProjetoPessoa.projeto_id == t.Projeto.id)
+                & (t.ProjetoPessoa.usuario_id == eu.id),
+            )
+            .outerjoin(t.Usuario, t.Usuario.id == t.Projeto.dono_id)
+            .where((t.Projeto.dono_id == eu.id) | t.ProjetoPessoa.usuario_id.is_not(None))
+            .order_by(t.Projeto.codigo)
+        )
         return [
             ResumoProjeto(
                 codigo=p.codigo,
@@ -183,8 +198,10 @@ class Servico:
                 imovel=p.imovel_tipo,
                 apelido=p.endereco_apelido,
                 rascunho=p.rascunho_desde is not None,
+                acesso="dono" if p.dono_id == eu.id else "edicao" if edita else "leitura",
+                dono=None if p.dono_id == eu.id else dono,
             )
-            for p in linhas
+            for p, edita, dono in linhas
         ]
 
     def ler(self, codigo: str) -> ProjetoCompleto:
@@ -243,12 +260,21 @@ class Servico:
         return planejado_para_tela(movel)
 
     def preferencias(self) -> Preferencias:
-        linhas = self.sessao.scalars(select(t.Preferencia))
+        linhas = self.sessao.scalars(
+            select(t.Preferencia).where(t.Preferencia.usuario_id == self.quem.usuario.id)
+        )
         return Preferencias.model_validate({p.chave: p.valor for p in linhas})
 
     def salvar_preferencias(self, novas: Preferencias) -> Preferencias:
         for chave, valor in novas.model_dump(mode="json", exclude_unset=True).items():
-            self.sessao.merge(t.Preferencia(chave=chave, valor=valor))
+            nova = insert(t.Preferencia).values(
+                usuario_id=self.quem.usuario.id, chave=chave, valor=valor
+            )
+            self.sessao.execute(
+                nova.on_conflict_do_update(
+                    index_elements=["usuario_id", "chave"], set_={"valor": valor}
+                )
+            )
         self.sessao.flush()
         return self.preferencias()
 
@@ -346,7 +372,7 @@ class Servico:
         return gravado.versao
 
     def criar(self, novo: NovoProjeto) -> ProjetoCompleto:
-        if novo.codigo in {p.codigo for p in self.listar()}:
+        if novo.codigo in repositorio.codigos(self.sessao):
             raise ValueError(f"já existe um projeto '{novo.codigo}'")
         projeto = Projeto.model_validate(
             {
@@ -358,7 +384,18 @@ class Servico:
         )
         conteudo = Conteudo(projeto)
         versao = self._gravar(conteudo, "criar_projeto", versao=0)
+        linha = self.sessao.scalars(select(t.Projeto).where(t.Projeto.codigo == novo.codigo)).one()
+        linha.dono_id = self.quem.usuario.id
         return _completo(conteudo, versao)
+
+    def exigir_acabamentos(self, campos: Mapping[str, Any]) -> None:
+        """Piso, cerâmica e forro chegam pela mesma rota do cômodo, mas são outra função."""
+        if any(campos.get(c) is not None for c in ("revestimento_piso", "revestimentos", "forro")):
+            self.quem.exigir("pisos")
+
+    def _leio(self, codigo: str) -> None:
+        """Para o projeto que vem no corpo do pedido: o porteiro só confere o do endereço."""
+        self.quem.acesso(codigo)
 
     def editar(
         self,
@@ -414,29 +451,42 @@ class Servico:
     # ------------------------------------------------------------ modelos próprios
 
     def modelos_proprios(self) -> list[ModeloProprioResumo]:
-        linhas = self.sessao.scalars(select(t.ModeloProprio).order_by(t.ModeloProprio.nome))
+        linhas = self.sessao.scalars(
+            select(t.ModeloProprio)
+            .where(t.ModeloProprio.dono_id == self.quem.usuario.id)
+            .order_by(t.ModeloProprio.nome)
+        )
         return [_resumo_modelo(m) for m in linhas]
 
     def modelo_proprio(self, codigo: str) -> t.ModeloProprio:
-        m = self.sessao.scalar(select(t.ModeloProprio).where(t.ModeloProprio.codigo == codigo))
+        m = self.sessao.scalar(
+            select(t.ModeloProprio).where(
+                t.ModeloProprio.codigo == codigo, t.ModeloProprio.dono_id == self.quem.usuario.id
+            )
+        )
         if m is None:
             raise KeyError(f"modelo próprio '{codigo}' não existe")
         return m
 
     def criar_modelo_proprio(self, pedido: NovoModeloProprio) -> ModeloProprioResumo:
         """Guarda o móvel (como está agora, rascunho incluído) como modelo próprio."""
+        self._leio(pedido.projeto)
         c, _ = repositorio.ler(self.sessao, pedido.projeto)
         dados = c.comodos.get(pedido.comodo)
         movel = next((m for m in dados.moveis if m.id == pedido.movel), None) if dados else None
         if movel is None:
             raise KeyError(f"móvel '{pedido.movel}' não existe em '{pedido.comodo}'")
         base = slug_modelo(pedido.nome)
-        existentes = set(self.sessao.scalars(select(t.ModeloProprio.codigo)))
+        existentes = {m.codigo for m in self.modelos_proprios()}
         codigo, n = base, 2
         while codigo in existentes:
             codigo, n = f"{base}-{n}", n + 1
         linha = t.ModeloProprio(
-            codigo=codigo, nome=pedido.nome.strip(), tipo=movel.tipo, dados=modelo_do_movel(movel)
+            dono_id=self.quem.usuario.id,
+            codigo=codigo,
+            nome=pedido.nome.strip(),
+            tipo=movel.tipo,
+            dados=modelo_do_movel(movel),
         )
         self.sessao.add(linha)
         self.sessao.flush()
@@ -450,18 +500,25 @@ class Servico:
 
     def modelos_aberturas(self) -> list[ModeloAberturaResumo]:
         linhas = self.sessao.scalars(
-            select(t.ModeloAbertura).order_by(t.ModeloAbertura.tipo, t.ModeloAbertura.nome)
+            select(t.ModeloAbertura)
+            .where(t.ModeloAbertura.dono_id == self.quem.usuario.id)
+            .order_by(t.ModeloAbertura.tipo, t.ModeloAbertura.nome)
         )
         return [_resumo_modelo_abertura(m) for m in linhas]
 
     def modelo_abertura(self, codigo: str) -> t.ModeloAbertura:
-        m = self.sessao.scalar(select(t.ModeloAbertura).where(t.ModeloAbertura.codigo == codigo))
+        m = self.sessao.scalar(
+            select(t.ModeloAbertura).where(
+                t.ModeloAbertura.codigo == codigo, t.ModeloAbertura.dono_id == self.quem.usuario.id
+            )
+        )
         if m is None:
             raise KeyError(f"modelo de porta/janela '{codigo}' não existe")
         return m
 
     def criar_modelo_abertura(self, pedido: NovoModeloAbertura) -> ModeloAberturaResumo:
         """Guarda a porta/janela (como está agora, rascunho incluído) como modelo próprio."""
+        self._leio(pedido.projeto)
         c, _ = repositorio.ler(self.sessao, pedido.projeto)
         pav = next((p for p in c.projeto.pavimentos if p.id == pedido.pavimento), None)
         if pav is None:
@@ -470,12 +527,16 @@ class Servico:
         if a is None:
             raise KeyError(f"porta/janela '{pedido.abertura}' não existe em '{pav.id}'")
         base = slug_modelo(pedido.nome)
-        existentes = set(self.sessao.scalars(select(t.ModeloAbertura.codigo)))
+        existentes = {m.codigo for m in self.modelos_aberturas()}
         codigo, n = base, 2
         while codigo in existentes:
             codigo, n = f"{base}-{n}", n + 1
         linha = t.ModeloAbertura(
-            codigo=codigo, nome=pedido.nome.strip(), tipo=a.tipo, dados=modelo_da_abertura(a)
+            dono_id=self.quem.usuario.id,
+            codigo=codigo,
+            nome=pedido.nome.strip(),
+            tipo=a.tipo,
+            dados=modelo_da_abertura(a),
         )
         self.sessao.add(linha)
         self.sessao.flush()

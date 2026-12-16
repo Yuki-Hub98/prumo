@@ -6,6 +6,714 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/sessao": {
+      "get": {
+        "tags": [
+          "conta"
+        ],
+        "summary": "Ver Sessao",
+        "description": "Quem está logado neste navegador (``conta`` vazia: ninguém).",
+        "operationId": "ver_sessao_sessao_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstadoSessao"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "conta"
+        ],
+        "summary": "Entrar",
+        "operationId": "entrar_sessao_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Entrar"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MinhaConta"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroApi"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "conta"
+        ],
+        "summary": "Sair",
+        "operationId": "sair_sessao_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        }
+      }
+    },
+    "/sessao/senha": {
+      "post": {
+        "tags": [
+          "conta"
+        ],
+        "summary": "Trocar Minha Senha",
+        "description": "Pede a senha atual. Sai de todos os outros aparelhos.",
+        "operationId": "trocar_minha_senha_sessao_senha_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrocarSenha"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MinhaConta"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contas": {
+      "get": {
+        "tags": [
+          "contas (admin)"
+        ],
+        "summary": "Listar Contas",
+        "operationId": "listar_contas_contas_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Conta"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Contas Contas Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "contas (admin)"
+        ],
+        "summary": "Criar Conta",
+        "description": "Cria a conta com uma senha provisória, mostrada só nesta resposta.",
+        "operationId": "criar_conta_contas_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovaConta"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SenhaProvisoria"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contas/{login}": {
+      "patch": {
+        "tags": [
+          "contas (admin)"
+        ],
+        "summary": "Alterar Conta",
+        "description": "Nome, nível, plano, módulos só desta conta e ativa/desativada. Só muda o que vier.",
+        "operationId": "alterar_conta_contas__login__patch",
+        "parameters": [
+          {
+            "name": "login",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Login"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlterarConta"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Conta"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "contas (admin)"
+        ],
+        "summary": "Apagar Conta",
+        "description": "Só conta sem projetos; com projetos, desative.",
+        "operationId": "apagar_conta_contas__login__delete",
+        "parameters": [
+          {
+            "name": "login",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Login"
+            }
+          },
+          {
+            "name": "confirmar",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Repita o login para confirmar.",
+              "title": "Confirmar"
+            },
+            "description": "Repita o login para confirmar."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contas/{login}/senha": {
+      "post": {
+        "tags": [
+          "contas (admin)"
+        ],
+        "summary": "Nova Senha Provisoria",
+        "description": "Para quem esqueceu a senha. Sai de todos os aparelhos da pessoa.",
+        "operationId": "nova_senha_provisoria_contas__login__senha_post",
+        "parameters": [
+          {
+            "name": "login",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Login"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SenhaProvisoria"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contas/planos": {
+      "get": {
+        "tags": [
+          "contas (admin)"
+        ],
+        "summary": "Ver Planos",
+        "description": "Funções do sistema, módulos e planos, como estão agora.",
+        "operationId": "ver_planos_contas_planos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanosEModulos"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contas/modulos/{codigo_modulo}": {
+      "put": {
+        "tags": [
+          "contas (admin)"
+        ],
+        "summary": "Salvar Modulo",
+        "description": "Cria ou muda um módulo: nome e as funções que ele libera. Vale na hora.",
+        "operationId": "salvar_modulo_contas_modulos__codigo_modulo__put",
+        "parameters": [
+          {
+            "name": "codigo_modulo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,39}$",
+              "title": "Codigo Modulo"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SalvarPacote"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanosEModulos"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "contas (admin)"
+        ],
+        "summary": "Apagar Modulo",
+        "description": "Sai também dos planos e das contas que o usavam.",
+        "operationId": "apagar_modulo_contas_modulos__codigo_modulo__delete",
+        "parameters": [
+          {
+            "name": "codigo_modulo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Codigo Modulo"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanosEModulos"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contas/planos/{codigo_plano}": {
+      "put": {
+        "tags": [
+          "contas (admin)"
+        ],
+        "summary": "Salvar Plano",
+        "description": "Cria ou muda um plano: nome e os módulos dele. Vale na hora para quem o tem.",
+        "operationId": "salvar_plano_contas_planos__codigo_plano__put",
+        "parameters": [
+          {
+            "name": "codigo_plano",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,39}$",
+              "title": "Codigo Plano"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SalvarPacote"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanosEModulos"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "contas (admin)"
+        ],
+        "summary": "Apagar Plano",
+        "description": "Só plano que nenhuma conta usa.",
+        "operationId": "apagar_plano_contas_planos__codigo_plano__delete",
+        "parameters": [
+          {
+            "name": "codigo_plano",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Codigo Plano"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanosEModulos"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/projetos/{codigo}/pessoas": {
+      "get": {
+        "tags": [
+          "projetos"
+        ],
+        "summary": "Listar Pessoas",
+        "operationId": "listar_pessoas_projetos__codigo__pessoas_get",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Codigo"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Pessoa"
+                  },
+                  "title": "Response Listar Pessoas Projetos  Codigo  Pessoas Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/projetos/{codigo}/pessoas/{login}": {
+      "put": {
+        "tags": [
+          "projetos"
+        ],
+        "summary": "Convidar",
+        "description": "Deixa outra conta ver (ou editar) este projeto.",
+        "operationId": "convidar_projetos__codigo__pessoas__login__put",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Codigo"
+            }
+          },
+          {
+            "name": "login",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Login"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Convite"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Pessoa"
+                  },
+                  "title": "Response Convidar Projetos  Codigo  Pessoas  Login  Put"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "projetos"
+        ],
+        "summary": "Desconvidar",
+        "operationId": "desconvidar_projetos__codigo__pessoas__login__delete",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Codigo"
+            }
+          },
+          {
+            "name": "login",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Login"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Pessoa"
+                  },
+                  "title": "Response Desconvidar Projetos  Codigo  Pessoas  Login  Delete"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/projetos": {
       "get": {
         "tags": [
@@ -5448,6 +6156,91 @@
         ],
         "title": "AlterarComodo"
       },
+      "AlterarConta": {
+        "properties": {
+          "nome": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nome"
+          },
+          "nivel": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "editor",
+                  "leitor"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nivel"
+          },
+          "plano": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plano"
+          },
+          "liberados": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Liberados"
+          },
+          "bloqueados": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bloqueados"
+          },
+          "ativo": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ativo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AlterarConta"
+      },
       "AlterarInstalacao": {
         "properties": {
           "campos": {
@@ -6212,6 +7005,102 @@
         "title": "Construcao",
         "description": "Como o móvel planejado é construído por dentro (marcenaria em chapa).\n\nCaixa com laterais inteiras, base e tampo entre as laterais, divisórias entre a\nbase e o tampo, fundo sobreposto, portas sobrepostas (de abrir, por vão) ou de\ncorrer (no móvel todo, conforme ``Movel.portas``) e gavetas com corrediça\ntelescópica."
       },
+      "Conta": {
+        "properties": {
+          "login": {
+            "type": "string",
+            "title": "Login"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "nivel": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "editor",
+              "leitor"
+            ],
+            "title": "Nivel"
+          },
+          "plano": {
+            "type": "string",
+            "title": "Plano",
+            "description": "Código do plano."
+          },
+          "liberados": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Liberados",
+            "description": "Módulos além dos do plano."
+          },
+          "bloqueados": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Bloqueados",
+            "description": "Módulos tirados desta conta."
+          },
+          "ativo": {
+            "type": "boolean",
+            "title": "Ativo"
+          },
+          "trocar_senha": {
+            "type": "boolean",
+            "title": "Trocar Senha"
+          },
+          "projetos": {
+            "type": "integer",
+            "title": "Projetos"
+          },
+          "ultimo_acesso": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ultimo Acesso"
+          },
+          "criado_em": {
+            "type": "string",
+            "title": "Criado Em"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "login",
+          "nome",
+          "nivel",
+          "plano",
+          "liberados",
+          "bloqueados",
+          "ativo",
+          "trocar_senha",
+          "projetos",
+          "criado_em"
+        ],
+        "title": "Conta"
+      },
+      "Convite": {
+        "properties": {
+          "pode_editar": {
+            "type": "boolean",
+            "title": "Pode Editar",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Convite"
+      },
       "CorDaFoto": {
         "properties": {
           "cor": {
@@ -6562,6 +7451,27 @@
         ],
         "title": "DividirParede"
       },
+      "Entrar": {
+        "properties": {
+          "login": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Login"
+          },
+          "senha": {
+            "type": "string",
+            "maxLength": 1000,
+            "title": "Senha"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "login",
+          "senha"
+        ],
+        "title": "Entrar"
+      },
       "Envidracamento": {
         "properties": {
           "id": {
@@ -6656,6 +7566,26 @@
         ],
         "title": "Envidracamento",
         "description": "Varanda/sacada de vidro num trecho de parede.\n\nDo trecho some a parede: embaixo fica o guarda-corpo (de vidro, com montantes e corrimão\nde alumínio, de alvenaria — a mureta — ou nenhum) e, em cima, ou folhas de vidro\nretráteis até o alto da parede, que correm num trilho e recolhem num canto\n(``em_cima=\"retratil\"``), ou nada: a sacada aberta, só com o guarda-corpo\n(``em_cima=\"aberto\"``). Para os desenhos, as checagens e a tinta, o trecho conta como um\nvão (ver :meth:`Pavimento.vaos`)."
+      },
+      "ErroApi": {
+        "properties": {
+          "erro": {
+            "type": "string",
+            "title": "Erro",
+            "description": "entrar, trocar_senha, nivel, modulo, versao..."
+          },
+          "mensagem": {
+            "type": "string",
+            "title": "Mensagem"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "erro",
+          "mensagem"
+        ],
+        "title": "ErroApi"
       },
       "Escada": {
         "properties": {
@@ -6934,6 +7864,31 @@
         ],
         "title": "EstadoIa"
       },
+      "EstadoSessao": {
+        "properties": {
+          "conta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MinhaConta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sem_contas": {
+            "type": "boolean",
+            "title": "Sem Contas",
+            "description": "Ninguém criou o admin ainda."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sem_contas"
+        ],
+        "title": "EstadoSessao"
+      },
       "EstruturaTela": {
         "properties": {
           "id": {
@@ -7158,6 +8113,30 @@
         ],
         "title": "Forro",
         "description": "Forro abaixo da laje. Cômodo sem forro tem a laje pintada."
+      },
+      "FuncaoResumo": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "descricao": {
+            "type": "string",
+            "title": "Descricao"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "codigo",
+          "nome",
+          "descricao"
+        ],
+        "title": "FuncaoResumo"
       },
       "GrupoTinta": {
         "properties": {
@@ -8101,6 +9080,56 @@
           "obs"
         ],
         "title": "MedidaEstimada"
+      },
+      "MinhaConta": {
+        "properties": {
+          "login": {
+            "type": "string",
+            "title": "Login"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "nivel": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "editor",
+              "leitor"
+            ],
+            "title": "Nivel"
+          },
+          "plano": {
+            "type": "string",
+            "title": "Plano",
+            "description": "Nome do plano."
+          },
+          "funcoes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Funcoes",
+            "description": "O que a conta pode usar (contas.FUNCOES)."
+          },
+          "trocar_senha": {
+            "type": "boolean",
+            "title": "Trocar Senha",
+            "description": "A senha é provisória: troque antes de continuar."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "login",
+          "nome",
+          "nivel",
+          "plano",
+          "funcoes",
+          "trocar_senha"
+        ],
+        "title": "MinhaConta"
       },
       "ModeloAberturaResumo": {
         "properties": {
@@ -9184,6 +10213,42 @@
         ],
         "title": "Mudanca"
       },
+      "NovaConta": {
+        "properties": {
+          "login": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Login"
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Nome",
+            "default": ""
+          },
+          "nivel": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "editor",
+              "leitor"
+            ],
+            "title": "Nivel",
+            "default": "editor"
+          },
+          "plano": {
+            "type": "string",
+            "title": "Plano",
+            "default": "gratis"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "login"
+        ],
+        "title": "NovaConta"
+      },
       "NovaInstalacao": {
         "properties": {
           "instalacao": {
@@ -9570,6 +10635,39 @@
         ],
         "title": "Origem",
         "description": "De onde veio a medida."
+      },
+      "PacoteResumo": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "descricao": {
+            "type": "string",
+            "title": "Descricao"
+          },
+          "itens": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Itens",
+            "description": "Funções do módulo, ou módulos do plano."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "codigo",
+          "nome",
+          "descricao",
+          "itens"
+        ],
+        "title": "PacoteResumo"
       },
       "Parede": {
         "properties": {
@@ -10106,6 +11204,30 @@
         "type": "object",
         "title": "PedidoRenderPavimento"
       },
+      "Pessoa": {
+        "properties": {
+          "login": {
+            "type": "string",
+            "title": "Login"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "pode_editar": {
+            "type": "boolean",
+            "title": "Pode Editar"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "login",
+          "nome",
+          "pode_editar"
+        ],
+        "title": "Pessoa"
+      },
       "Pilar": {
         "properties": {
           "id": {
@@ -10334,6 +11456,39 @@
         ],
         "title": "PlanejadoTela",
         "description": "Vista de frente de um móvel planejado, já calculada, para o editor desenhar."
+      },
+      "PlanosEModulos": {
+        "properties": {
+          "funcoes": {
+            "items": {
+              "$ref": "#/components/schemas/FuncaoResumo"
+            },
+            "type": "array",
+            "title": "Funcoes"
+          },
+          "modulos": {
+            "items": {
+              "$ref": "#/components/schemas/PacoteResumo"
+            },
+            "type": "array",
+            "title": "Modulos"
+          },
+          "planos": {
+            "items": {
+              "$ref": "#/components/schemas/PacoteResumo"
+            },
+            "type": "array",
+            "title": "Planos"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "funcoes",
+          "modulos",
+          "planos"
+        ],
+        "title": "PlanosEModulos"
       },
       "PontoInstalacao": {
         "properties": {
@@ -10577,7 +11732,7 @@
         "additionalProperties": false,
         "type": "object",
         "title": "Preferencias",
-        "description": "Preferências do usuário (por ora um só; com login, uma por pessoa)."
+        "description": "Preferências de quem está logado."
       },
       "Prisma3D": {
         "properties": {
@@ -11063,6 +12218,28 @@
             "title": "Rascunho",
             "description": "Há mudanças não salvas: salve ou descarte antes de renomear.",
             "default": false
+          },
+          "acesso": {
+            "type": "string",
+            "enum": [
+              "dono",
+              "edicao",
+              "leitura"
+            ],
+            "title": "Acesso",
+            "description": "O que quem pediu pode neste projeto."
+          },
+          "dono": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dono",
+            "description": "Nome do dono, quando é de outra pessoa."
           }
         },
         "additionalProperties": false,
@@ -11070,7 +12247,8 @@
         "required": [
           "codigo",
           "versao",
-          "imovel"
+          "imovel",
+          "acesso"
         ],
         "title": "ResumoProjeto"
       },
@@ -11494,6 +12672,56 @@
         ],
         "title": "RevestimentoParede",
         "description": "Revestimento na face da parede voltada para o cômodo, inteira ou numa faixa."
+      },
+      "SalvarPacote": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "descricao": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Descricao",
+            "default": ""
+          },
+          "itens": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Itens"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nome",
+          "itens"
+        ],
+        "title": "SalvarPacote"
+      },
+      "SenhaProvisoria": {
+        "properties": {
+          "login": {
+            "type": "string",
+            "title": "Login"
+          },
+          "senha": {
+            "type": "string",
+            "title": "Senha",
+            "description": "Mostrada só agora; a pessoa troca ao entrar."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "login",
+          "senha"
+        ],
+        "title": "SenhaProvisoria"
       },
       "Severidade": {
         "type": "string",
@@ -11928,6 +13156,27 @@
         ],
         "title": "TrechoInstalacao",
         "description": "Trecho de tubulação/eletroduto. Se embutido, gera faixa de \"não furar\"."
+      },
+      "TrocarSenha": {
+        "properties": {
+          "atual": {
+            "type": "string",
+            "maxLength": 1000,
+            "title": "Atual"
+          },
+          "nova": {
+            "type": "string",
+            "maxLength": 1000,
+            "title": "Nova"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "atual",
+          "nova"
+        ],
+        "title": "TrocarSenha"
       },
       "ValidationError": {
         "properties": {

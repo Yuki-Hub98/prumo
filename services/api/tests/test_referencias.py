@@ -98,7 +98,7 @@ class _ClienteFalso:
 
 @pytest.fixture
 def api_com_ia(
-    engine: Engine, projetos: Path, fila: Any
+    engine: Engine, projetos: Path, fila: Any, entrar: Any
 ) -> Iterator[tuple[TestClient, _ClienteFalso]]:
     falso = _ClienteFalso()
     config = Config(pasta_projetos=projetos, ia_chave="sk-teste")
@@ -106,6 +106,7 @@ def api_com_ia(
     visao.anthropic.Anthropic = lambda **_: falso  # type: ignore[assignment,misc]
     try:
         with TestClient(criar_app(config, engine, fila)) as cliente:
+            entrar(cliente)
             yield cliente, falso
     finally:
         visao.anthropic.Anthropic = original  # type: ignore[misc]

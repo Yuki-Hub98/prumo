@@ -19,7 +19,7 @@ function digitando(alvo: EventTarget | null): boolean {
  * Toda edição da tela entra num **rascunho**: dá para testar à vontade e desfazer passo a
  * passo; **Salvar versão** grava cada mudança como versão e atualiza ``projetos/``;
  * **Descartar** volta para o que estava salvo. */
-export function useRascunho(codigo: string, aoProblemas: (novos: Problema[]) => void) {
+export function useRascunho(codigo: string, aoProblemas: (novos: Problema[]) => void, soLer = false) {
   const versoes = useVersoes(codigo).data;
   const editar = useEditar(codigo);
   const voltar = (tipo: "desfazer" | "refazer") =>
@@ -32,10 +32,10 @@ export function useRascunho(codigo: string, aoProblemas: (novos: Problema[]) => 
         ),
       { onSuccess: (r) => aoProblemas(r.novos) },
     );
-  const podeDesfazer = versoes?.desfazer != null && !editar.isPending;
-  const podeRefazer = versoes?.refazer != null && !editar.isPending;
+  const podeDesfazer = !soLer && versoes?.desfazer != null && !editar.isPending;
+  const podeRefazer = !soLer && versoes?.refazer != null && !editar.isPending;
   const rascunho = versoes?.rascunho ?? null;
-  const passos = rascunho?.passos ?? 0;
+  const passos = soLer ? 0 : (rascunho?.passos ?? 0);
   const [confirmar, setConfirmar] = useState(false);
   const fechar = (como: "salvar" | "descartar") => {
     setConfirmar(false);
