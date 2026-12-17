@@ -63,6 +63,7 @@ from interiores_banco import versoes as volta
 from interiores_banco.mapear import Conteudo
 from interiores_cad.movel import desenhar_movel
 from interiores_cad.pdf import pdf_em_bytes
+from interiores_cad.tela import ElevacaoTela, elevacoes
 from interiores_core import revestimentos
 from interiores_core import tinta as calculo_tinta
 from interiores_core.carregar import ProjetoCarregado
@@ -845,6 +846,11 @@ class Servico:
         if c.projeto.pavimento_do_comodo(comodo) is None:
             raise KeyError(f"cômodo '{comodo}' não existe no projeto")
         return self._vistas(c, comodo)
+
+    def elevacoes(self, codigo: str, comodo: str) -> list[ElevacaoTela]:
+        """As paredes do cômodo vistas de frente (versão atual, rascunho incluído)."""
+        carregado, _ = self.carregado(codigo)
+        return elevacoes(carregado, comodo)
 
     def renders(
         self, codigo: str, comodo: str | None, pavimento: str | None = None

@@ -20,6 +20,14 @@ export function comEspaco(v: Vista, [mw, mh]: [number, number] = ESPACO_DESENHO)
   return [x - (nw - w) / 2, y - (nh - h) / 2, nw, nh];
 }
 
+/** A vista (y para baixo) em volta de um contorno do pavimento (y para cima). */
+export function enquadrar(contorno: (readonly number[])[], folga: number): Vista {
+  const xs = contorno.map((p) => p[0]);
+  const ys = contorno.map((p) => -p[1]);
+  const [x, y] = [Math.min(...xs) - folga, Math.min(...ys) - folga];
+  return [x, y, Math.max(...xs) + folga - x, Math.max(...ys) + folga - y];
+}
+
 /** A vista aberta o bastante para mostrar ``p`` com ``folga`` (mm) em volta. */
 export function incluir(v: Vista, p: [number, number], folga = 1500): Vista {
   const [x, y, w, h] = v;

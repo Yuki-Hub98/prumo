@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import itertools
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 
 from ezdxf.enums import TextEntityAlignment
@@ -169,8 +169,14 @@ def vistas_do_comodo(pav: Pavimento, comodo: Comodo) -> list[Vista]:
 
 class _Desenhista:
     def __init__(
-        self, carregado: ProjetoCarregado, pav: Pavimento, comodo: Comodo, vista: Vista
+        self,
+        carregado: ProjetoCarregado,
+        pav: Pavimento,
+        comodo: Comodo,
+        vista: Vista,
+        escala: int | None = None,
     ) -> None:
+        """``escala``: tamanho dos textos quando não vai para uma folha (na tela)."""
         self.carregado = carregado
         self.pav = pav
         self.comodo = comodo
@@ -182,11 +188,15 @@ class _Desenhista:
         dados = carregado.dados_comodos.get(comodo.id)
         self.moveis: list[Movel] = list(dados.moveis) if dados else []
         self.folha = escolher_folha((0, -300, vista.comprimento, self.pe + 300))
+        if escala is not None:
+            self.folha = replace(self.folha, escala=escala)
         self.doc = novo_documento(self.folha.escala)
         self.msp: Modelspace = self.doc.modelspace()
         self.lugares = rotulos.Lugares()
         self.com_nome: list[tuple[Movel, Polygon]] = []
         self.marcas: list[str] = []
+        self.cotas: list[tuple[Vetor, Vetor, Vetor]] = []
+        """``(p1, p2, base)`` de cada cota: a tela escreve na unidade da pessoa."""
 
     # -- utilitários
 
@@ -224,6 +234,7 @@ class _Desenhista:
         h.paths.add_polyline_path(pts, is_closed=True)
 
     def cota(self, p1: Vetor, p2: Vetor, base: Vetor) -> None:
+        self.cotas.append((p1, p2, base))
         angulo = 0 if abs(p2[1] - p1[1]) < 1e-6 else 90
         self.msp.add_linear_dim(
             base=base,
@@ -601,7 +612,8 @@ class _Desenhista:
         self.cota((a, 0), (b, 0), (a, -self.mm(10)))
         self.cota((a, 0), (a, self.pe), (a - self.mm(8), 0))
 
-    def desenhar(self, data: str) -> Desenho:
+    def conteudo(self) -> None:
+        """O desenho em si, sem título nem carimbo."""
         self.piso_e_forro()
         self.desenhar_faces()
         self.revestimentos_()
@@ -610,6 +622,9 @@ class _Desenhista:
         self.luzes()
         self.cotas_gerais()
         self.nomes_dos_moveis()
+
+    def desenhar(self, data: str) -> Desenho:
+        self.conteudo()
         v = self.vista
         aviso = (
             "vista de dentro do cômodo, olhando para a parede"

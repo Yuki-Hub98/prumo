@@ -21,7 +21,7 @@ import { corDaOrigem, desenho, visiveis } from "../cotas";
 import { fechaContorno, grudarNoEixo } from "../estruturas";
 import { medir, type ModoComprimento, pontaDigitada } from "../editor/comprimento";
 import { caixa, dentro, encaixarLuz } from "../editor/luz";
-import { comEspaco, incluir, type Vista, zoom } from "../vista";
+import { comEspaco, enquadrar, incluir, type Vista, zoom } from "../vista";
 
 /** Aba Estruturas aberta: pilar e viga clicáveis, laje contornada, pilar arrastável. */
 export type ModoEstrutura = {
@@ -120,7 +120,13 @@ export function Planta({
   destaque = null,
   estrutura,
   mostrarCotas = false,
+  foco = null,
+  aoSairDoFoco,
 }: {
+  /** Cômodo aproximado: enche a tela e os outros ficam apagados (continuam clicáveis). */
+  foco?: string | null;
+  /** "Ver tudo" com um cômodo aproximado. */
+  aoSairDoFoco?: () => void;
   /** Cotas por cima da planta (gerais por fora, cada cômodo por dentro; a cadeia com as
    * aberturas só no cômodo escolhido). */
   mostrarCotas?: boolean;
@@ -231,7 +237,10 @@ export function Planta({
   const margem = mostrarCotas ? 1300 : 600; // as cotas gerais ficam por fora
   const [x0, y0] = lim[0];
   const [x1, y1] = lim[1];
-  const inteira: Vista = [x0 - margem, -y1 - margem, x1 - x0 + 2 * margem, y1 - y0 + 2 * margem];
+  const contornoFoco = geometria.comodos.find((c) => c.id === foco)?.poligono ?? null;
+  const inteira: Vista = contornoFoco
+    ? enquadrar(contornoFoco, mostrarCotas ? 900 : 500)
+    : [x0 - margem, -y1 - margem, x1 - x0 + 2 * margem, y1 - y0 + 2 * margem];
   // ``null``: a planta inteira, acompanhando o que muda; roda e arrastar o fundo mexem nela
   const [vista, setVista] = useState<Vista | null>(null);
   const [vx, vy, vw, vh] = vista ?? inteira;
@@ -239,7 +248,7 @@ export function Planta({
   inteiraRef.current = inteira;
   // desenhando paredes a vista fica parada, com espaço em volta: reenquadrar a cada parede
   // deixava a próxima fora da tela
-  useEffect(() => setVista(desenhando ? comEspaco(inteiraRef.current) : null), [desenhando, geometria.id]);
+  useEffect(() => setVista(desenhando ? comEspaco(inteiraRef.current) : null), [desenhando, geometria.id, foco]);
   // roda = zoom no ponto do mouse (ouvinte próprio: o do React não deixa segurar a rolagem)
   useEffect(() => {
     const s = svg.current;
@@ -565,10 +574,13 @@ export function Planta({
   const posBalao = alinhar && !canto ? naTela(alinhar.onde) : null;
   return (
     <div ref={wrapper} className="relative h-full w-full">
-    {vista && !desenhando && (
+    {(vista || contornoFoco) && !desenhando && (
       <button
         className="absolute bottom-3 right-3 z-10 rounded-md border border-linha-forte bg-superficie px-2 py-0.5 text-sm shadow-sm"
-        onClick={() => setVista(null)}
+        onClick={() => {
+          setVista(null);
+          aoSairDoFoco?.();
+        }}
       >
         Ver tudo
       </button>
@@ -1250,6 +1262,17 @@ export function Planta({
             <circle key={i} cx={q[0]} cy={-q[1]} r={35} fill={GUIA} />
           ))}
           <circle cx={cursor[0]} cy={-cursor[1]} r={45} fill={GUIA} />
+        </g>
+      )}
+
+      {/* cômodo aproximado: um véu apaga o resto (o traço do furo poupa as paredes dele) */}
+      {contornoFoco && (
+        <g pointerEvents="none">
+          <mask id="foco" maskUnits="userSpaceOnUse" x={vx - vw * 2} y={vy - vh * 2} width={vw * 5} height={vh * 5}>
+            <rect x={vx - vw * 2} y={vy - vh * 2} width={vw * 5} height={vh * 5} fill="white" />
+            <polygon points={pontos(contornoFoco)} fill="black" stroke="black" strokeWidth={400} strokeLinejoin="miter" />
+          </mask>
+          <rect x={vx - vw * 2} y={vy - vh * 2} width={vw * 5} height={vh * 5} fill="var(--papel)" fillOpacity={0.7} mask="url(#foco)" />
         </g>
       )}
 

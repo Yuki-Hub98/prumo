@@ -44,6 +44,19 @@ export function useGeometria(codigo: string, pavimento: string, ativo = true) {
   });
 }
 
+/** As paredes do cômodo vistas de frente (recalcula a cada edição). */
+export function useElevacoes(codigo: string, comodo: string | null) {
+  return useQuery({
+    queryKey: [...chaves.projeto(codigo), "elevacoes", comodo],
+    queryFn: () =>
+      ou(api.GET("/projetos/{codigo}/comodos/{comodo}/elevacoes", { params: { path: { codigo, comodo: comodo! } } })),
+    enabled: !!comodo,
+  });
+}
+
+/** Uma parede do cômodo vista de frente (mm, y para cima). */
+export type ElevacaoTela = NonNullable<ReturnType<typeof useElevacoes>["data"]>[number];
+
 export function useProblemas(codigo: string) {
   return useQuery({
     queryKey: [...chaves.projeto(codigo), "problemas"],

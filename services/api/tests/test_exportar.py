@@ -47,3 +47,11 @@ def test_json_do_comodo(api: TestClient) -> None:
 def test_comodo_ou_formato_que_nao_existe(api: TestClient) -> None:
     assert api.get(f"{BASE}/pdf", params={"comodo": "nada"}).status_code == 404
     assert api.get(f"{BASE}/outro").status_code == 422
+
+
+def test_paredes_vistas_de_frente(api: TestClient) -> None:
+    r = api.get("/projetos/casa/comodos/quarto/elevacoes")
+    assert r.status_code == 200
+    assert {e["lado"] for e in r.json()} == {"frente", "fundo", "esquerda", "direita"}
+    assert all(e["formas"] and e["cotas"] for e in r.json())
+    assert api.get("/projetos/casa/comodos/nada/elevacoes").status_code == 404

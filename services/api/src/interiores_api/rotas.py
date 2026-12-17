@@ -57,6 +57,7 @@ from interiores_api.esquemas import (
 )
 from interiores_api.permissoes import QuemLogado
 from interiores_api.servicos import Servico
+from interiores_cad.tela import ElevacaoTela
 from interiores_core import catalogo, catalogo_aberturas, edicao, revestimentos
 from interiores_core import edicao_moveis as em
 from interiores_core.modelo import Parede, Variacao
@@ -807,6 +808,12 @@ def acabamentos(svc: Svc, codigo: str, pavimento: str) -> QuantidadesAcabamento:
 def vistas(svc: Svc, codigo: str, comodo: str) -> list[Vista]:
     """Câmeras disponíveis no cômodo (perspectiva, porta, cama, canto-N, superior)."""
     return svc.vistas(codigo, comodo)
+
+
+@render.get("/projetos/{codigo}/comodos/{comodo}/elevacoes")
+def ver_elevacoes(svc: Svc, codigo: str, comodo: str) -> list[ElevacaoTela]:
+    """Cada parede do cômodo vista de frente, para a tela desenhar (o mesmo desenho do PDF)."""
+    return svc.elevacoes(codigo, comodo)
 
 
 @render.get("/renders/{id_}")

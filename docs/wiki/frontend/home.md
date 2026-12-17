@@ -377,6 +377,19 @@ móveis; o único andar não sai. Tudo entra no rascunho. No 3D, **Casa toda (an
 os andares empilhados (ver Visor 3D). A escada lançada num andar aparece no de cima como o
 **vão** no piso (tracejado com X, degraus apagados e "DESCE"), na tela e no DXF/PDF.
 
+## Um cômodo de cada vez, e as paredes de frente
+
+Em cima da planta, a lista escolhe **Andar inteiro** ou um cômodo. Com um cômodo escolhido, a
+planta aproxima nele e apaga os outros (**Ver tudo** volta ao andar). A escolha acompanha a troca
+entre **Planta** e **3D**.
+
+Ao lado da lista, **De cima** é a planta, e **Frente**, **Fundo**, **Esquerda** e **Direita**
+mostram a parede vista de dentro do cômodo: móveis, portas, janelas, alturas e cotas, na unidade
+escolhida. São os mesmos lados do 3D (**Frente** olha do lado de baixo da planta para cima) e o
+mesmo desenho do PDF (`GET .../elevacoes`, módulo `interiores_cad.tela`). Cômodo em L tem mais
+botões (**Fundo 1**, **Fundo 2**). É só para ver: móvel se muda em **De cima**. Em **Editar
+planta** só a lista aparece.
+
 ## Cotas na planta
 
 A caixa **Cotas** (no canto da planta, lembrada neste navegador) desenha as cotas por cima da

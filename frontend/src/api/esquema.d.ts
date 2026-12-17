@@ -1251,6 +1251,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/projetos/{codigo}/comodos/{comodo}/elevacoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver Elevacoes
+         * @description Cada parede do cômodo vista de frente, para a tela desenhar (o mesmo desenho do PDF).
+         */
+        get: operations["ver_elevacoes_projetos__codigo__comodos__comodo__elevacoes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/renders/{id_}": {
         parameters: {
             query?: never;
@@ -2007,6 +2027,18 @@ export interface components {
             /** Fita Metros */
             fita_metros: number;
         };
+        /** CirculoTela */
+        CirculoTela: {
+            /** Camada */
+            camada: string;
+            /** Centro */
+            centro: [
+                number,
+                number
+            ];
+            /** Raio */
+            raio: number;
+        };
         /**
          * Comodo
          * @description Cômodo: polígono derivado das paredes que o delimitam (não digitado à parte).
@@ -2228,40 +2260,6 @@ export interface components {
             };
         };
         /**
-         * CotaTela
-         * @description Cota pronta para desenhar (ver :mod:`interiores_core.cotas`).
-         */
-        CotaTela: {
-            /** De */
-            de: [
-                number,
-                number
-            ];
-            /** Ate */
-            ate: [
-                number,
-                number
-            ];
-            /** Lado */
-            lado: [
-                number,
-                number
-            ];
-            /** Fileira */
-            fileira: number;
-            /** Tipo */
-            tipo: string;
-            /** Valor */
-            valor: number;
-            /** Comodo */
-            comodo?: string | null;
-            /**
-             * Origem
-             * @default projeto
-             */
-            origem?: string;
-        };
-        /**
          * DadosComodo
          * @description Raiz de ``comodos/<comodo>.json``: mobiliário e dados específicos.
          */
@@ -2299,6 +2297,46 @@ export interface components {
             distancia: number;
             /** Novo Id */
             novo_id?: string | null;
+        };
+        /**
+         * ElevacaoTela
+         * @description Uma parede vista de dentro do cômodo. mm, x para a direita e y para cima, piso em 0.
+         */
+        ElevacaoTela: {
+            /** Id */
+            id: string;
+            /**
+             * Lado
+             * @enum {string}
+             */
+            lado: "frente" | "fundo" | "esquerda" | "direita";
+            /** Titulo */
+            titulo: string;
+            /** Largura */
+            largura: number;
+            /** Limites */
+            limites: [
+                [
+                    number,
+                    number
+                ],
+                [
+                    number,
+                    number
+                ]
+            ];
+            /** Altura Texto */
+            altura_texto: number;
+            /** Formas */
+            formas?: components["schemas"]["FormaTela"][];
+            /** Circulos */
+            circulos?: components["schemas"]["CirculoTela"][];
+            /** Textos */
+            textos?: components["schemas"]["TextoTela"][];
+            /** Cotas */
+            cotas?: components["schemas"]["interiores_cad__tela__CotaTela"][];
+            /** Marcas */
+            marcas?: string[];
         };
         /** Entrar */
         Entrar: {
@@ -2561,6 +2599,31 @@ export interface components {
                 number,
                 number
             ];
+        };
+        /** FormaTela */
+        FormaTela: {
+            /** Camada */
+            camada: string;
+            /** Pontos */
+            pontos: [
+                number,
+                number
+            ][];
+            /**
+             * Fechada
+             * @default false
+             */
+            fechada?: boolean;
+            /**
+             * Cheia
+             * @default false
+             */
+            cheia?: boolean;
+            /**
+             * Tracejada
+             * @default false
+             */
+            tracejada?: boolean;
         };
         /**
          * Forro
@@ -3713,7 +3776,7 @@ export interface components {
              * Cotas
              * @default []
              */
-            cotas?: components["schemas"]["CotaTela"][];
+            cotas?: components["schemas"]["interiores_core__tela__CotaTela"][];
             /** Limites */
             limites: [
                 [
@@ -4441,6 +4504,27 @@ export interface components {
             /** Litros */
             litros: number;
         };
+        /** TextoTela */
+        TextoTela: {
+            /** Camada */
+            camada: string;
+            /** Texto */
+            texto: string;
+            /** Ponto */
+            ponto: [
+                number,
+                number
+            ];
+            /** Altura */
+            altura: number;
+            /** Rotacao */
+            rotacao: number;
+            /**
+             * Ancora
+             * @enum {string}
+             */
+            ancora: "inicio" | "meio" | "fim";
+        };
         /**
          * Tinta
          * @description Cálculo de tinta do pavimento com as variações escolhidas em cada cômodo.
@@ -4695,6 +4779,55 @@ export interface components {
             nome: string;
             /** Titulo */
             titulo: string;
+        };
+        /** CotaTela */
+        interiores_cad__tela__CotaTela: {
+            /** Inicio */
+            inicio: [
+                number,
+                number
+            ];
+            /** Fim */
+            fim: [
+                number,
+                number
+            ];
+            /** Valor */
+            valor: number;
+        };
+        /**
+         * CotaTela
+         * @description Cota pronta para desenhar (ver :mod:`interiores_core.cotas`).
+         */
+        interiores_core__tela__CotaTela: {
+            /** De */
+            de: [
+                number,
+                number
+            ];
+            /** Ate */
+            ate: [
+                number,
+                number
+            ];
+            /** Lado */
+            lado: [
+                number,
+                number
+            ];
+            /** Fileira */
+            fileira: number;
+            /** Tipo */
+            tipo: string;
+            /** Valor */
+            valor: number;
+            /** Comodo */
+            comodo?: string | null;
+            /**
+             * Origem
+             * @default projeto
+             */
+            origem?: string;
         };
     };
     responses: never;
@@ -7470,6 +7603,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Vista"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ver_elevacoes_projetos__codigo__comodos__comodo__elevacoes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                codigo: string;
+                comodo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ElevacaoTela"][];
                 };
             };
             /** @description Validation Error */
