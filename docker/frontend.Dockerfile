@@ -8,5 +8,6 @@ ENV VITE_API_URL=/api
 RUN npm run build
 
 FROM nginx:1.30.9-alpine
-COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+COPY docker/nginx.conf /etc/nginx/nginx.conf
+USER nginx
 COPY --from=tela /tela/dist /usr/share/nginx/html

@@ -10,7 +10,14 @@
 #   docker compose --profile link down            desliga tudo (os dados ficam)
 name: prumo-deploy
 
+x-seguro: &seguro
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]  # os programas rodam sem nenhum poder de administrador do Linux
+  pids_limit: 256
+
 x-app: &app
+  <<: *seguro
+  networks: [dentro]  # sem saída para a internet nem para a rede da casa
   image: prumo-api:local
   build: { context: .., dockerfile: docker/app.Dockerfile, target: api }
   environment: &ambiente
@@ -23,13 +30,14 @@ x-app: &app
     API_COOKIE_SEGURO: "1"
     API_DOCUMENTACAO: "0"
     API_CORS_ORIGENS: ""  # a tela e a API têm o mesmo endereço
-    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
   volumes: [projetos:/dados/projetos, saidas:/dados/out]
 
 services:
   db:
     image: postgres:16.11
     restart: unless-stopped
+    networks: [dentro]
+    security_opt: ["no-new-privileges:true"]
     environment:
       POSTGRES_USER: prumo
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
@@ -43,6 +51,8 @@ services:
   redis:
     image: redis:7.4.7
     restart: unless-stopped
+    networks: [dentro]
+    security_opt: ["no-new-privileges:true"]
     volumes: [fila:/data]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
@@ -57,6 +67,9 @@ services:
   api:
     <<: *app
     restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp, /home/prumo]
+    mem_limit: 1500m
     depends_on:
       migrar: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
@@ -81,14 +94,23 @@ services:
     image: prumo-web:local
     build: { context: .., dockerfile: docker/frontend.Dockerfile }
     restart: unless-stopped
+    <<: *seguro
+    networks: [dentro, fora]
+    read_only: true
+    tmpfs: [/tmp]
+    mem_limit: 256m
     depends_on: { api: { condition: service_healthy } }
-    ports: ["127.0.0.1:${PORTA:-8080}:80"]  # só neste computador; de fora, só pelo túnel
+    ports: ["127.0.0.1:${PORTA:-8080}:8080"]  # só neste computador; de fora, só pelo túnel
 
   tunel:
     # link temporário https://….trycloudflare.com, sem conta; muda cada vez que liga
     image: cloudflare/cloudflared:2026.12.1
+    <<: *seguro
+    networks: [fora]  # fala com a tela e com a Cloudflare; não alcança API nem banco
+    read_only: true
+    mem_limit: 256m
     profiles: [link]
-    command: tunnel --no-autoupdate --url http://web:80
+    command: tunnel --no-autoupdate --url http://web:8080
     depends_on: { web: { condition: service_started } }
 
   admin:
@@ -107,6 +129,7 @@ services:
 
   copia:
     image: postgres:16.11
+    networks: [dentro]
     profiles: [ferramentas]
     environment: { PGPASSWORD: "${POSTGRES_PASSWORD:?}" }
     volumes: ["./copias:/copias"]
@@ -115,6 +138,11 @@ services:
       - -c
       - f=/copias/prumo-$$(date +%Y-%m-%d-%H%M%S).dump && pg_dump -h db -U prumo -Fc prumo -f "$$f" && echo "copia pronta em deploy$$f"
     depends_on: { db: { condition: service_healthy } }
+
+networks:
+  dentro:
+    internal: true
+  fora:
 
 volumes:
   banco:
