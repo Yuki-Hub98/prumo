@@ -409,6 +409,9 @@ O que não for medido entra como `estimada`, e os desenhos saem como preliminare
       sugere acabamento, puxador e pés para os móveis do cômodo, aplicados só com "Aplicar"
 - [x] **Contas e permissões**: login, níveis (admin, editor, leitor), módulos e planos que o admin
       monta na tela, projetos de cada pessoa e divididos com outras
+- [x] **Tela de entrada em 3D**: casas que se montam ao lado do login (`frontend/src/login3d`)
+- [x] **Animações na tela de projetos**: uma casa se montando de cada lado; a lista cresce no
+      meio e, quando o "Novo projeto" chega na base da tela, só ela rola
 - [ ] **Cadastro pela própria pessoa** (pedido do usuário, 2026-12-16), na tela de login:
       "Criar conta" com nome, login, e-mail e senha; um link no e-mail confirma que a pessoa é
       ela; a conta nasce como editor no plano Grátis. Junto vem o "Esqueci a senha" por e-mail.

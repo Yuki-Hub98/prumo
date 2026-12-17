@@ -4,6 +4,7 @@ import { MenuConta } from "./MenuConta";
 import { Dividir } from "./Dividir";
 import { useConta } from "../conta";
 import { btn } from "../estilo";
+import { Laterais } from "../login3d/Laterais";
 import { useState } from "react";
 import { api, ou } from "../api/cliente";
 import { useProjetos, useSalvarUnidade, useUnidade } from "../dados";
@@ -39,9 +40,12 @@ export function ListaProjetos({ aoAbrir }: { aoAbrir: (codigo: string) => void }
   }
 
   return (
-    <div className="mx-auto max-w-3xl p-6">
-      <div className="mb-6 flex items-center justify-between">
-        <div className="flex items-center gap-4">
+    <main className="relative h-dvh overflow-x-hidden overflow-y-auto">
+      <Laterais />
+      {/* a lista cresce e empurra o "Novo projeto"; quando ele chega na base da tela, só ela rola */}
+      <div className="relative mx-auto flex h-full max-w-3xl flex-col p-6">
+      <div className="mb-6 flex shrink-0 flex-wrap items-center justify-between gap-3">
+        <div className="logo-balanca flex items-center gap-4">
           <Logo altura={36} />
           <h1 className="text-2xl font-semibold">Projetos</h1>
         </div>
@@ -63,11 +67,11 @@ export function ListaProjetos({ aoAbrir }: { aoAbrir: (codigo: string) => void }
         </div>
       </div>
       {projetos.error && (
-        <p className="mb-4 rounded-md bg-erro-fundo p-3 text-erro">
+        <p className="mb-4 shrink-0 rounded-md bg-erro-fundo p-3 text-erro">
           Não consegui falar com a API ({projetos.error.message}). Ela está rodando? <code>make api</code>
         </p>
       )}
-      <ul className="mb-8 grid gap-3 sm:grid-cols-2">
+      <ul className="rolagem-fina -mx-2 mb-6 grid min-h-20 shrink grid-cols-1 content-start items-start gap-3 overflow-y-auto overscroll-contain px-2 pb-1 sm:grid-cols-2">
         {projetos.data?.map((p) => (
           <li key={p.codigo}>
             <CartaoProjeto projeto={p} aoAbrir={aoAbrir} />
@@ -77,7 +81,7 @@ export function ListaProjetos({ aoAbrir }: { aoAbrir: (codigo: string) => void }
       {projetos.data?.length === 0 && !cria && (
         <p className="mb-8 text-tinta-suave">Nenhum projeto ainda. Eles aparecem aqui quando alguém dividir um com você.</p>
       )}
-      {cria && <form onSubmit={criar} className="rounded-lg border border-linha bg-superficie p-4">
+      {cria && <form onSubmit={criar} className="shrink-0 rounded-lg border border-linha bg-superficie p-4">
         <h2 className="mb-3 font-medium">Novo projeto</h2>
         <div className="flex flex-wrap items-end gap-3 text-sm">
           <label className="flex flex-col">
@@ -106,7 +110,8 @@ export function ListaProjetos({ aoAbrir }: { aoAbrir: (codigo: string) => void }
         </div>
         {erro && <p className="mt-2 text-sm text-erro">{erro}</p>}
       </form>}
-    </div>
+      </div>
+    </main>
   );
 }
 
