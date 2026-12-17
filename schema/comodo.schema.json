@@ -129,6 +129,7 @@
       "properties": {
         "valor": {
           "description": "Valor inteiro em milímetros.",
+          "maximum": 100000,
           "minimum": 0,
           "title": "Valor",
           "type": "integer"
@@ -280,9 +281,13 @@
           "minItems": 2,
           "prefixItems": [
             {
+              "maximum": 100000,
+              "minimum": -100000,
               "type": "integer"
             },
             {
+              "maximum": 100000,
+              "minimum": -100000,
               "type": "integer"
             }
           ],
