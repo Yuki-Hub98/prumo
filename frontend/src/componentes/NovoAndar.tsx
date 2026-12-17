@@ -71,7 +71,7 @@ export function NovoAndar({
       </button>
       {aberto && (
         <form
-          className="absolute left-0 top-full z-30 mt-1 grid w-72 gap-1.5 rounded-md border border-linha-forte bg-superficie p-3 text-sm shadow-lg"
+          className="absolute left-0 top-full z-30 mt-1 grid w-72 grid-cols-1 gap-1.5 rounded-md border border-linha-forte bg-superficie p-3 text-sm whitespace-normal shadow-lg"
           onSubmit={(e) => {
             e.preventDefault();
             if (!pronto) return;

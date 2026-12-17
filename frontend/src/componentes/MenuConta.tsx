@@ -32,7 +32,7 @@ export function MenuConta({ compacto = false }: { compacto?: boolean }) {
         <UserRound size={16} /> <span className={compacto ? "sr-only" : "max-w-32 truncate"}>{conta.nome}</span>
       </button>
       {aberto && (
-        <div className="absolute right-0 top-full z-40 mt-1 w-56 rounded-md border border-linha-forte bg-superficie p-1 text-sm shadow-lg">
+        <div className="absolute right-0 top-full z-40 mt-1 w-56 rounded-md border border-linha-forte bg-superficie p-1 text-sm whitespace-normal shadow-lg">
           <p className="border-b border-linha px-2 pb-2 pt-1 text-xs text-tinta-suave">
             {conta.login} · {NOME_NIVEL[conta.nivel]} · plano {conta.plano}
           </p>

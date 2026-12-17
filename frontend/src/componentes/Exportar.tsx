@@ -85,7 +85,7 @@ export function Exportar({
         <div
           role="dialog"
           aria-label="Exportar"
-          className="absolute right-0 top-full z-30 mt-1 grid w-80 gap-2 rounded-md border border-linha-forte bg-superficie p-3 text-sm shadow-lg"
+          className="absolute right-0 top-full z-30 mt-1 grid w-80 grid-cols-1 gap-2 rounded-md border border-linha-forte bg-superficie p-3 text-sm whitespace-normal shadow-lg"
         >
           <label className="grid gap-1">
             <span className="text-xs text-tinta-suave">O que exportar</span>
