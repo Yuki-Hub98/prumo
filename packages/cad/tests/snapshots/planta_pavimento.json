@@ -623,24 +623,6 @@
   ]
  },
  {
-  "tipo": "TEXT",
-  "camada": "MOVEL",
-  "texto": "Cama de casal",
-  "ponto": [
-   2485,
-   1365
-  ]
- },
- {
-  "tipo": "TEXT",
-  "camada": "MOVEL",
-  "texto": "1380 × 1880",
-  "ponto": [
-   2485,
-   1285
-  ]
- },
- {
   "tipo": "LWPOLYLINE",
   "camada": "MOVEL",
   "pontos": [
@@ -691,21 +673,225 @@
   ]
  },
  {
-  "tipo": "TEXT",
-  "camada": "MOVEL",
-  "texto": "Guarda-roupa",
-  "ponto": [
-   350,
-   1365
+  "tipo": "DIMENSION",
+  "camada": "COTA",
+  "medida": 2095,
+  "pontos": [
+   [
+    0,
+    -75
+   ],
+   [
+    2095,
+    -75
+   ]
   ]
  },
  {
+  "tipo": "DIMENSION",
+  "camada": "COTA",
+  "medida": 1405,
+  "pontos": [
+   [
+    2095,
+    -75
+   ],
+   [
+    3500,
+    -75
+   ]
+  ]
+ },
+ {
+  "tipo": "DIMENSION",
+  "camada": "COTA",
+  "medida": 2635,
+  "pontos": [
+   [
+    -75,
+    0
+   ],
+   [
+    -75,
+    2635
+   ]
+  ]
+ },
+ {
+  "tipo": "DIMENSION",
+  "camada": "COTA",
+  "medida": 2115,
+  "pontos": [
+   [
+    -75,
+    2635
+   ],
+   [
+    -75,
+    4750
+   ]
+  ]
+ },
+ {
+  "tipo": "DIMENSION",
+  "camada": "COTA",
+  "medida": 3650,
+  "pontos": [
+   [
+    -75,
+    -75
+   ],
+   [
+    3575,
+    -75
+   ]
+  ]
+ },
+ {
+  "tipo": "DIMENSION",
+  "camada": "COTA",
+  "medida": 4900,
+  "pontos": [
+   [
+    -75,
+    -75
+   ],
+   [
+    -75,
+    4825
+   ]
+  ]
+ },
+ {
+  "tipo": "LWPOLYLINE",
+  "camada": "RESTRICAO",
+  "pontos": [
+   [
+    625,
+    2225
+   ],
+   [
+    1325,
+    2225
+   ],
+   [
+    1325,
+    425
+   ],
+   [
+    625,
+    425
+   ],
+   [
+    625,
+    2225
+   ]
+  ]
+ },
+ {
+  "tipo": "CIRCLE",
+  "camada": "RESTRICAO",
+  "centro": [
+   975,
+   1325
+  ],
+  "raio": 55
+ },
+ {
   "tipo": "TEXT",
-  "camada": "MOVEL",
-  "texto": "1800 × 550",
+  "camada": "RESTRICAO",
+  "texto": "1",
   "ponto": [
-   350,
-   1285
+   975,
+   1325
+  ]
+ },
+ {
+  "tipo": "LWPOLYLINE",
+  "camada": "RESTRICAO",
+  "pontos": [
+   [
+    1545,
+    635
+   ],
+   [
+    3425,
+    635
+   ],
+   [
+    3425,
+    35
+   ],
+   [
+    1545,
+    35
+   ],
+   [
+    1545,
+    635
+   ]
+  ]
+ },
+ {
+  "tipo": "CIRCLE",
+  "camada": "RESTRICAO",
+  "centro": [
+   2485,
+   335
+  ],
+  "raio": 55
+ },
+ {
+  "tipo": "TEXT",
+  "camada": "RESTRICAO",
+  "texto": "2",
+  "ponto": [
+   2485,
+   335
+  ]
+ },
+ {
+  "tipo": "LWPOLYLINE",
+  "camada": "RESTRICAO",
+  "pontos": [
+   [
+    3425,
+    2015
+   ],
+   [
+    1545,
+    2015
+   ],
+   [
+    1545,
+    2615
+   ],
+   [
+    3425,
+    2615
+   ],
+   [
+    3425,
+    2015
+   ]
+  ]
+ },
+ {
+  "tipo": "CIRCLE",
+  "camada": "RESTRICAO",
+  "centro": [
+   2485,
+   2315
+  ],
+  "raio": 55
+ },
+ {
+  "tipo": "TEXT",
+  "camada": "RESTRICAO",
+  "texto": "3",
+  "ponto": [
+   2485,
+   2315
   ]
  },
  {
@@ -1003,8 +1189,8 @@
   "camada": "TEXTO",
   "texto": "Quarto (suíte)",
   "ponto": [
-   2675,
-   2335
+   1302,
+   441
   ]
  },
  {
@@ -1012,8 +1198,8 @@
   "camada": "TEXTO",
   "texto": "11,04 m² · pé-direito 2600",
   "ponto": [
-   2675,
-   2212
+   1302,
+   319
   ]
  },
  {
@@ -1021,8 +1207,8 @@
   "camada": "TEXTO",
   "texto": "Banheiro da suíte",
   "ponto": [
-   1246,
-   4049
+   1270,
+   4017
   ]
  },
  {
@@ -1030,98 +1216,8 @@
   "camada": "TEXTO",
   "texto": "3,88 m² · pé-direito 2620",
   "ponto": [
-   1246,
-   3926
-  ]
- },
- {
-  "tipo": "DIMENSION",
-  "camada": "COTA",
-  "medida": 2095,
-  "pontos": [
-   [
-    0,
-    -75
-   ],
-   [
-    2095,
-    -75
-   ]
-  ]
- },
- {
-  "tipo": "DIMENSION",
-  "camada": "COTA",
-  "medida": 1405,
-  "pontos": [
-   [
-    2095,
-    -75
-   ],
-   [
-    3500,
-    -75
-   ]
-  ]
- },
- {
-  "tipo": "DIMENSION",
-  "camada": "COTA",
-  "medida": 2635,
-  "pontos": [
-   [
-    -75,
-    0
-   ],
-   [
-    -75,
-    2635
-   ]
-  ]
- },
- {
-  "tipo": "DIMENSION",
-  "camada": "COTA",
-  "medida": 2115,
-  "pontos": [
-   [
-    -75,
-    2635
-   ],
-   [
-    -75,
-    4750
-   ]
-  ]
- },
- {
-  "tipo": "DIMENSION",
-  "camada": "COTA",
-  "medida": 3650,
-  "pontos": [
-   [
-    -75,
-    -75
-   ],
-   [
-    3575,
-    -75
-   ]
-  ]
- },
- {
-  "tipo": "DIMENSION",
-  "camada": "COTA",
-  "medida": 4900,
-  "pontos": [
-   [
-    -75,
-    -75
-   ],
-   [
-    -75,
-    4825
-   ]
+   1270,
+   3895
   ]
  },
  {
@@ -1147,7 +1243,7 @@
   "camada": "TEXTO",
   "texto": "p3",
   "ponto": [
-   2598,
+   2298,
    4625
   ]
  },
@@ -1175,7 +1271,7 @@
   "texto": "p6",
   "ponto": [
    125,
-   1118
+   368
   ]
  },
  {
@@ -1197,135 +1293,39 @@
   ]
  },
  {
-  "tipo": "LWPOLYLINE",
-  "camada": "RESTRICAO",
-  "pontos": [
-   [
-    625,
-    2225
-   ],
-   [
-    1325,
-    2225
-   ],
-   [
-    1325,
-    425
-   ],
-   [
-    625,
-    425
-   ],
-   [
-    625,
-    2225
-   ]
+  "tipo": "TEXT",
+  "camada": "MOVEL",
+  "texto": "Cama de casal",
+  "ponto": [
+   2485,
+   1365
   ]
- },
- {
-  "tipo": "CIRCLE",
-  "camada": "RESTRICAO",
-  "centro": [
-   975,
-   1325
-  ],
-  "raio": 55
  },
  {
   "tipo": "TEXT",
-  "camada": "RESTRICAO",
-  "texto": "1",
+  "camada": "MOVEL",
+  "texto": "1380 × 1880",
   "ponto": [
-   975,
-   1325
-  ]
- },
- {
-  "tipo": "LWPOLYLINE",
-  "camada": "RESTRICAO",
-  "pontos": [
-   [
-    1545,
-    635
-   ],
-   [
-    3425,
-    635
-   ],
-   [
-    3425,
-    35
-   ],
-   [
-    1545,
-    35
-   ],
-   [
-    1545,
-    635
-   ]
-  ]
- },
- {
-  "tipo": "CIRCLE",
-  "camada": "RESTRICAO",
-  "centro": [
    2485,
-   335
-  ],
-  "raio": 55
+   1285
+  ]
  },
  {
   "tipo": "TEXT",
-  "camada": "RESTRICAO",
-  "texto": "2",
+  "camada": "MOVEL",
+  "texto": "Guarda-roupa",
   "ponto": [
-   2485,
-   335
+   350,
+   1365
   ]
- },
- {
-  "tipo": "LWPOLYLINE",
-  "camada": "RESTRICAO",
-  "pontos": [
-   [
-    3425,
-    2015
-   ],
-   [
-    1545,
-    2015
-   ],
-   [
-    1545,
-    2615
-   ],
-   [
-    3425,
-    2615
-   ],
-   [
-    3425,
-    2015
-   ]
-  ]
- },
- {
-  "tipo": "CIRCLE",
-  "camada": "RESTRICAO",
-  "centro": [
-   2485,
-   2315
-  ],
-  "raio": 55
  },
  {
   "tipo": "TEXT",
-  "camada": "RESTRICAO",
-  "texto": "3",
+  "camada": "MOVEL",
+  "texto": "1800 × 550",
   "ponto": [
-   2485,
-   2315
+   350,
+   1285
   ]
  },
  {
@@ -1398,7 +1398,7 @@
  {
   "tipo": "TEXT",
   "camada": "TEXTO",
-  "texto": "interiores-cad 0.1.0 · planta v16 · regras v9",
+  "texto": "interiores-cad 0.1.0 · planta v17 · regras v9",
   "ponto": [
    5512,
    -1055

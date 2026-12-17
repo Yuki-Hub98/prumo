@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from ezdxf.enums import TextEntityAlignment
 from ezdxf.layouts.layout import Modelspace
 
+from interiores_cad import rotulos
 from interiores_cad.estilo import AVISO_OBRA, ESTILO_TEXTO, Texto
 from interiores_core.medidas import Medida
 
@@ -167,6 +168,8 @@ class DadosCarimbo:
     """Linhas da legenda de símbolos, logo acima do carimbo."""
     checagens: Sequence[str] = ()
     """Problemas das checagens de uso, já numerados como no desenho."""
+    moveis: Sequence[str] = ()
+    """Móveis marcados no desenho (m1, m2...) porque o nome não cabia neles."""
 
 
 def _texto(
@@ -184,6 +187,25 @@ def _texto(
         height=folha.mm(altura),
         dxfattribs={"layer": camada, "style": ESTILO_TEXTO},
     ).set_placement(folha.modelo(x, y), align=alinhamento)
+
+
+def _que_cabe(texto: str, altura: float, largura: float) -> float:
+    """``altura`` (mm de papel), menor se o texto não couber na ``largura``."""
+    ocupa = rotulos.largura(texto, altura)
+    return altura if ocupa <= largura else altura * largura / ocupa
+
+
+def _titulo(msp: Modelspace, folha: Folha, titulo: str, x: float, y: float) -> None:
+    """Nome do desenho na caixa de 12 mm: numa linha ou, comprido, em duas ("o quê — onde")."""
+    util = LARGURA_PAINEL - 6
+    o_que, traco, onde = titulo.rpartition(" — ")
+    if not traco or rotulos.largura(titulo, Texto.CARIMBO_TITULO) <= util:
+        altura = _que_cabe(titulo, Texto.CARIMBO_TITULO, util)
+        _texto(msp, folha, titulo, x, y + 4, altura)
+        return
+    altura = min(_que_cabe(t, Texto.CARIMBO_TITULO * 0.85, util) for t in (o_que, onde))
+    _texto(msp, folha, o_que, x, y + 7, altura)
+    _texto(msp, folha, onde, x, y + 2.2, altura)
 
 
 def _retangulo(
@@ -252,6 +274,29 @@ def _logo(msp: Modelspace, folha: Folha, x: float, y: float, altura: float) -> N
     )
 
 
+def _caixa_moveis(
+    msp: Modelspace, folha: Folha, moveis: Sequence[str], px0: float, px1: float, y: float
+) -> float:
+    """Caixa "MÓVEIS" com as marcas do desenho, em texto corrido; devolve o novo topo."""
+    altura_texto = Texto.CARIMBO_PEQUENO
+    linhas = [""]
+    for item in moveis:
+        junto = f"{linhas[-1]} · {item}" if linhas[-1] else item
+        if rotulos.largura(junto, altura_texto) <= px1 - px0 - 6:
+            linhas[-1] = junto
+        else:
+            linhas.append(item)
+    passo = altura_texto * 1.55
+    altura = passo * (len(linhas) + 1) + 3
+    _retangulo(msp, folha, px0, y, px1, y + altura, "TEXTO")
+    yl = y + altura - 2 - altura_texto
+    _texto(msp, folha, "MÓVEIS (marcas no desenho)", px0 + 3, yl, altura_texto * 0.8)
+    for linha in linhas:
+        yl -= passo
+        _texto(msp, folha, linha, px0 + 3, yl, _que_cabe(linha, altura_texto, px1 - px0 - 6))
+    return y + altura
+
+
 def _caixa_checagens(
     msp: Modelspace, folha: Folha, checagens: Sequence[str], px0: float, px1: float, y: float
 ) -> float:
@@ -302,10 +347,11 @@ def desenhar_folha(msp: Modelspace, folha: Folha, dados: DadosCarimbo) -> None:
     for rotulo, valor in linhas:
         _retangulo(msp, folha, px0, y, px1, y + passo, "TEXTO")
         _texto(msp, folha, rotulo, x, y + passo - 2.6, Texto.CARIMBO_PEQUENO * 0.8)
-        _texto(msp, folha, valor, x, y + 1.3, Texto.CARIMBO)
+        altura = _que_cabe(valor, Texto.CARIMBO, LARGURA_PAINEL - 6)
+        _texto(msp, folha, valor, x, y + 1.3, altura)
         y += passo
     _retangulo(msp, folha, px0, y, px1, y + 12, "TEXTO")
-    _texto(msp, folha, dados.desenho, x, y + 4, Texto.CARIMBO_TITULO)
+    _titulo(msp, folha, dados.desenho, x, y)
     y += 12
     _retangulo(msp, folha, px0, y, px1, y + 10, "TEXTO")
     _logo(msp, folha, x, y + 1.5, 7.0)
@@ -329,6 +375,8 @@ def desenhar_folha(msp: Modelspace, folha: Folha, dados: DadosCarimbo) -> None:
             yl -= passo_leg
             _texto(msp, folha, linha, x, yl, Texto.CARIMBO_PEQUENO)
         y += altura_leg
+    if dados.moveis:
+        y = _caixa_moveis(msp, folha, dados.moveis, px0, px1, y)
     y = _caixa_checagens(msp, folha, dados.checagens, px0, px1, y)
     y_topo_carimbo = y
 

@@ -198,8 +198,8 @@ def test_simbolos_do_catalogo(copia: Path) -> None:
     msp = doc.modelspace()
     tracejadas = [e for e in msp.query('*[layer=="MOVEL"]') if e.dxf.linetype == "TRACEJADO"]
     assert tracejadas and all(e.dxf.linetype == "TRACEJADO" for e in tracejadas)
-    textos = _textos(doc, "MOVEL")
-    assert '55" · 1230 × 80' in textos and "elev. 1000" in textos
+    # a TV é fina demais para o nome: marca no desenho e linha no painel
+    assert any('55" · 1230 × 80 · elev. 1000' in t for t in _textos(doc, "TEXTO"))
     linhas = msp.query('LINE[layer=="MOVEL"]')
 
     # sofá 3 lugares (centro 1300,525; 2100 × 900 → x 250..2350, y 75..975):

@@ -19,7 +19,7 @@ from shapely.geometry.base import BaseGeometry
 from shapely.geometry.polygon import orient
 from shapely.ops import polylabel, unary_union
 
-from interiores_cad import __version__
+from interiores_cad import __version__, rotulos
 from interiores_cad.estilo import (
     COR_PILAR,
     COR_PREENCHIMENTO_PAREDE,
@@ -30,7 +30,6 @@ from interiores_cad.estilo import (
     novo_documento,
 )
 from interiores_cad.folha import (
-    LARGURA_LETRA,
     DadosCarimbo,
     Folha,
     desenhar_folha,
@@ -73,18 +72,7 @@ from interiores_core.regras import VERSAO_REGRAS, checar
 
 GUARDA_CORPO = 40
 """Espessura do guarda-corpo desenhado na planta (mm)."""
-VERSAO_GERADOR = f"interiores-cad {__version__} · planta v16 · {VERSAO_REGRAS}"
-
-
-def caixa_do_texto(linhas: list[str], centro: tuple[float, float], altura: float,
-                   passo: float) -> Polygon:  # fmt: skip
-    """Retângulo (aproximado) que as linhas centradas em ``centro`` ocupam no desenho."""
-    meia_l = max(len(t) for t in linhas) * altura * LARGURA_LETRA / 2
-    meia_a = (passo * (len(linhas) - 1) + altura) / 2
-    x, y = centro
-    return box(x - meia_l, y - meia_a, x + meia_l, y + meia_a)
-
-
+VERSAO_GERADOR = f"interiores-cad {__version__} · planta v17 · {VERSAO_REGRAS}"
 """Entra na chave de cache das saídas: mudou o desenho, suba o ``planta vN``.
 
 Inclui a versão das regras porque as checagens são desenhadas na planta.
@@ -229,6 +217,10 @@ class _Planta:
             for m in carregado.dados_comodos[c.id].moveis
         ]
         self.ids_comodos = {c.id for c in comodos}
+        self.lugares = rotulos.Lugares()
+        self.com_nome: list[Movel] = []
+        self.marcas: list[str] = []
+        """Móveis sem lugar para o nome: a linha de cada um no painel."""
         self.giros: list[Polygon] = []
         """Área varrida pelas folhas de porta (rótulos não podem cair nela)."""
         self.corpos = unary_union(
@@ -252,12 +244,23 @@ class _Planta:
         rotacao: float = 0.0,
         alinhamento: TextEntityAlignment = TextEntityAlignment.MIDDLE_CENTER,
     ) -> None:
+        """Escreve e reserva o lugar: os próximos textos não caem em cima."""
+        self.lugares.reservar(rotulos.caixa(texto, ponto, self.mm(altura), rotacao, alinhamento))
         self.msp.add_text(
             texto,
             height=self.mm(altura),
             rotation=rotacao,
             dxfattribs={"layer": camada, "style": ESTILO_TEXTO},
         ).set_placement(ponto, align=alinhamento)
+
+    def _primeiro_livre(
+        self, texto: str, opcoes: list[Vetor], altura: float, rotacao: float = 0.0
+    ) -> Vetor:
+        """O primeiro dos pontos em que o texto não cai em outro (nenhum: o primeiro)."""
+        for p in opcoes:
+            if self.lugares.livre(rotulos.caixa(texto, p, self.mm(altura), rotacao)):
+                return p
+        return opcoes[0]
 
     def lado_do_comodo(self, parede: Parede) -> int:
         """+1 se o cômodo desenhado fica à esquerda da parede (lado ``a``), senão -1."""
@@ -421,8 +424,14 @@ class _Planta:
             else:
                 lado_etiqueta = self.porta(ab, parede, a0, a1, u, n, meia)
                 etiqueta = f"{ab.id} {larg}×{ab.altura.valor}"
-            meio = _som(_som(a0, u, larg / 2), n, lado_etiqueta * (meia + self.mm(3.5)))
-            self.texto(etiqueta, meio, Texto.ABERTURA, "ABERTURA", _angulo_legivel(u))
+            meio = _som(a0, u, larg / 2)
+            # portas vizinhas: a etiqueta da segunda vai uma ou duas linhas para fora
+            opcoes = [
+                _som(meio, n, lado_etiqueta * (meia + self.mm(3.5 + 2.7 * k))) for k in range(3)
+            ]
+            rot = _angulo_legivel(u)
+            ponto = self._primeiro_livre(etiqueta, opcoes, Texto.ABERTURA, rot)
+            self.texto(etiqueta, ponto, Texto.ABERTURA, "ABERTURA", rot)
 
     def envidracamento(self, e: Envidracamento, parede: Parede) -> None:
         """Vidro no eixo com as juntas das folhas, setas para o canto onde elas recolhem e,
@@ -549,11 +558,10 @@ class _Planta:
         Móvel elevado (TV na parede, armário aéreo) sai tracejado, como na convenção
         de planta para o que está acima do plano de corte. Móvel que cabe dentro da
         projeção de uma mesa (monitor e teclado sobre ela, gabinete embaixo) fica só com o
-        símbolo, sem nome: o texto dele cairia em cima do texto da mesa. Idem o elevado cujo
-        nome cairia em cima de outro (torre de forno, aéreo sobre bancada): quem mostra o
-        nome dele é a elevação.
+        símbolo, sem nome: o texto dele cairia em cima do texto da mesa. Idem o elevado
+        empilhado num do piso (torre de forno): quem mostra o
+        nome dele é a elevação. Os nomes são escritos por :meth:`nomes_dos_moveis`.
         """
-        escritos: list[Polygon] = []
         poligonos = {m.id: geometria.poligono_movel(m) for m in self.moveis}
         mesas = [m for m in self.moveis if _simbolo(m) is Simbolo.MESA]
         dentro_de_outro = {
@@ -564,6 +572,17 @@ class _Planta:
                 and poligonos[o.id].area > poligonos[m.id].area
                 and poligonos[o.id].buffer(1).contains(poligonos[m.id])
                 for o in mesas
+            )
+        }
+        empilhados = {
+            m.id
+            for m in self.moveis
+            if not m.ocupa_piso
+            and any(
+                o.ocupa_piso
+                and poligonos[o.id].intersection(poligonos[m.id]).area
+                > 0.8 * max(poligonos[o.id].area, poligonos[m.id].area)
+                for o in self.moveis
             )
         }
         # os do piso primeiro: entre dois nomes no mesmo lugar, fica o do piso
@@ -578,32 +597,33 @@ class _Planta:
                 self.msp.add_line(
                     geometria.girar_movel(m, *ini), geometria.girar_movel(m, *fim), dxfattribs=cam
                 )
-            if m.id in dentro_de_outro or enfeites.eh_enfeite(m):  # miúdo: só o símbolo
-                continue
-            linhas = [m.nome or m.tipo, f"{m.largura.valor} × {m.profundidade.valor}"]
+            if m.id not in dentro_de_outro | empilhados and not enfeites.eh_enfeite(
+                m
+            ):  # miúdo: só o símbolo
+                self.com_nome.append(m)
+
+    def nomes_dos_moveis(self) -> None:
+        """Nome e dimensões dentro de cada móvel; sem lugar, uma marca e a linha no painel.
+
+        Elevado em cima de outro móvel e sem lugar fica sem nome: quem mostra é a elevação."""
+        no_piso = unary_union([geometria.poligono_movel(m) for m in self.moveis if m.ocupa_piso])
+        for m in self.com_nome:
+            nome = m.nome or m.tipo
+            medidas = [f"{m.largura.valor} × {m.profundidade.valor}"]
             if m.polegadas:
-                linhas[1] = f'{m.polegadas}" · {linhas[1]}'
+                medidas[0] = f'{m.polegadas}" · {medidas[0]}'
             if m.elevacao and m.elevacao.valor:
-                linhas.append(f"elev. {m.elevacao.valor}")
-            passo = self.mm(Texto.MOVEL * 1.6)
-            y0 = m.centro[1] + passo * (len(linhas) - 1) / 2
-            caixa = caixa_do_texto(linhas, m.centro, self.mm(Texto.MOVEL), passo)
-            if any(caixa.intersects(c) for c in escritos):
-                if not m.ocupa_piso:
-                    continue
-                # dois móveis encostados: o nome desce (ou sobe) sem sair do próprio móvel
-                corpo = geometria.poligono_movel(m).bounds
-                alto = caixa.bounds[3] - caixa.bounds[1]
-                for dy in (-alto, alto, -2 * alto, 2 * alto):
-                    outra = translate(caixa, 0, dy)
-                    dentro = corpo[1] <= outra.bounds[1] and outra.bounds[3] <= corpo[3]
-                    if dentro and not any(outra.intersects(c) for c in escritos):
-                        caixa, y0 = outra, y0 + dy
-                        break
-            escritos.append(caixa)
-            for i, linha in enumerate(linhas):
-                altura = Texto.MOVEL if i == 0 else Texto.MOVEL * 0.85
-                self.texto(linha, (m.centro[0], y0 - i * passo), altura, "MOVEL")
+                medidas.append(f"elev. {m.elevacao.valor}")
+            corpo = geometria.poligono_movel(m)
+            linhas = self.lugares.dentro(corpo, nome, medidas, self.mm(Texto.MOVEL), self.mm(1))
+            if linhas is not None:
+                for n in linhas:
+                    self.texto(n.texto, n.ponto, n.altura / self.mm(1), "MOVEL", n.rotacao)
+            elif m.ocupa_piso or not corpo.intersects(no_piso):
+                marca = f"m{len(self.marcas) + 1}"
+                ponto = self.lugares.perto(corpo, marca, self.mm(Texto.INSTALACAO), self.mm(1))
+                self.texto(marca, ponto, Texto.INSTALACAO, "MOVEL")
+                self.marcas.append(f"{marca} {nome} {' · '.join(medidas)}")
 
     @staticmethod
     def _sofa_em_l(m: Movel) -> list[tuple[Vetor, Vetor]]:
@@ -858,13 +878,30 @@ class _Planta:
             self.msp.add_circle(pos, r, dxfattribs=cam)
             if tipo is TipoInstalacao.AGUA_QUENTE:
                 self.msp.add_line(_som(pos, (-r, 0)), _som(pos, (r, 0)), dxfattribs=cam)
+        self.lugares.reservar((pos[0] - r, pos[1] - r, pos[0] + r, pos[1] + r))
         sigla = "" if tipo is TipoInstalacao.INTERRUPTOR else SIGLAS[tipo]
         legenda = f"{sigla} h{inst.altura.valor}".strip()
         if dentro is None:  # no piso ou no teto: legenda embaixo do símbolo
             ponto, alinhamento = _som(pos, (0, -r - self.mm(0.6))), TextEntityAlignment.TOP_CENTER
         else:  # na parede: legenda para dentro do cômodo, sem encostar na parede
             ponto, alinhamento = _som(pos, dentro, r + self.mm(0.8)), _alinhamento_para(dentro)
+        for tentativa in self._em_volta(ponto, dentro):
+            c = rotulos.caixa(
+                legenda, tentativa, self.mm(Texto.INSTALACAO), alinhamento=alinhamento
+            )
+            if self.lugares.livre(c):
+                ponto = tentativa
+                break
         self.texto(legenda, ponto, Texto.INSTALACAO, camada, alinhamento=alinhamento)
+
+    def _em_volta(self, ponto: Vetor, dentro: Vetor | None) -> list[Vetor]:
+        """Lugares para a legenda de um ponto, do preferido para os mais longe: para os lados
+        e para dentro do cômodo (ponto no teto ou no piso: para baixo)."""
+        d = dentro or (0.0, -1.0)
+        linha = self.mm(Texto.INSTALACAO * 1.5)
+        passos = [(i, j) for i in range(5) for j in (0, 1, -1, 2, -2, 3, -3)]
+        passos.sort(key=lambda p: p[0] + abs(p[1]))
+        return [_som(_som(ponto, d, i * linha), (-d[1], d[0]), j * linha) for i, j in passos]
 
     # -- rótulos dos cômodos
 
@@ -872,6 +909,7 @@ class _Planta:
         obstaculos = (
             [geometria.poligono_movel(m).buffer(50) for m in self.moveis]
             + self.giros
+            + [box(*c) for c in self.lugares.ocupados]
             + [
                 Point(i.posicao).buffer(self.mm(5))
                 for i in self.recorte.instalacoes
@@ -890,24 +928,31 @@ class _Planta:
             vazio: BaseGeometry = miolo.difference(livres) if obstaculos else miolo
             info = f"{area:.2f} m²".replace(".", ",") + f" · pé-direito {pe}"
             piso = revestimentos.descricao(c.revestimento_piso) if c.revestimento_piso else ""
-            # caixa do texto (mm de modelo), para achar um lugar onde ele caiba inteiro
-            larg = max(
-                len(c.nome) * Texto.TITULO_COMODO, max(len(info), len(piso)) * Texto.INFO_COMODO
-            ) * self.mm(LARGURA_LETRA)
-            alt = self.mm(Texto.TITULO_COMODO * 1.4 + Texto.INFO_COMODO * 1.4)
-            if piso:
-                alt += self.mm(Texto.INFO_COMODO * 1.8)
-            cabe = _onde_cabe(vazio, larg, alt)
-            alvo = cabe or _maior_poligono(vazio) or _maior_poligono(util)
+            # o maior tamanho em que o texto cabe inteiro num lugar livre; em cômodo cheio, pode
+            # cair sobre um móvel, mas não sobre outro texto; sem lugar nenhum, o menor
+            sem_texto = util.difference(unary_union([box(*o) for o in self.lugares.ocupados]))
+            for area_livre, k in itertools.product((vazio, sem_texto), rotulos.REDUCOES):
+                linhas = [(c.nome, Texto.TITULO_COMODO * k), (info, Texto.INFO_COMODO * k)]
+                if piso:
+                    linhas.append((piso, Texto.INFO_COMODO * k))
+                larg = max(rotulos.largura(t, self.mm(h)) for t, h in linhas)
+                alt = self.mm((Texto.TITULO_COMODO + Texto.INFO_COMODO) * 1.4 * k)
+                if piso:
+                    alt += self.mm(Texto.INFO_COMODO * 1.8 * k)
+                cabe = _onde_cabe(area_livre, larg * 1.03, alt)
+                if cabe is not None:
+                    break
+            alvo = cabe or _onde_cabe(util, larg, alt)
+            alvo = alvo or _maior_poligono(vazio) or _maior_poligono(util)
             if alvo is None:
                 continue
             p = polylabel(alvo, tolerance=10)
-            h = self.mm(Texto.TITULO_COMODO)
-            self.texto(c.nome, (p.x, p.y + h * 0.7), Texto.TITULO_COMODO, "TEXTO")
-            self.texto(info, (p.x, p.y - h * 0.7), Texto.INFO_COMODO, "TEXTO")
+            h = self.mm(Texto.TITULO_COMODO * k)
+            self.texto(c.nome, (p.x, p.y + h * 0.7), Texto.TITULO_COMODO * k, "TEXTO")
+            self.texto(info, (p.x, p.y - h * 0.7), Texto.INFO_COMODO * k, "TEXTO")
             if piso:
-                abaixo = p.y - h * 0.7 - self.mm(Texto.INFO_COMODO * 1.6)
-                self.texto(piso, (p.x, abaixo), Texto.INFO_COMODO, "TEXTO")
+                abaixo = p.y - h * 0.7 - self.mm(Texto.INFO_COMODO * 1.6 * k)
+                self.texto(piso, (p.x, abaixo), Texto.INFO_COMODO * k, "TEXTO")
 
     # -- cotas
 
@@ -930,6 +975,12 @@ class _Planta:
             dxfattribs={"layer": "COTA"},
         )
         dim.render()
+        valor = math.dist(p1, p2)
+        u = ((p2[0] - p1[0]) / valor, (p2[1] - p1[1]) / valor) if valor else (1.0, 0.0)
+        meio = _som(_som(base, u, valor / 2), (-u[1], u[0]), self.mm(0.8 + Texto.COTA / 2))
+        self.lugares.reservar(
+            rotulos.caixa(str(round(valor)), meio, self.mm(Texto.COTA), _angulo(u))
+        )
 
     def cotas_comodo(self, c: Comodo) -> None:
         """Cota cada face interna do cômodo; com aberturas, cota em cadeia antes do total."""
@@ -1017,6 +1068,7 @@ class _Planta:
                 usados.append(pos)
                 self.msp.add_circle(pos, r, dxfattribs=cam)
                 self.texto(str(i), pos, Texto.INSTALACAO * 1.2, "RESTRICAO")
+                self.lugares.reservar((pos[0] - r, pos[1] - r, pos[0] + r, pos[1] + r))
             linhas.append(f"{i}. [{p.severidade}] {p.mensagem}")
         return linhas
 
@@ -1035,8 +1087,33 @@ class _Planta:
             )
             ponto = _som(meio, n, lado * (parede.espessura.valor / 2 + self.mm(2)))
             # um pouco para o lado, para não cair em cima da etiqueta da abertura
-            ponto = _som(ponto, u, self.mm(8))
-            self.texto(parede.id, ponto, Texto.ABERTURA, "TEXTO", _angulo_legivel(u))
+            rot = _angulo_legivel(u)
+            dentro = (n[0] * lado, n[1] * lado)
+            ponto, altura = self._ao_longo(parede, _som(ponto, u, self.mm(8)), u, dentro, rot)
+            self.texto(parede.id, ponto, altura, "TEXTO", rot)
+
+    def _ao_longo(
+        self, parede: Parede, ponto: Vetor, u: Vetor, dentro: Vetor, rotacao: float
+    ) -> tuple[Vetor, float]:
+        """Ponto e altura do id: escorrega pela face da parede até um lugar livre, de
+        preferência fora também dos móveis e das portas; canto cheio, um pouco menor."""
+        corpos = unary_union([geometria.poligono_movel(m) for m in self.moveis] + self.giros)
+        passo = self.mm(3)
+        ks = [0, *(s * k for k in range(1, 60) for s in (-1, 1))]
+        for reducao in rotulos.REDUCOES:
+            altura = Texto.ABERTURA * reducao
+            meio = geometria.comprimento(parede) / 2 - self.mm(2)
+            sobra = meio - rotulos.largura(parede.id, self.mm(altura)) / 2
+            # o ponto de partida está 8 mm para o lado do meio da parede
+            pontos = [_som(ponto, u, k * passo) for k in ks if abs(self.mm(8) + k * passo) <= sobra]
+            caixas = [(p, rotulos.caixa(parede.id, p, self.mm(altura), rotacao)) for p in pontos]
+            livres = [(p, c) for p, c in caixas if self.lugares.livre(c)]
+            if livres:
+                fora = (p for p, c in livres if not corpos.intersects(box(*c)))
+                return next(fora, livres[0][0]), altura
+        # parede curta ou canto cheio: menor e mais para dentro do cômodo
+        linhas = [_som(p, dentro, k * self.mm(2.7)) for k in range(5) for p in (pontos or [ponto])]
+        return self._primeiro_livre(parede.id, linhas, altura, rotacao), altura
 
     def linhas_de_corte(self) -> None:
         """Linhas AA/BB tracejadas com a letra e a seta do lado para onde o corte olha."""
@@ -1049,8 +1126,8 @@ class _Planta:
             letra = v.titulo.split()[-1][0]
             u = v.u
             # letras fora das paredes cortadas, para não cobrir parede nem etiquetas
-            a = _som(v.p0, u, -self.mm(5))
-            b = _som(v.p1, u, self.mm(5))
+            a = self._ponta_do_corte(v.p0, (-u[0], -u[1]), r)
+            b = self._ponta_do_corte(v.p1, u, r)
             self.msp.add_line(a, b, dxfattribs={"layer": "TEXTO", "linetype": TRACEJADO})
             for ponta in (a, b):
                 self.msp.add_circle(ponta, r, dxfattribs={"layer": "TEXTO"})
@@ -1064,6 +1141,15 @@ class _Planta:
                     dxfattribs={"layer": "TEXTO"},
                 )
 
+    def _ponta_do_corte(self, p: Vetor, d: Vetor, r: float) -> Vetor:
+        """Onde fica a letra do corte: 5 mm para fora, ou mais longe se cair numa cota."""
+        pontas = [_som(p, d, self.mm(k)) for k in (5, 10, 15, 20)]
+        livres = (q for q in pontas if self._bola_livre(q, r))
+        return next(livres, pontas[0])
+
+    def _bola_livre(self, p: Vetor, r: float) -> bool:
+        return self.lugares.livre((p[0] - r, p[1] - r, p[0] + r, p[1] + r))
+
     # -- montagem
 
     def desenhar(self, titulo: str, escopo: str, data: str) -> Desenho:
@@ -1071,15 +1157,17 @@ class _Planta:
         self.estrutura()
         self.aberturas()
         self.moveis_()
-        self.instalacoes()
-        self.rotulos()
+        # a ordem é a prioridade dos textos: quem vem depois procura um lugar livre
         if self.por_comodo:
             self.cotas_comodo(self.comodos[0])
             self.linhas_de_corte()
         else:
             self.cotas_gerais()
-        self.ids_das_paredes()
         checagens = self.restricoes()
+        self.instalacoes()
+        self.rotulos()
+        self.ids_das_paredes()
+        self.nomes_dos_moveis()
         estimadas = (
             self.carregado.estimadas(self.comodos[0].id)
             if self.por_comodo
@@ -1101,6 +1189,7 @@ class _Planta:
                 estimadas=estimadas,
                 legenda=LEGENDA,
                 checagens=checagens,
+                moveis=self.marcas,
             ),
         )
         return Desenho(self.doc, self.folha, titulo, estimadas)
