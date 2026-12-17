@@ -4,9 +4,11 @@ CLAUDE.md
 .idea/
 .vscode/
 out/
-.env
-.env.*
-!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+deploy/copias/
+imagens_tela/
 **/__pycache__/
 **/*.py[cod]
 .venv/

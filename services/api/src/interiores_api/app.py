@@ -55,6 +55,8 @@ def criar_app(
         version=__version__,
         description="Projetos de interiores a partir de medidas reais (mm, com origem).",
         lifespan=ciclo,
+        # sem o OpenAPI, /docs e /redoc também somem
+        openapi_url="/openapi.json" if config.documentacao else None,
     )
     app.add_middleware(
         CORSMiddleware,

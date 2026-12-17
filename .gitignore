@@ -9,6 +9,9 @@ out/
 .env.*
 !.env.example
 
+# Cópias de segurança do banco do deploy
+deploy/copias/
+
 # Blender
 *.blend1
 *.blend@

@@ -1,0 +1,4 @@
+# Vão para dentro de contêineres Linux: no Windows o git trocaria o fim de linha e quebraria.
+*.sh text eol=lf
+docker/** text eol=lf
+deploy/** text eol=lf
