@@ -11,7 +11,7 @@ from __future__ import annotations
 import statistics
 from datetime import UTC, datetime
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from interiores_banco import tabelas as t
@@ -24,6 +24,8 @@ CUSTO_PADRAO = (119.0 - PARTIDA_S) / (1600 * 1000 * 96 * 2)
 HISTORICO = 20
 
 ATIVOS = ("na_fila", "rodando")
+NA_FILA_POR_DONO = 20
+"""Pedidos esperando nos projetos de uma pessoa: um por vez roda, e a fila é de todos."""
 CANCELADO = "cancelado"
 """Pedido cancelado pela tela (na fila: nem começa; rodando: o worker para o Blender)."""
 APAGADO = "apagado"
@@ -101,6 +103,13 @@ def pedir(
     ).first()
     if igual is not None:
         return igual, False
+    esperando = sessao.scalar(
+        select(func.count(t.Render.id))
+        .join(t.Projeto, t.Projeto.id == t.Render.projeto_id)
+        .where(t.Projeto.dono_id.is_not_distinct_from(projeto.dono_id), t.Render.status.in_(ATIVOS))
+    )
+    if (esperando or 0) >= NA_FILA_POR_DONO:
+        raise ValueError(f"já há {NA_FILA_POR_DONO} imagens na fila: espere ou cancele alguma")
     largura, altura, amostras = tamanho
     imagens = len(vistas)
     pedido = t.Render(

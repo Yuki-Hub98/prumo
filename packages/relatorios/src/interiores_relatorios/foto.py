@@ -18,6 +18,8 @@ LADO_IA = 1568
 """Lado maior (px) da foto mandada para a IA: acima disso o modelo reduz de qualquer jeito,
 e a foto menor custa menos tokens."""
 CORES = 6
+PIXELS_MAXIMO = 50_000_000
+"""Maior foto aceita aberta. Um arquivo pequeno pode abrir em gigabytes de memória de propósito."""
 
 
 class FotoInvalidaError(ValueError):
@@ -26,12 +28,16 @@ class FotoInvalidaError(ValueError):
 
 def _abrir(dados: bytes) -> Image.Image:
     try:
-        img = Image.open(BytesIO(dados))
+        # só os formatos aceitos: os outros leitores do Pillow nem são chamados
+        img = Image.open(BytesIO(dados), formats=list(TIPOS))
+        if img.width * img.height > PIXELS_MAXIMO:
+            milhoes = PIXELS_MAXIMO // 1_000_000
+            raise FotoInvalidaError(f"foto com mais de {milhoes} megapixels: diminua antes")
         img.load()
-    except (UnidentifiedImageError, OSError) as e:
+    except (
+        UnidentifiedImageError, Image.DecompressionBombError, OSError, SyntaxError,
+    ) as e:  # fmt: skip
         raise FotoInvalidaError("não é uma imagem que dê para abrir (use JPEG, PNG ou WebP)") from e
-    if img.format not in TIPOS:
-        raise FotoInvalidaError(f"formato {img.format} não aceito (use JPEG, PNG ou WebP)")
     return img
 
 
