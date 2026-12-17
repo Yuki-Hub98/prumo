@@ -23,6 +23,7 @@ import {
   RGBADepthPacking,
   ShaderMaterial,
   Shape,
+  Vector2,
   Vector3,
 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -50,16 +51,16 @@ import {
 const CAMPO = 32;
 export const SEGUNDOS_ENTRANDO = 1.7;
 
-const CORES = {
+export const CORES = {
   claro: { papel: "#f6f4ee", malha: "#cfc8b6", tinta: "#1e2124", parede: "#fffdf8", laje: "#e9e4d8", vidro: "#b9cdd6", madeira: "#c39a6b", tecido: "#7d8a91", claro: "#ffffff", escuro: "#4a4f55", planta: "#5f8a5a", trena: "#f2b200", projeto: "#1f5fa8", telhado: "#d9d2c2" },
   escuro: { papel: "#121416", malha: "#3a4046", tinta: "#eceae4", parede: "#5f6265", laje: "#484b4e", vidro: "#5d7886", madeira: "#8d6a45", tecido: "#55636c", claro: "#a9aeb3", escuro: "#2b3035", planta: "#4c7350", trena: "#f5ba14", projeto: "#6aa6ee", telhado: "#4e5154" },
 } as const;
-type Cores = Record<keyof (typeof CORES)["claro"], string>;
+export type Cores = Record<keyof (typeof CORES)["claro"], string>;
 
 // ---------------------------------------------------------------- material que se constrói
 
 /** Altura até onde a casa existe, dividida por todos os materiais dela. */
-type Obra = { corte: { value: number }; faixa: { value: number }; trena: { value: Color }; fantasma: { value: number } };
+export type Obra = { corte: { value: number }; faixa: { value: number }; trena: { value: Color }; fantasma: { value: number } };
 
 function comCorte<M extends Material>(m: M, obra: Obra, tipo: "cheio" | "linha" | "sombra"): M {
   m.onBeforeCompile = (s) => {
@@ -196,9 +197,9 @@ function usePecas(casa: Casa) {
 
 // ---------------------------------------------------------------- cena
 
-type Relogio = MutableRefObject<{ t: number; q: Quadro; entrando: number }>;
+export type Relogio = MutableRefObject<{ t: number; q: Quadro; entrando: number }>;
 
-function CasaViva({ casa, cores, relogio, obra }: { casa: Casa; cores: Cores; relogio: Relogio; obra: Obra }) {
+export function CasaViva({ casa, cores, relogio, obra, acesa = true }: { /** Luz de dentro de cada andar; sem ela, só as janelas acendem. */ acesa?: boolean; casa: Casa; cores: Cores; relogio: Relogio; obra: Obra }) {
   const p = usePecas(casa);
   const brilho = cores === CORES.escuro ? 0.9 : 0.2; // de dia a janela acesa quase não aparece
   const grupos = useRef<(Group | null)[]>([]);
@@ -235,7 +236,7 @@ function CasaViva({ casa, cores, relogio, obra }: { casa: Casa; cores: Cores; re
             <mesh key={x.tom} geometry={x.g} material={m.moveis[x.tom]} customDepthMaterial={m.sombra} castShadow receiveShadow />
           ))}
           <lineSegments geometry={a.linhas} material={m.linha} />
-          <pointLight ref={(l) => void (luzes.current[i] = l)} position={[0, casa.andares[i].y + 2.2, 0.6]} color="#ffcf8f" distance={9} decay={1.6} />
+          {acesa && <pointLight ref={(l) => void (luzes.current[i] = l)} position={[0, casa.andares[i].y + 2.2, 0.6]} color="#ffcf8f" distance={9} decay={1.6} />}
         </group>
       ))}
       {p.telhado && p.linhasTelhado && (
@@ -250,26 +251,26 @@ function CasaViva({ casa, cores, relogio, obra }: { casa: Casa; cores: Cores; re
 }
 
 /** Papel quadriculado sem fim, com a onda que sai de onde o prumo tocou. */
-function Papel({ cores, relogio, toque }: { cores: Cores; relogio: Relogio; toque: MutableRefObject<{ x: number; z: number; em: number }> }) {
+export function Papel({ cores, relogio, toque, alcance = [5, 19] }: { /** Onde a malha começa a sumir e onde acaba (m). */ alcance?: [number, number]; cores: Cores; relogio: Relogio; toque: MutableRefObject<{ x: number; z: number; em: number }> }) {
   const material = useMemo(
     () =>
       new ShaderMaterial({
         transparent: true,
         depthWrite: false,
-        uniforms: { malha: { value: new Color(cores.malha) }, trena: { value: new Color(cores.trena) }, onda: { value: new Vector3(0, 0, 99) } },
-        vertexShader: "varying vec2 p; void main(){ vec4 w = modelMatrix*vec4(position,1.); p = w.xz; gl_Position = projectionMatrix*viewMatrix*w; }",
-        fragmentShader: `varying vec2 p; uniform vec3 malha, trena, onda;
+        uniforms: { some: { value: new Vector2(alcance[0], alcance[1]) }, malha: { value: new Color(cores.malha) }, trena: { value: new Color(cores.trena) }, onda: { value: new Vector3(0, 0, 99) } },
+        vertexShader: "varying vec2 p; void main(){ p = vec2(position.x, -position.y); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }",
+        fragmentShader: `varying vec2 p; uniform vec3 malha, trena, onda; uniform vec2 some;
           float grade(float passo){ vec2 g = abs(fract(p/passo-.5)-.5)/fwidth(p/passo); return 1.-min(min(g.x,g.y),1.); }
           void main(){
-            float some = 1.-smoothstep(5.,19.,length(p));
+            float fica = 1.-smoothstep(some.x,some.y,length(p));
             float linha = max(grade(1.)*.35, grade(5.)*.8);
             float r = distance(p, onda.xy) - onda.z*7.;
             float anel = (1.-smoothstep(0.,1.4,abs(r)))*(1.-smoothstep(.2,2.6,onda.z));
-            gl_FragColor = vec4(mix(malha, trena, anel), some*(linha*(1.+anel*2.)+anel*.1));
+            gl_FragColor = vec4(mix(malha, trena, anel), fica*(linha*(1.+anel*2.)+anel*.1));
             #include <colorspace_fragment>
           }`,
       }),
-    [cores],
+    [cores, alcance[0], alcance[1]],
   );
   useEffect(() => () => material.dispose(), [material]);
   useFrame(({ clock }) => {
@@ -292,7 +293,7 @@ function Papel({ cores, relogio, toque }: { cores: Cores; relogio: Relogio; toqu
 }
 
 /** A planta riscada no papel, parede por parede, atrás do prumo. */
-function Risco({ casa, cores, relogio }: { casa: Casa; cores: Cores; relogio: Relogio }) {
+export function Risco({ casa, cores, relogio }: { casa: Casa; cores: Cores; relogio: Relogio }) {
   const ts = useMemo(() => tracos(casa), [casa]);
   const malhas = useRef<(Mesh | null)[]>([]);
   useFrame(() => {
@@ -320,12 +321,11 @@ function Risco({ casa, cores, relogio }: { casa: Casa; cores: Cores; relogio: Re
 }
 
 /** O prumo: risca a planta e depois espera ao lado, balançando com o que a pessoa faz. */
-function Prumo({ casa, cores, relogio, toque, empurrao, parada }: { parada: boolean; casa: Casa; cores: Cores; relogio: Relogio; toque: MutableRefObject<{ x: number; z: number; em: number }>; empurrao: MutableRefObject<number> }) {
+export function Prumo({ casa, cores, relogio, toque, empurrao, parada, fio = 14 }: { fio?: number; parada: boolean; casa: Casa; cores: Cores; relogio: Relogio; toque: MutableRefObject<{ x: number; z: number; em: number }>; empurrao: MutableRefObject<number> }) {
   const grupo = useRef<Group>(null);
   const feixe = useRef<Mesh>(null);
   const ts = useMemo(() => tracos(casa), [casa]);
   const v = useRef({ ax: 0, az: 0, vx: 0, vz: 0, tocou: false });
-  const fio = 14;
   useEffect(() => {
     v.current.tocou = false;
   }, [casa]);
@@ -349,7 +349,7 @@ function Prumo({ casa, cores, relogio, toque, empurrao, parada }: { parada: bool
     empurrao.current = 0;
     s.ax += s.vx * dt;
     s.az += s.vz * dt;
-    g.rotation.set(-s.az, 0, s.ax);
+    g.rotation.set((-s.az * 14) / fio, 0, (s.ax * 14) / fio);
     if (riscando && !s.tocou && t > 0.25) {
       s.tocou = true;
       toque.current = { x: g.position.x, z: g.position.z, em: clock.elapsedTime };
@@ -388,7 +388,7 @@ function Prumo({ casa, cores, relogio, toque, empurrao, parada }: { parada: bool
 }
 
 /** O leitor: lâmina fina que sobe com a obra. */
-function Leitor({ casa, cores, relogio }: { casa: Casa; cores: Cores; relogio: Relogio }) {
+export function Leitor({ casa, cores, relogio }: { casa: Casa; cores: Cores; relogio: Relogio }) {
   const grupo = useRef<Group>(null);
   const borda = useMemo(() => new EdgesGeometry(new BoxGeometry(casa.l + 1.6, 0.001, casa.p + 1.6)), [casa]);
   useEffect(() => () => borda.dispose(), [borda]);
@@ -530,13 +530,13 @@ function Camera({ casa, relogio, parada, arrasto }: { casa: Casa; relogio: Relog
 }
 
 /** O tempo da cena: um lugar só, lido por todos. Roda antes dos outros (primeiro filho). */
-function Tempo({ casa, relogio, obra, parada, estado, aoPasso, aoFim }: { casa: Casa; relogio: Relogio; obra: Obra; parada: boolean; estado: Estado; aoPasso: (p: Quadro["passo"]) => void; aoFim: () => void }) {
+export function Tempo({ casa, relogio, obra, parada, estado, adianto = 0, aoPasso, aoFim }: { /** Segundos já andados quando a casa chega. */ adianto?: number; casa: Casa; relogio: Relogio; obra: Obra; parada: boolean; estado: Estado; aoPasso: (p: Quadro["passo"]) => void; aoFim: () => void }) {
   const passo = useRef<string>("");
   const acabou = useRef(false);
   useEffect(() => {
-    relogio.current = { ...relogio.current, t: 0, q: quadro(0) };
+    relogio.current = { ...relogio.current, t: adianto, q: quadro(adianto) };
     acabou.current = false;
-  }, [casa, relogio]);
+  }, [casa, relogio, adianto]);
   const invalidate = useThree((s) => s.invalidate);
   useEffect(() => invalidate(), [casa, invalidate]);
   useFrame((_, dt0) => {
@@ -565,7 +565,7 @@ function Tempo({ casa, relogio, obra, parada, estado, aoPasso, aoFim }: { casa: 
   return null;
 }
 
-function Luzes({ escuro, sombras }: { escuro: boolean; sombras: boolean }) {
+export function Luzes({ escuro, sombras }: { escuro: boolean; sombras: boolean }) {
   const ceu = useRef<HemisphereLight>(null);
   return (
     <>

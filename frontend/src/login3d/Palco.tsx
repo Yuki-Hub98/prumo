@@ -1,52 +1,19 @@
-import { Component, lazy, type MutableRefObject, type ReactNode, Suspense, useCallback, useEffect, useState } from "react";
+import { lazy, type MutableRefObject, type ReactNode, Suspense, useCallback, useState } from "react";
 import { BotaoTema } from "../componentes/BotaoTema";
 import { Logo } from "../componentes/Logo";
-import { temaAtual } from "../tema";
+import { SemQuebrar, useAmbiente } from "./ambiente";
 import type { Estado } from "./CenaLogin";
 import { area, CASAS, type Quadro } from "./casas";
-import { MENOS_MOVIMENTO, menosMovimento } from "./movimento";
 
 // three.js é pesado: o formulário aparece na hora e a cena entra quando chegar
 const CenaLogin = lazy(() => import("./CenaLogin"));
 
-/** Sem 3D (placa antiga, navegador sem WebGL) fica só o papel quadriculado. */
-class SemQuebrar extends Component<{ children: ReactNode }, { quebrou: boolean }> {
-  state = { quebrou: false };
-  static getDerivedStateFromError() {
-    return { quebrou: true };
-  }
-  render() {
-    return this.state.quebrou ? null : this.props.children;
-  }
-}
-
-function temWebGL(): boolean {
-  try {
-    return !!document.createElement("canvas").getContext("webgl2");
-  } catch {
-    return false;
-  }
-}
-
 /** Fundo da entrada: casas que se montam atrás do cartão (``children``). */
 export function Palco({ titulo, estado = "livre", empurrao, children }: { titulo: string; estado?: Estado; empurrao: MutableRefObject<number>; children: ReactNode }) {
-  const [tresD] = useState(temWebGL);
-  const [parada, setParada] = useState(menosMovimento);
-  const [tema, setTema] = useState(temaAtual);
+  const { tresD, tema, parada } = useAmbiente();
   const [indice, setIndice] = useState(0);
   const [passo, setPasso] = useState<Quadro["passo"]>("Riscando a planta");
   const [pronta, setPronta] = useState(false);
-  useEffect(() => {
-    const trocar = () => setTema(temaAtual());
-    const mq = window.matchMedia(MENOS_MOVIMENTO);
-    const mudou = () => setParada(mq.matches);
-    window.addEventListener("prumo-tema", trocar);
-    mq.addEventListener("change", mudou);
-    return () => {
-      window.removeEventListener("prumo-tema", trocar);
-      mq.removeEventListener("change", mudou);
-    };
-  }, []);
   const proxima = useCallback(() => setIndice((i) => (i + 1) % CASAS.length), []);
   const aoPronta = useCallback(() => setPronta(true), []);
   const casa = CASAS[indice];

@@ -291,3 +291,18 @@ export function distancia(raio: number, e: Espaco, altJanela: number, campo: num
   const meia = Math.tan(((campo / 2) * Math.PI) / 180);
   return raio / (meia * Math.min(e.alt, e.larg) / altJanela);
 }
+
+/** Coluna da tela de projetos (``max-w-3xl``) e a menor lateral em que uma casa ainda se lê. */
+const COLUNA = 768;
+const LATERAL_MINIMA = 150;
+
+/** As casas dos dois lados da tela de projetos: px por metro e onde cada uma fica, em px a
+ * partir do meio da tela (``y`` para baixo). ``null``: não há lateral. */
+export function laterais(larg: number, alt: number): { escala: number; esquerda: [number, number]; direita: [number, number] } | null {
+  const lateral = (larg - COLUNA) / 2;
+  if (lateral < LATERAL_MINIMA || alt < 420) return null;
+  // 15 m cobrem a maior casa e o prumo ao lado dela, em qualquer giro; a sobra de altura é para ela abrir
+  const escala = Math.min(lateral / 15, alt / 22);
+  const x = larg / 2 - lateral / 2;
+  return { escala, esquerda: [-x, alt * 0.1], direita: [x, alt * 0.2] };
+}

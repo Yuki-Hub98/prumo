@@ -121,6 +121,27 @@
   background-size: 32px 32px;
 }
 
+.rolagem-fina {
+  scrollbar-width: thin;
+  scrollbar-color: var(--linha-forte) transparent;
+}
+
+/* tela de projetos sem lateral para as casas: o prumo do logo balança de leve no lugar delas */
+@media (max-width: 1067px) and (prefers-reduced-motion: no-preference) {
+  .logo-balanca svg {
+    transform-origin: top center;
+    animation: prumo-balanca 5s ease-in-out infinite alternate;
+  }
+}
+@keyframes prumo-balanca {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+
 @layer base {
   body {
     background: var(--papel);

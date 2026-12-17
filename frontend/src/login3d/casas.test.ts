@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alturaTotal, area, CASAS, distancia, espaco, PASSOS, ponta, quadro, tracos } from "./casas";
+import { alturaTotal, area, CASAS, distancia, espaco, laterais, PASSOS, ponta, quadro, tracos } from "./casas";
 
 describe.each(CASAS.map((c) => [c.nome, c] as const))("%s", (_, c) => {
   it("vãos cabem na parede, sem um em cima do outro", () => {
@@ -55,4 +55,16 @@ it("a casa fica fora do cartão, em tela larga e no celular", () => {
   expect(cel.dx).toBe(0);
   expect(cel.dy).toBeLessThan(0);
   expect(distancia(6, cel, 800, 35)).toBeGreaterThan(distancia(6, espaco(1400, 800), 800, 35));
+});
+
+it("casas da tela de projetos ficam fora da coluna da lista, ou não aparecem", () => {
+  expect(laterais(390, 844)).toBeNull();
+  expect(laterais(1024, 768)).toBeNull();
+  for (const [l, a] of [[1280, 720], [1366, 768], [1920, 1080], [3440, 1440]]) {
+    const { escala, esquerda, direita } = laterais(l, a)!;
+    const maior = Math.max(...CASAS.map((c) => Math.hypot(c.l, c.p)));
+    expect(direita[0] - (maior * escala) / 2).toBeGreaterThanOrEqual(384 - 1);
+    expect(direita[0] + (maior * escala) / 2).toBeLessThanOrEqual(l / 2 + 1);
+    expect(esquerda[0]).toBe(-direita[0]);
+  }
 });
