@@ -25,12 +25,12 @@ from datetime import date
 
 from ezdxf.enums import TextEntityAlignment
 from ezdxf.layouts.layout import Modelspace
-from shapely import LineString, Point, Polygon
+from shapely import LineString, Point, Polygon, box
 from shapely.geometry.base import BaseGeometry
 from shapely.geometry.polygon import orient
 from shapely.ops import polylabel
 
-from interiores_cad import __version__
+from interiores_cad import __version__, rotulos
 from interiores_cad.estilo import (
     COR_PREENCHIMENTO_PAREDE,
     ESTILO_COTA,
@@ -40,7 +40,7 @@ from interiores_cad.estilo import (
     novo_documento,
 )
 from interiores_cad.folha import DadosCarimbo, desenhar_folha, escolher_folha
-from interiores_cad.planta import LEGENDA, SIGLAS, Desenho, caixa_do_texto
+from interiores_cad.planta import LEGENDA, SIGLAS, Desenho
 from interiores_core import enfeites, envidracamento, geometria, revestimentos
 from interiores_core.carregar import ProjetoCarregado
 from interiores_core.modelo import (
@@ -55,7 +55,7 @@ from interiores_core.modelo import (
     TipoInstalacao,
 )
 
-VERSAO_VISTAS = f"interiores-cad {__version__} · vistas v5"
+VERSAO_VISTAS = f"interiores-cad {__version__} · vistas v6"
 DIST_ELEVACAO = 700.0
 """Distância (mm) do plano da elevação até a face da parede: o que estiver nessa
 faixa (móveis encostados) aparece."""
@@ -184,6 +184,9 @@ class _Desenhista:
         self.folha = escolher_folha((0, -300, vista.comprimento, self.pe + 300))
         self.doc = novo_documento(self.folha.escala)
         self.msp: Modelspace = self.doc.modelspace()
+        self.lugares = rotulos.Lugares()
+        self.com_nome: list[tuple[Movel, Polygon]] = []
+        self.marcas: list[str] = []
 
     # -- utilitários
 
@@ -199,6 +202,8 @@ class _Desenhista:
         alinhamento: TextEntityAlignment = TextEntityAlignment.MIDDLE_CENTER,
         rotacao: float = 0,
     ) -> None:
+        """Escreve e reserva o lugar: os próximos textos não caem em cima."""
+        self.lugares.reservar(rotulos.caixa(texto, ponto, self.mm(altura), rotacao, alinhamento))
         self.msp.add_text(
             texto,
             height=self.mm(altura),
@@ -228,6 +233,14 @@ class _Desenhista:
             dimstyle=ESTILO_COTA,
             dxfattribs={"layer": "COTA"},
         ).render()
+        acima = self.mm(0.8 + Texto.COTA / 2)
+        meio = (
+            (base[0] - acima, (p1[1] + p2[1]) / 2)
+            if angulo
+            else ((p1[0] + p2[0]) / 2, base[1] + acima)
+        )
+        valor = str(round(math.dist(p1, p2)))
+        self.lugares.reservar(rotulos.caixa(valor, meio, self.mm(Texto.COTA), angulo))
 
     def faixa_s(self, geom: BaseGeometry) -> tuple[float, float]:
         coords = _coords(geom)
@@ -419,8 +432,9 @@ class _Desenhista:
                         (xo, z1),
                         dxfattribs={"layer": "ABERTURA", "linetype": TRACEJADO},
                     )
-            # o envidraçamento vai até o forro: o nome fica por dentro, sob o trilho de cima
-            z_texto = z1 - self.mm(5) if self.pav.envidracamento(ab.id) else z1 + self.mm(2)
+            # envidraçamento ou vão até o forro: o nome fica por dentro, longe do texto do forro
+            ate_o_forro = self.pav.envidracamento(ab.id) or z1 + self.mm(4) > self.pe
+            z_texto = z1 - self.mm(5) if ate_o_forro else z1 + self.mm(2)
             self.texto(ab.id, ((s0 + s1) / 2, z_texto), Texto.ABERTURA, "ABERTURA")
             self.cota((s0, z1), (s1, z1), (s0, z1 + self.mm(6)))
 
@@ -518,9 +532,18 @@ class _Desenhista:
         else:
             self.msp.add_circle((s, z), r, dxfattribs={"layer": camada})
         rotulo = f"{SIGLAS[inst.tipo]} h{inst.altura.valor}"
-        self.texto(
-            rotulo, (s + r * 1.4, z), Texto.INSTALACAO, camada, TextEntityAlignment.MIDDLE_LEFT
+        esquerda, direita = TextEntityAlignment.MIDDLE_RIGHT, TextEntityAlignment.MIDDLE_LEFT
+        alto = self.mm(Texto.INSTALACAO)
+        opcoes = [
+            ((s + lado * r * 1.4, z + k * alto * 1.5), alinhar)
+            for k in (0, 1, -1, 2, -2, 3, -3)
+            for lado, alinhar in ((1, direita), (-1, esquerda))
+        ]
+        ponto, alinhar = next(
+            ((p, a) for p, a in opcoes if self.lugares.livre(rotulos.caixa(rotulo, p, alto, 0, a))),
+            opcoes[0],
         )
+        self.texto(rotulo, ponto, Texto.INSTALACAO, camada, alinhar)
 
     def luzes(self) -> None:
         """Pontos de luz no teto dentro da vista (projetados no forro)."""
@@ -537,8 +560,7 @@ class _Desenhista:
     def moveis_(self) -> None:
         v = self.vista
         linha = LineString([v.p0, v.p1])
-        escritos: list[Polygon] = []
-        # do maior para o menor: entre dois nomes no mesmo lugar, fica o do maior
+        # do maior para o menor: o nome do maior escolhe o lugar primeiro
         for m in sorted(self.moveis, key=lambda m: -m.largura.valor * m.altura.valor):
             pol = geometria.poligono_movel(m)
             if not v.faixa.intersects(pol):
@@ -556,21 +578,23 @@ class _Desenhista:
                 self.hachura(pts, "MOVEL", COR_CORTE_MOVEL)
             if enfeites.eh_enfeite(m) and min(s1 - s0, topo - base) < 400:
                 continue  # louça, livros: só o contorno, o nome não cabe
+            self.com_nome.append((m, box(s0, base, s1, topo)))
+
+    def nomes_dos_moveis(self) -> None:
+        """Nome e altura dentro de cada móvel; sem lugar, uma marca e a linha no painel."""
+        for m, corpo in self.com_nome:
             nome = m.nome or m.id
-            centro = ((s0 + s1) / 2, (base + topo) / 2)
-            caixa = caixa_do_texto([nome, nome], centro, self.mm(Texto.MOVEL), self.mm(2.4))
-            if any(caixa.intersects(c) for c in escritos):
+            _, base, _, topo = corpo.bounds
+            alto = f"h{topo:.0f}" + (f" (elev. {base:.0f})" if base else "")
+            linhas = self.lugares.dentro(corpo, nome, [alto], self.mm(Texto.MOVEL), self.mm(1))
+            if linhas is not None:
+                for n in linhas:
+                    self.texto(n.texto, n.ponto, n.altura / self.mm(1), "MOVEL", rotacao=n.rotacao)
                 continue
-            escritos.append(caixa)
-            self.texto(
-                nome, ((s0 + s1) / 2, (base + topo) / 2 + self.mm(1.2)), Texto.MOVEL, "MOVEL"
-            )
-            self.texto(
-                f"h{topo:.0f}" + (f" (elev. {base:.0f})" if base else ""),
-                ((s0 + s1) / 2, (base + topo) / 2 - self.mm(1.2)),
-                Texto.MOVEL * 0.85,
-                "MOVEL",
-            )
+            marca = f"m{len(self.marcas) + 1}"
+            ponto = self.lugares.perto(corpo, marca, self.mm(Texto.INSTALACAO), self.mm(1))
+            self.texto(marca, ponto, Texto.INSTALACAO, "MOVEL")
+            self.marcas.append(f"{marca} {nome} {alto}")
 
     def cotas_gerais(self) -> None:
         a, b = self.vao
@@ -585,6 +609,7 @@ class _Desenhista:
         self.moveis_()
         self.luzes()
         self.cotas_gerais()
+        self.nomes_dos_moveis()
         v = self.vista
         aviso = (
             "vista de dentro do cômodo, olhando para a parede"
@@ -614,6 +639,7 @@ class _Desenhista:
                 gerador=VERSAO_VISTAS,
                 estimadas=estimadas,
                 legenda=(*LEGENDA, "alturas a partir do piso acabado; cotas em mm"),
+                moveis=self.marcas,
             ),
         )
         return Desenho(self.doc, self.folha, titulo, estimadas)
