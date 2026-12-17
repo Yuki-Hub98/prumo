@@ -418,7 +418,12 @@ O que não for medido entra como `estimada`, e os desenhos saem como preliminare
       Falta: e-mail na conta, serviço para enviar e-mails, links que vencem e proteção contra robôs
 - [ ] **Planos pagos**: a pessoa paga e o plano libera os módulos; vencimento, e o admin
       acompanha os pagamentos. Depende do cadastro com e-mail confirmado
-- [ ] Deploy
+- [ ] **Deploy de teste** (pedido do usuário, 2026-12-16): rodar no PC de casa (Windows 11, i5-9400F,
+      8 GB de RAM, RX 6600) e mandar um link para uma pessoa testar
+      - [x] pacote em `deploy/`: um comando sobe tudo, conta admin, cópia do banco e túnel https
+      - [x] passo a passo para o Windows em `docs/wiki/uso/deploy.md`
+      - [ ] subir no PC de casa e ligar o link (o pacote só foi testado no Linux, sem o túnel)
+- [ ] Deploy definitivo (VPS ou outro lugar sempre no ar)
 
 ## Contribuindo / commits
 

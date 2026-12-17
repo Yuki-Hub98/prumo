@@ -1,0 +1,151 @@
+# Deploy de teste: o sistema inteiro num PC, com link https por túnel.
+# Passo a passo em docs/wiki/uso/deploy.md. Rode os comandos dentro desta pasta.
+#
+#   docker compose up -d --build                  sobe (http://localhost:8080)
+#   docker compose run --rm admin yago            cria a conta admin (pede a senha)
+#   docker compose --profile link up -d tunel     liga o link para a internet
+#   docker compose logs tunel                     mostra o link
+#   docker compose stop tunel                     desliga o link
+#   docker compose run --rm copia                 cópia do banco em copias/
+#   docker compose --profile link down            desliga tudo (os dados ficam)
+name: prumo-deploy
+
+x-seguro: &seguro
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]  # os programas rodam sem nenhum poder de administrador do Linux
+  pids_limit: 256
+
+x-app: &app
+  <<: *seguro
+  networks: [dentro]  # sem saída para a internet nem para a rede da casa
+  image: prumo-api:local
+  build: { context: .., dockerfile: docker/app.Dockerfile, target: api }
+  environment: &ambiente
+    POSTGRES_HOST: db
+    POSTGRES_USER: prumo
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copie .env.example para .env e escolha a senha do banco}
+    POSTGRES_DB: prumo
+    REDIS_HOST: redis
+    INTERIORES_RENDER_LIMITE_S: ${RENDER_LIMITE_S:-7200}
+    API_COOKIE_SEGURO: "1"
+    API_DOCUMENTACAO: "0"
+    API_CORS_ORIGENS: ""  # a tela e a API têm o mesmo endereço
+  volumes: [projetos:/dados/projetos, saidas:/dados/out]
+
+services:
+  db:
+    image: postgres:16.11
+    restart: unless-stopped
+    networks: [dentro]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      POSTGRES_USER: prumo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: prumo
+    volumes: [banco:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U prumo -d prumo -h 127.0.0.1"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7.4.7
+    restart: unless-stopped
+    networks: [dentro]
+    security_opt: ["no-new-privileges:true"]
+    volumes: [fila:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  migrar:
+    <<: *app
+    command: ["interiores", "banco", "atualizar"]
+    depends_on: { db: { condition: service_healthy } }
+
+  api:
+    <<: *app
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp, /home/prumo]
+    mem_limit: 1500m
+    depends_on:
+      migrar: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8010/saude', timeout=3)"]
+      interval: 10s
+      start_period: 20s
+      retries: 6
+
+  worker:
+    <<: *app
+    image: prumo-worker:local
+    build: { context: .., dockerfile: docker/app.Dockerfile, target: worker }
+    restart: unless-stopped
+    depends_on:
+      migrar: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    cpu_shares: 256  # o render usa o que sobra: a tela continua rápida
+    mem_limit: ${RENDER_MEMORIA:-3g}
+
+  web:
+    image: prumo-web:local
+    build: { context: .., dockerfile: docker/frontend.Dockerfile }
+    restart: unless-stopped
+    <<: *seguro
+    networks: [dentro, fora]
+    read_only: true
+    tmpfs: [/tmp]
+    mem_limit: 256m
+    depends_on: { api: { condition: service_healthy } }
+    ports: ["127.0.0.1:${PORTA:-8080}:8080"]  # só neste computador; de fora, só pelo túnel
+
+  tunel:
+    # link temporário https://….trycloudflare.com, sem conta; muda cada vez que liga
+    image: cloudflare/cloudflared:2026.12.1
+    <<: *seguro
+    networks: [fora]  # fala com a tela e com a Cloudflare; não alcança API nem banco
+    read_only: true
+    mem_limit: 256m
+    profiles: [link]
+    command: tunnel --no-autoupdate --url http://web:8080
+    depends_on: { web: { condition: service_started } }
+
+  admin:
+    <<: *app
+    profiles: [ferramentas]
+    entrypoint: ["interiores", "conta", "admin"]
+    depends_on: { migrar: { condition: service_completed_successfully } }
+
+  importar:
+    # leva um projeto da pasta projetos/ do repositório para o banco deste deploy
+    <<: *app
+    profiles: [ferramentas]
+    entrypoint: ["interiores", "importar", "--projetos", "/origem"]
+    volumes: ["../projetos:/origem:ro"]
+    depends_on: { migrar: { condition: service_completed_successfully } }
+
+  copia:
+    image: postgres:16.11
+    networks: [dentro]
+    profiles: [ferramentas]
+    environment: { PGPASSWORD: "${POSTGRES_PASSWORD:?}" }
+    volumes: ["./copias:/copias"]
+    command:
+      - sh
+      - -c
+      - f=/copias/prumo-$$(date +%Y-%m-%d-%H%M%S).dump && pg_dump -h db -U prumo -Fc prumo -f "$$f" && echo "copia pronta em deploy$$f"
+    depends_on: { db: { condition: service_healthy } }
+
+networks:
+  dentro:
+    internal: true
+  fora:
+
+volumes:
+  banco:
+  fila:
+  projetos:
+  saidas:

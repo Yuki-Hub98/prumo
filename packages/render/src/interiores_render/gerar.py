@@ -45,7 +45,8 @@ SCRIPT = Path(__file__).with_name("bpy_cena.py")
 VERSAO_RENDER = f"interiores-render {__version__} · cena v{VERSAO_CENA}"
 VARIACAO_BASE = "base"
 """Cores padrão; sempre existe, mesmo sem arquivos em ``variacoes/``."""
-TEMPO_MAXIMO = 1800
+TEMPO_MAXIMO = int(os.environ.get("INTERIORES_RENDER_LIMITE_S", "1800"))
+"""Segundos até desistir de um render (todas as vistas). Aumente em máquina lenta."""
 
 QUALIDADES: dict[str, tuple[int, int, int]] = {
     "rascunho": (800, 500, 16),

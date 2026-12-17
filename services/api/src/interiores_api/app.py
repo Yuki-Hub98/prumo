@@ -14,6 +14,7 @@ from fastapi import Depends, FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import Engine
+from sqlalchemy.exc import DataError
 
 from interiores_api import __version__
 from interiores_api.config import Config
@@ -55,6 +56,8 @@ def criar_app(
         version=__version__,
         description="Projetos de interiores a partir de medidas reais (mm, com origem).",
         lifespan=ciclo,
+        # sem o OpenAPI, /docs e /redoc também somem
+        openapi_url="/openapi.json" if config.documentacao else None,
     )
     app.add_middleware(
         CORSMiddleware,
@@ -105,6 +108,16 @@ def criar_app(
     @app.exception_handler(ValueError)
     async def invalida(_: Request, e: Exception) -> JSONResponse:
         return _erro(status.HTTP_422_UNPROCESSABLE_CONTENT, "edicao_invalida", str(e))
+
+    @app.exception_handler(DataError)
+    async def nao_cabe_no_banco(_: Request, e: DataError) -> JSONResponse:
+        # número grande demais ou caractere que o Postgres não guarda; o detalhe só no log
+        log.warning("dado recusado pelo banco", erro=str(e.orig))
+        return _erro(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "edicao_invalida",
+            "há um valor que não dá para guardar (número grande demais ou caractere inválido)",
+        )
 
     return app
 

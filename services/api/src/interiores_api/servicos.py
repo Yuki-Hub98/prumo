@@ -155,7 +155,7 @@ def _info(r: t.Render) -> InfoRender:
         em_cache=r.em_cache,
         versao_projeto=r.versao_projeto,
         criado_em=r.criado_em.isoformat(),
-        erro=r.erro,
+        erro=r.erro.partition("\nTraceback")[0] if r.erro else None,  # o resto é para o log
         imagens_url=[f"/renders/{r.id}/imagens/{n}" for n in nomes],
         modelo_url=f"/renders/{r.id}/modelo" if _modelo(r) else None,
     )
@@ -591,6 +591,7 @@ class Servico:
     ) -> ReferenciaResumo:
         """Guarda a foto (a mesma foto de novo não duplica) e copia para ``referencias/``."""
         c, _ = self._comodo(codigo, comodo)
+        referencias.conferir_tamanho(dados)  # antes de abrir a imagem
         tipo = tipo_da_foto(dados)  # erro (422) se não for JPEG/PNG/WebP
         paleta = [x.model_dump() for x in paleta_da_foto(dados)]
         r, nova = referencias.guardar(self.sessao, codigo, comodo, nome, dados, tipo, paleta)

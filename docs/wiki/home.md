@@ -19,6 +19,7 @@ lista de corte) e renders 3D.
 
 - [Manual do usuário](/uso/manual): do projeto vazio à foto, só pela tela, com imagens.
 - [Instalação](/uso/instalacao): preparar o ambiente.
+- [Deploy de teste](/uso/deploy): rodar no seu PC e mandar um link.
 - [Passo a passo pelo terminal](/uso/passo-a-passo): do croqui ao render, com JSON e comandos.
 - [Comandos](/uso/comandos): referência de tudo que dá para rodar.
 - [Arquitetura](/arquitetura/visao-geral): como o sistema é organizado.

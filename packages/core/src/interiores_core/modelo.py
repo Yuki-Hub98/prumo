@@ -12,14 +12,15 @@ from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, model_validator
 
-from interiores_core.medidas import Medida
+from interiores_core.medidas import LIMITE_MM, Medida
 
 SCHEMA_VERSION = 1
 EXTERNO = "externo"
 """Valor de lado de parede / destino de porta que não é um cômodo modelado."""
 
 Id = Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9_-]*$", max_length=64)]
-Ponto = tuple[StrictInt, StrictInt]
+_Coordenada = Annotated[StrictInt, Field(ge=-LIMITE_MM, le=LIMITE_MM)]
+Ponto = tuple[_Coordenada, _Coordenada]
 
 
 class _Modelo(BaseModel):

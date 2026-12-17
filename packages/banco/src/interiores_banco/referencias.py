@@ -13,7 +13,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from interiores_banco import tabelas as t
@@ -22,6 +22,8 @@ EXTENSAO = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}
 TIPO = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
 LIMITE = 15 * 1024 * 1024
 """Maior foto aceita (bytes)."""
+FOTOS_POR_PROJETO = 200
+"""Para uma conta não encher o disco."""
 
 
 class ProjetoInexistenteError(KeyError):
@@ -61,6 +63,11 @@ def obter(sessao: Session, codigo: str, id_: int) -> t.Referencia:
     return r
 
 
+def conferir_tamanho(dados: bytes) -> None:
+    if len(dados) > LIMITE:
+        raise ValueError(f"foto maior que {LIMITE // (1024 * 1024)} MB")
+
+
 def guardar(
     sessao: Session,
     codigo: str,
@@ -72,8 +79,7 @@ def guardar(
 ) -> tuple[t.Referencia, bool]:
     """Guarda a foto; a mesma foto (mesmo conteúdo) no mesmo cômodo não entra de novo.
     Devolve ``(foto, nova)``."""
-    if len(dados) > LIMITE:
-        raise ValueError(f"foto maior que {LIMITE // (1024 * 1024)} MB")
+    conferir_tamanho(dados)
     p = _projeto(sessao, codigo)
     sha = hashlib.sha256(dados).hexdigest()
     mesma = sessao.scalars(
@@ -85,6 +91,9 @@ def guardar(
     ).first()
     if mesma is not None:
         return mesma, False
+    quantas = sessao.scalar(select(func.count(t.Referencia.id)).filter_by(projeto_id=p.id)) or 0
+    if quantas >= FOTOS_POR_PROJETO:
+        raise ValueError(f"o projeto já tem {FOTOS_POR_PROJETO} fotos: apague alguma antes")
     usados = {r.nome for r in listar(sessao, codigo, comodo)}
     final, n = _nome(nome, tipo), 2
     while final in usados:

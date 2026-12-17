@@ -21,7 +21,13 @@ class Origem(StrEnum):
     """Valor desejado ou decidido."""
 
 
-Milimetros = Annotated[StrictInt, Field(ge=0, description="Valor inteiro em milímetros.")]
+LIMITE_MM = 100_000
+"""Maior medida aceita (100 m). Bem acima de uma casa; sem limite, um número absurdo faz as
+contas do 3D e das vistas crescerem até acabar a memória."""
+
+Milimetros = Annotated[
+    StrictInt, Field(ge=0, le=LIMITE_MM, description="Valor inteiro em milímetros.")
+]
 
 
 class Medida(BaseModel):

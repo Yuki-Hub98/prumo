@@ -16,6 +16,7 @@ from arq import run_worker
 from arq.connections import RedisSettings
 
 from interiores_banco.conexao import criar_engine, ler_env
+from interiores_render.gerar import TEMPO_MAXIMO
 from interiores_worker.tarefas import executar_render
 
 FUNCAO_RENDER = "renderizar"
@@ -53,7 +54,7 @@ class Configuracao:
     on_startup = ao_iniciar
     on_shutdown = ao_parar
     max_jobs = 1
-    job_timeout = 1900
+    job_timeout = TEMPO_MAXIMO + 100  # o render desiste antes e explica o erro
     redis_settings = redis_do_ambiente()
 
 

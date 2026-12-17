@@ -338,6 +338,18 @@ CORTE_SUPERIOR = 120.0
 """Altura (mm) das paredes do lado da câmera na vista de cima do cômodo (o resto sai)."""
 
 
+def _grade(limites: tuple[float, float, float, float]) -> list[tuple[float, float]]:
+    """Pontos onde a câmera pode ficar: a cada 10 cm; em vão enorme, mais espaçados (no máximo
+    200 por lado)."""
+    x0, y0, x1, y1 = limites
+    passo = max(100.0, (x1 - x0) / 200, (y1 - y0) / 200)
+    return [
+        (x0 + i * passo, y0 + j * passo)
+        for i in range(int((x1 - x0) / passo) + 1)
+        for j in range(int((y1 - y0) / passo) + 1)
+    ]
+
+
 @dataclass
 class _PecasParede:
     """O que uma parede gerou na cena (fatias das listas) e o corpo dela sem os vãos."""
@@ -1890,12 +1902,7 @@ class _Cena:
         pos = (c.x - 1.0, c.y - 1.0)
         for folga in (FOLGA_CAMERA, 250, 150):  # relaxa a folga em cômodo apertado
             livre = self._livre(folga)
-            x0, y0, x1, y1 = self.util.bounds
-            grade = [
-                (x0 + i * 100.0, y0 + j * 100.0)
-                for i in range(int((x1 - x0) / 100) + 1)
-                for j in range(int((y1 - y0) / 100) + 1)
-            ]
+            grade = _grade(self.util.bounds)
             longe = [g for g in grade if livre.contains(Point(g)) and math.dist(g, centro) >= 1500]
             longe.sort(key=lambda g: math.dist(g, centro), reverse=True)
             achado = next((g for g in longe if self._visao_livre(g, centro, 17)), None)
@@ -1989,12 +1996,7 @@ class _Cena:
             x0, y0 = parede.inicio
             vao = LineString([(x0 + u[0] * t, y0 + u[1] * t) for t in (t0, t1)])
             livre = viz._livre(FOLGA_CAMERA)
-            bx0, by0, bx1, by1 = viz.util.bounds
-            grade = [
-                (bx0 + i * 100.0, by0 + j * 100.0)
-                for i in range(int((bx1 - bx0) / 100) + 1)
-                for j in range(int((by1 - by0) / 100) + 1)
-            ]
+            grade = _grade(viz.util.bounds)
             grade = [g for g in grade if 2500 <= math.dist(g, centro) <= DISTANCIA_INTEGRADA]
 
             def nota(g: tuple[float, float], u: tuple[float, float] = u) -> float:

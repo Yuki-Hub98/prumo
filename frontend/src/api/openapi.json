@@ -7614,10 +7614,14 @@
           "inicio": {
             "prefixItems": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 100000.0,
+                "minimum": -100000.0
               },
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 100000.0,
+                "minimum": -100000.0
               }
             ],
             "type": "array",
@@ -8747,10 +8751,14 @@
                 "items": {
                   "prefixItems": [
                     {
-                      "type": "integer"
+                      "type": "integer",
+                      "maximum": 100000.0,
+                      "minimum": -100000.0
                     },
                     {
-                      "type": "integer"
+                      "type": "integer",
+                      "maximum": 100000.0,
+                      "minimum": -100000.0
                     }
                   ],
                   "type": "array",
@@ -8773,10 +8781,14 @@
               "items": {
                 "prefixItems": [
                   {
-                    "type": "integer"
+                    "type": "integer",
+                    "maximum": 100000.0,
+                    "minimum": -100000.0
                   },
                   {
-                    "type": "integer"
+                    "type": "integer",
+                    "maximum": 100000.0,
+                    "minimum": -100000.0
                   }
                 ],
                 "type": "array",
@@ -8964,6 +8976,7 @@
         "properties": {
           "valor": {
             "type": "integer",
+            "maximum": 100000.0,
             "minimum": 0.0,
             "title": "Valor",
             "description": "Valor inteiro em milímetros."
@@ -9501,10 +9514,14 @@
           "centro": {
             "prefixItems": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 100000.0,
+                "minimum": -100000.0
               },
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 100000.0,
+                "minimum": -100000.0
               }
             ],
             "type": "array",
@@ -10680,10 +10697,14 @@
           "inicio": {
             "prefixItems": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 100000.0,
+                "minimum": -100000.0
               },
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 100000.0,
+                "minimum": -100000.0
               }
             ],
             "type": "array",
@@ -10694,10 +10715,14 @@
           "fim": {
             "prefixItems": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 100000.0,
+                "minimum": -100000.0
               },
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 100000.0,
+                "minimum": -100000.0
               }
             ],
             "type": "array",
@@ -11244,10 +11269,14 @@
           "centro": {
             "prefixItems": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 100000.0,
+                "minimum": -100000.0
               },
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 100000.0,
+                "minimum": -100000.0
               }
             ],
             "type": "array",
@@ -11509,10 +11538,14 @@
           "posicao": {
             "prefixItems": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 100000.0,
+                "minimum": -100000.0
               },
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 100000.0,
+                "minimum": -100000.0
               }
             ],
             "type": "array",
@@ -13111,10 +13144,14 @@
             "items": {
               "prefixItems": [
                 {
-                  "type": "integer"
+                  "type": "integer",
+                  "maximum": 100000.0,
+                  "minimum": -100000.0
                 },
                 {
-                  "type": "integer"
+                  "type": "integer",
+                  "maximum": 100000.0,
+                  "minimum": -100000.0
                 }
               ],
               "type": "array",
@@ -13380,10 +13417,14 @@
           "inicio": {
             "prefixItems": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 100000.0,
+                "minimum": -100000.0
               },
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 100000.0,
+                "minimum": -100000.0
               }
             ],
             "type": "array",
@@ -13394,10 +13435,14 @@
           "fim": {
             "prefixItems": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 100000.0,
+                "minimum": -100000.0
               },
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 100000.0,
+                "minimum": -100000.0
               }
             ],
             "type": "array",
