@@ -409,6 +409,12 @@ O que não for medido entra como `estimada`, e os desenhos saem como preliminare
       sugere acabamento, puxador e pés para os móveis do cômodo, aplicados só com "Aplicar"
 - [x] **Contas e permissões**: login, níveis (admin, editor, leitor), módulos e planos que o admin
       monta na tela, projetos de cada pessoa e divididos com outras
+- [x] **Tela de entrada em 3D**: casas que se montam ao lado do login (`frontend/src/login3d`)
+- [ ] **Animações na tela de projetos** (pedido do usuário, 2026-12-16; é o próximo passo):
+      nas laterais, nos dois cantos, para não ficar o vazio; mais simples que as do login.
+      A lista de projetos cresce no meio e o "Novo projeto" desce junto; quando chega na base da
+      tela, a rolagem aparece só na lista, com o "Novo projeto" e as animações sempre à vista.
+      Vale para qualquer tamanho de tela (`frontend/src/componentes/ListaProjetos.tsx`)
 - [ ] **Cadastro pela própria pessoa** (pedido do usuário, 2026-12-16), na tela de login:
       "Criar conta" com nome, login, e-mail e senha; um link no e-mail confirma que a pessoa é
       ela; a conta nasce como editor no plano Grátis. Junto vem o "Esqueci a senha" por e-mail.

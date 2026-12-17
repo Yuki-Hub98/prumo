@@ -22,6 +22,9 @@ não abrir, peça para quem instalou ligar o sistema (ver [Instalação](/uso/in
 sistema pede para criar a sua. Depois de 5 senhas erradas seguidas, espere 1 minuto. O botão com o seu
 nome, no alto à direita, tem **Trocar senha** e **Sair**.
 
+As casas que se montam ao lado são só a abertura: arraste para girar ou clique no nome de outra casa. Se o
+seu sistema está com "reduzir movimento" ligado, a casa aparece pronta e parada.
+
 Se aparecer um cadeado, aquela parte não está liberada no seu plano.
 
 ## O caminho, em resumo
