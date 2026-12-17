@@ -67,6 +67,13 @@
   --visor: #0e1012;
 }
 
+/* entrada: cartão ao lado do 3D (tela larga ou celular deitado); senão, embaixo dele */
+@custom-variant lado {
+  @media (min-width: 900px), (min-width: 640px) and (orientation: landscape) {
+    @slot;
+  }
+}
+
 /* tokens viram classes do Tailwind: bg-papel, text-tinta-suave, border-linha-forte, bg-trena... */
 @theme inline {
   --color-papel: var(--papel);
@@ -105,6 +112,13 @@
   --radius-lg: 8px;
 
   --shadow-flutuante: var(--sombra-flutuante);
+}
+
+/* papel de planta: fundo da entrada enquanto o 3D não chega (ou quando não há 3D) */
+.papel-quadriculado {
+  background-color: var(--papel);
+  background-image: linear-gradient(var(--malha) 1px, transparent 1px), linear-gradient(90deg, var(--malha) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 
 @layer base {

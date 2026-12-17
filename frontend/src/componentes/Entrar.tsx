@@ -1,14 +1,16 @@
-import { type FormEvent, type ReactNode, useState } from "react";
+import { type FormEvent, type ReactNode, useRef, useState } from "react";
 import { api, ou } from "../api/cliente";
 import { useConta, useTrocarConta } from "../conta";
 import { btn } from "../estilo";
+import { menosMovimento } from "../login3d/movimento";
+import { Palco } from "../login3d/Palco";
 import { BotaoTema } from "./BotaoTema";
 import { Logo } from "./Logo";
 
 const campo = "h-9 w-full rounded-md border px-2";
 
-/** Cartão no meio da tela (login, senha nova). */
-export function Centro({ titulo, children }: { titulo: string; children: ReactNode }) {
+/** Cartão no meio da tela (trocar a senha já dentro do sistema). */
+function Centro({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-6 p-6">
       <Logo altura={44} />
@@ -21,20 +23,29 @@ export function Centro({ titulo, children }: { titulo: string; children: ReactNo
   );
 }
 
+/** Enquanto a câmera passa pela porta. */
+const DURACAO_ENTRADA_MS = 1700;
+
 export function TelaEntrar({ semContas }: { semContas: boolean }) {
   const trocar = useTrocarConta();
   const [login, setLogin] = useState("");
   const [senha, setSenha] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const [entrando, setEntrando] = useState(false);
+  const empurrao = useRef(0); // balança o prumo do fundo
 
   async function entrar(e: FormEvent) {
     e.preventDefault();
     setOcupado(true);
     setErro(null);
     try {
-      trocar(await ou(api.POST("/sessao", { body: { login, senha } })));
+      const conta = await ou(api.POST("/sessao", { body: { login, senha } }));
+      if (menosMovimento()) return trocar(conta);
+      setEntrando(true);
+      setTimeout(() => trocar(conta), DURACAO_ENTRADA_MS);
     } catch (x) {
+      empurrao.current = 3;
       setErro((x as Error).message);
       setOcupado(false);
     }
@@ -42,17 +53,17 @@ export function TelaEntrar({ semContas }: { semContas: boolean }) {
 
   if (semContas)
     return (
-      <Centro titulo="Falta criar o admin">
+      <Palco titulo="Falta criar o admin" empurrao={empurrao}>
         <p className="text-sm">No terminal, na pasta do projeto, rode o comando abaixo com o seu login. Ele pede a senha.</p>
         <pre className="my-3 overflow-x-auto rounded-md bg-superficie-2 p-2 text-sm">uv run interiores conta admin seu-login</pre>
         <button className={btn("primario", "md")} onClick={() => window.location.reload()}>
           Já criei
         </button>
-      </Centro>
+      </Palco>
     );
   return (
-    <Centro titulo="Entrar">
-      <form onSubmit={entrar} className="grid gap-3 text-sm">
+    <Palco titulo="Entrar" estado={entrando ? "entrando" : "livre"} empurrao={empurrao}>
+      <form onSubmit={entrar} onInput={() => (empurrao.current += 0.25)} className="grid gap-3 text-sm">
         <label className="grid gap-1">
           Login
           <input className={campo} value={login} onChange={(e) => setLogin(e.target.value)} autoComplete="username" autoCapitalize="none" autoFocus />
@@ -71,7 +82,7 @@ export function TelaEntrar({ semContas }: { semContas: boolean }) {
         </button>
         <p className="text-xs text-tinta-suave">Esqueceu a senha? Quem cuida das contas gera uma nova.</p>
       </form>
-    </Centro>
+    </Palco>
   );
 }
 
@@ -79,6 +90,7 @@ export function TelaEntrar({ semContas }: { semContas: boolean }) {
 export function TrocarSenha({ aoCancelar }: { aoCancelar?: () => void }) {
   const trocar = useTrocarConta();
   const conta = useConta();
+  const empurrao = useRef(0);
   const [atual, setAtual] = useState("");
   const [nova, setNova] = useState("");
   const [repete, setRepete] = useState("");
@@ -103,8 +115,7 @@ export function TrocarSenha({ aoCancelar }: { aoCancelar?: () => void }) {
     ["Senha nova (pelo menos 8 caracteres)", nova, setNova, "new-password"],
     ["Repita a senha nova", repete, setRepete, "new-password"],
   ] as const;
-  return (
-    <Centro titulo={aoCancelar ? "Trocar senha" : `Oi, ${conta.nome}! Crie a sua senha`}>
+  const formulario = (
       <form onSubmit={salvar} className="grid gap-3 text-sm">
         <input type="hidden" autoComplete="username" value={conta.login} readOnly />
         {campos.map(([nome, valor, mudar, auto]) => (
@@ -129,6 +140,12 @@ export function TrocarSenha({ aoCancelar }: { aoCancelar?: () => void }) {
           )}
         </div>
       </form>
-    </Centro>
+  );
+  return aoCancelar ? (
+    <Centro titulo="Trocar senha">{formulario}</Centro>
+  ) : (
+    <Palco titulo={`Oi, ${conta.nome}! Crie a sua senha`} empurrao={empurrao}>
+      {formulario}
+    </Palco>
   );
 }
