@@ -7,10 +7,13 @@ multiplicando pela escala (1 unidade = 1 mm do imóvel).
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 
+import matplotlib
 from ezdxf import units
 from ezdxf.document import Drawing
 from ezdxf.filemanagement import new as novo_dxf
+from ezdxf.fonts import fonts
 
 AVISO_OBRA = "PRELIMINAR — NÃO USAR PARA OBRA"
 """Texto obrigatório quando alguma medida usada é estimada (CLAUDE.md §5.1)."""
@@ -49,6 +52,16 @@ COR_PILAR = (35, 35, 35)
 ESTILO_TEXTO = "PRUMO"
 ESTILO_COTA = "PRUMO"
 FONTE = "DejaVuSans.ttf"
+
+
+def registrar_fonte() -> None:
+    """Ensina ao ezdxf a ``FONTE`` que vem dentro do matplotlib. Sem isso ele só conhece as
+    fontes do sistema e, onde não há nenhuma (contêiner), cada texto vira um retângulo."""
+    fonts.font_manager.scan_folder(Path(matplotlib.get_data_path()) / "fonts" / "ttf")
+
+
+registrar_fonte()
+
 TRACEJADO = "TRACEJADO"
 """Tipo de linha para o que está acima do plano de corte (móvel elevado)."""
 
