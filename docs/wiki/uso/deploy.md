@@ -98,7 +98,21 @@ docker compose up -d
   foto por vez; as outras esperam na fila. A placa de vídeo do PC não é usada.
 - A planta, o 3D e a imersão rodam no aparelho de quem acessa.
 
-## O que está protegido
+## Segurança
 
-Só a tela tem porta, e apenas no próprio PC; de fora se entra só pelo túnel. Banco e fila não têm
-porta. O login só viaja por `https`, e a documentação da API fica fechada.
+O que já vem ligado:
+
+- o login só viaja por `https`, e a documentação da API fica fechada;
+- só a tela tem porta, e apenas no próprio PC; de fora se entra só pelo túnel;
+- API, banco, fila e render ficam numa rede sem saída: não alcançam a internet nem a rede da casa;
+- os programas rodam sem root e sem poderes de administrador;
+- poucas tentativas de senha por minuto e limite de pedidos por pessoa;
+- limite de tamanho de medida, de foto e de imagens na fila.
+
+O que depende de você:
+
+- senha do admin longa e que não seja usada em outro lugar;
+- mande o login e a senha por um caminho diferente do link (ex.: senha por ligação);
+- ligue o túnel só durante o teste e desligue depois;
+- faça uma cópia do banco antes de mandar o link;
+- mantenha o Windows e o Docker Desktop atualizados.
