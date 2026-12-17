@@ -68,7 +68,7 @@ _REGRAS: list[tuple[str, str, Regra]] = [
     ("GET", _P + r"/pavimentos/\{pavimento\}/tinta", Regra("tinta")),
     ("GET", _P + r"/pavimentos/\{pavimento\}/acabamentos$", Regra("pisos")),
     ("*", _P + r"/pavimentos/\{pavimento\}/estrutura", Regra("estruturas")),
-    ("GET", _P + r"/comodos/\{comodo\}/(vistas|variacoes|referencias)$", Regra()),
+    ("GET", _P + r"/comodos/\{comodo\}/(vistas|elevacoes|variacoes|referencias)$", Regra()),
     ("PUT DELETE", _P + r"/comodos/\{comodo\}/variacoes/", Regra("cores")),
     ("GET", _P + r"/referencias/\{id_\}/arquivo$", Regra()),
     ("POST", _P + r"/referencias/\{id_\}/analisar$", Regra("ia")),
