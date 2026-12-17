@@ -21,6 +21,7 @@ export function Tela3D({
   comodo,
   comodos,
   aoComodo,
+  aoFoco,
   cores,
   geometria,
   selecionado,
@@ -39,6 +40,8 @@ export function Tela3D({
   comodo: string | null;
   comodos: { id: string; nome?: string | null }[];
   aoComodo: (id: string) => void;
+  /** Escolheu na lista um cômodo (``true``) ou o andar/a casa: a planta abre igual. */
+  aoFoco?: (comodo: boolean) => void;
   /** Cores para pintar por cima (rascunho do painel ou a variação salva; ``null`` na base). */
   cores: Cores | null;
   geometria: PavimentoTela | undefined;
@@ -89,6 +92,7 @@ export function Tela3D({
           onChange={(e) => {
             const v = e.target.value;
             setModo(v === CASA ? "casa" : v === INTEIRO ? "pavimento" : "comodo");
+            aoFoco?.(v !== INTEIRO && v !== CASA);
             if (v !== INTEIRO && v !== CASA) aoComodo(v);
           }}
         >

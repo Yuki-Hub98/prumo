@@ -4883,6 +4883,62 @@
         }
       }
     },
+    "/projetos/{codigo}/comodos/{comodo}/elevacoes": {
+      "get": {
+        "tags": [
+          "render"
+        ],
+        "summary": "Ver Elevacoes",
+        "description": "Cada parede do cômodo vista de frente, para a tela desenhar (o mesmo desenho do PDF).",
+        "operationId": "ver_elevacoes_projetos__codigo__comodos__comodo__elevacoes_get",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Codigo"
+            }
+          },
+          {
+            "name": "comodo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Comodo"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ElevacaoTela"
+                  },
+                  "title": "Response Ver Elevacoes Projetos  Codigo  Comodos  Comodo  Elevacoes Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/renders/{id_}": {
       "get": {
         "tags": [
@@ -6694,6 +6750,39 @@
         ],
         "title": "ChapaTela"
       },
+      "CirculoTela": {
+        "properties": {
+          "camada": {
+            "type": "string",
+            "title": "Camada"
+          },
+          "centro": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Centro"
+          },
+          "raio": {
+            "type": "number",
+            "title": "Raio"
+          }
+        },
+        "type": "object",
+        "required": [
+          "camada",
+          "centro",
+          "raio"
+        ],
+        "title": "CirculoTela"
+      },
       "Comodo": {
         "properties": {
           "id": {
@@ -7265,91 +7354,6 @@
         "title": "CoresVariacao",
         "description": "Paleta de uma variação. Tudo opcional: o que faltar usa a cor padrão."
       },
-      "CotaTela": {
-        "properties": {
-          "de": {
-            "prefixItems": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "number"
-              }
-            ],
-            "type": "array",
-            "maxItems": 2,
-            "minItems": 2,
-            "title": "De"
-          },
-          "ate": {
-            "prefixItems": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "number"
-              }
-            ],
-            "type": "array",
-            "maxItems": 2,
-            "minItems": 2,
-            "title": "Ate"
-          },
-          "lado": {
-            "prefixItems": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "number"
-              }
-            ],
-            "type": "array",
-            "maxItems": 2,
-            "minItems": 2,
-            "title": "Lado"
-          },
-          "fileira": {
-            "type": "integer",
-            "title": "Fileira"
-          },
-          "tipo": {
-            "type": "string",
-            "title": "Tipo"
-          },
-          "valor": {
-            "type": "integer",
-            "title": "Valor"
-          },
-          "comodo": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Comodo"
-          },
-          "origem": {
-            "type": "string",
-            "title": "Origem",
-            "default": "projeto"
-          }
-        },
-        "type": "object",
-        "required": [
-          "de",
-          "ate",
-          "lado",
-          "fileira",
-          "tipo",
-          "valor"
-        ],
-        "title": "CotaTela",
-        "description": "Cota pronta para desenhar (ver :mod:`interiores_core.cotas`)."
-      },
       "DadosComodo": {
         "properties": {
           "schema_version": {
@@ -7450,6 +7454,116 @@
           "distancia"
         ],
         "title": "DividirParede"
+      },
+      "ElevacaoTela": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "lado": {
+            "type": "string",
+            "enum": [
+              "frente",
+              "fundo",
+              "esquerda",
+              "direita"
+            ],
+            "title": "Lado"
+          },
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "largura": {
+            "type": "integer",
+            "title": "Largura"
+          },
+          "limites": {
+            "prefixItems": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Limites"
+          },
+          "altura_texto": {
+            "type": "number",
+            "title": "Altura Texto"
+          },
+          "formas": {
+            "items": {
+              "$ref": "#/components/schemas/FormaTela"
+            },
+            "type": "array",
+            "title": "Formas"
+          },
+          "circulos": {
+            "items": {
+              "$ref": "#/components/schemas/CirculoTela"
+            },
+            "type": "array",
+            "title": "Circulos"
+          },
+          "textos": {
+            "items": {
+              "$ref": "#/components/schemas/TextoTela"
+            },
+            "type": "array",
+            "title": "Textos"
+          },
+          "cotas": {
+            "items": {
+              "$ref": "#/components/schemas/interiores_cad__tela__CotaTela"
+            },
+            "type": "array",
+            "title": "Cotas"
+          },
+          "marcas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Marcas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "lado",
+          "titulo",
+          "largura",
+          "limites",
+          "altura_texto"
+        ],
+        "title": "ElevacaoTela",
+        "description": "Uma parede vista de dentro do cômodo. mm, x para a direita e y para cima, piso em 0."
       },
       "Entrar": {
         "properties": {
@@ -8050,6 +8164,52 @@
           "ate"
         ],
         "title": "FaceTela"
+      },
+      "FormaTela": {
+        "properties": {
+          "camada": {
+            "type": "string",
+            "title": "Camada"
+          },
+          "pontos": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Pontos"
+          },
+          "fechada": {
+            "type": "boolean",
+            "title": "Fechada",
+            "default": false
+          },
+          "cheia": {
+            "type": "boolean",
+            "title": "Cheia",
+            "default": false
+          },
+          "tracejada": {
+            "type": "boolean",
+            "title": "Tracejada",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "camada",
+          "pontos"
+        ],
+        "title": "FormaTela"
       },
       "Forro": {
         "properties": {
@@ -11056,7 +11216,7 @@
           },
           "cotas": {
             "items": {
-              "$ref": "#/components/schemas/CotaTela"
+              "$ref": "#/components/schemas/interiores_core__tela__CotaTela"
             },
             "type": "array",
             "title": "Cotas",
@@ -12890,6 +13050,59 @@
         ],
         "title": "SuperficieTinta"
       },
+      "TextoTela": {
+        "properties": {
+          "camada": {
+            "type": "string",
+            "title": "Camada"
+          },
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          },
+          "ponto": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Ponto"
+          },
+          "altura": {
+            "type": "number",
+            "title": "Altura"
+          },
+          "rotacao": {
+            "type": "number",
+            "title": "Rotacao"
+          },
+          "ancora": {
+            "type": "string",
+            "enum": [
+              "inicio",
+              "meio",
+              "fim"
+            ],
+            "title": "Ancora"
+          }
+        },
+        "type": "object",
+        "required": [
+          "camada",
+          "texto",
+          "ponto",
+          "altura",
+          "rotacao",
+          "ancora"
+        ],
+        "title": "TextoTela"
+      },
       "Tinta": {
         "properties": {
           "versao": {
@@ -13488,6 +13701,134 @@
           "titulo"
         ],
         "title": "Vista"
+      },
+      "interiores_cad__tela__CotaTela": {
+        "properties": {
+          "inicio": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Inicio"
+          },
+          "fim": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Fim"
+          },
+          "valor": {
+            "type": "integer",
+            "title": "Valor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "inicio",
+          "fim",
+          "valor"
+        ],
+        "title": "CotaTela"
+      },
+      "interiores_core__tela__CotaTela": {
+        "properties": {
+          "de": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "De"
+          },
+          "ate": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Ate"
+          },
+          "lado": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Lado"
+          },
+          "fileira": {
+            "type": "integer",
+            "title": "Fileira"
+          },
+          "tipo": {
+            "type": "string",
+            "title": "Tipo"
+          },
+          "valor": {
+            "type": "integer",
+            "title": "Valor"
+          },
+          "comodo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comodo"
+          },
+          "origem": {
+            "type": "string",
+            "title": "Origem",
+            "default": "projeto"
+          }
+        },
+        "type": "object",
+        "required": [
+          "de",
+          "ate",
+          "lado",
+          "fileira",
+          "tipo",
+          "valor"
+        ],
+        "title": "CotaTela",
+        "description": "Cota pronta para desenhar (ver :mod:`interiores_core.cotas`)."
       }
     }
   }

@@ -13,6 +13,8 @@ import { PainelCores } from "./PainelCores";
 import { PainelEstruturas } from "./PainelEstruturas";
 import { PainelImagens } from "./PainelImagens";
 import { PainelReferencias } from "./PainelReferencias";
+import { Elevacao } from "./Elevacao";
+import { escolher } from "../elevacao";
 import { Exportar } from "./Exportar";
 import { NovoAndar } from "./NovoAndar";
 import { PainelTinta } from "./PainelTinta";
@@ -21,8 +23,9 @@ import { Abas, ColunaLateral } from "./ColunaLateral";
 import { Bloqueado } from "./Bloqueado";
 import { MenuConta } from "./MenuConta";
 import { type Funcao, useConta, usePode } from "../conta";
-import { useEditar, useGeometria, useProblemas, useProjeto, useProjetos, useUnidade, useVariacoes } from "../dados";
+import { useEditar, useElevacoes, useGeometria, useProblemas, useProjeto, useProjetos, useUnidade, useVariacoes } from "../dados";
 import { AdicionarMovel, FaixaPreliminar, FaltaMedir, PainelMovel, PainelProblemas, piorGravidade } from "./Paineis";
+import { formatar } from "../unidades";
 import { Planta, type Item, type LadoMovel } from "./Planta";
 
 export function TelaProjeto({
@@ -94,6 +97,10 @@ export function TelaProjeto({
   const [ativa, setAtiva] = useState<Record<string, string>>(
     comodoInicial && variacaoInicial ? { [comodoInicial]: variacaoInicial } : {},
   );
+  /** Planta aproximada no ``comodo`` (lista de cima da planta). */
+  const [foco, setFoco] = useState(false);
+  /** Parede vista de frente ("Fundo", "Direita 2"); ``null``: de cima. */
+  const [lado, setLado] = useState<string | null>(null);
   const [historico, setHistorico] = useState(false);
   const [ver3d, setVer3d] = useState(false);
   // cotas na planta: liga/desliga, lembrado neste navegador
@@ -124,6 +131,15 @@ export function TelaProjeto({
     return tipo && id ? ({ tipo, id } as Item) : null;
   });
   const [espessura, setEspessura] = useState<Medida | null>(null);
+  const comodoFoco = foco ? comodo : null;
+  // a parede de frente é só para ver: editando a planta, a tela volta para cima
+  const elevacoes = useElevacoes(codigo, modo === "moveis" && !ver3d ? comodoFoco : null);
+  const elevacao = comodoFoco && modo === "moveis" ? escolher(elevacoes.data ?? [], lado) : null;
+  const trocarFoco = (id: string | null) => {
+    setFoco(!!id);
+    if (id) setComodo(id);
+    else setLado(null);
+  };
   const [escolhendo, setEscolhendo] = useState<string[] | null>(null);
   const idsNovos = useRef(new Set<string>()); // ids já pedidos nesta sequência de desenho
   const base = { codigo, pavimento };
@@ -223,6 +239,7 @@ export function TelaProjeto({
   function verNaPlanta(p: Problema) {
     if (p.pavimento && p.pavimento !== pavimento) setPav(p.pavimento);
     setVer3d(false);
+    trocarFoco(null); // o problema pode ser em outro cômodo
     setDestaque((d) => ({ p, vez: (d?.vez ?? 0) + 1 }));
   }
 
@@ -246,6 +263,7 @@ export function TelaProjeto({
             onChange={(e) => {
               setPav(e.target.value);
               setComodo(null);
+              trocarFoco(null);
               setSelecionado(null);
             }}
             aria-label="andar"
@@ -264,6 +282,7 @@ export function TelaProjeto({
             aoCriado={(id) => {
               setPav(id);
               setComodo(null);
+              trocarFoco(null);
               setSelecionado(null);
               setVer3d(false);
               setModo("planta");
@@ -321,10 +340,50 @@ export function TelaProjeto({
       <div className="flex min-h-0 flex-1">
         <main className="relative min-w-0 flex-1">
           {!ver3d && geometria.data && (
-            <label className="absolute left-3 top-3 z-10 flex items-center gap-1 rounded-md border border-linha-forte bg-superficie px-2 py-0.5 text-sm shadow-sm">
-              <input type="checkbox" checked={cotas} onChange={(e) => trocarCotas(e.target.checked)} />
-              Cotas <span className="text-xs text-tinta-suave">({unidade})</span>
-            </label>
+            <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex flex-wrap gap-1 text-sm *:pointer-events-auto">
+              {geometria.data.comodos.length > 0 && (
+                <select
+                  className="rounded-md border shadow-sm"
+                  aria-label="cômodo na planta"
+                  value={comodoFoco ?? ""}
+                  onChange={(e) => trocarFoco(e.target.value || null)}
+                >
+                  <option value="">Andar inteiro</option>
+                  {geometria.data.comodos.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.nome ?? c.id}
+                    </option>
+                  ))}
+                </select>
+              )}
+              {comodoFoco && modo === "moveis" && (
+                <>
+                  <button className={`px-2 py-0.5 ${opcao(!elevacao)}`} aria-pressed={!elevacao} onClick={() => setLado(null)}>
+                    De cima
+                  </button>
+                  {elevacoes.data?.map((e) => (
+                    <button
+                      key={e.id}
+                      className={`px-2 py-0.5 ${opcao(e === elevacao)}`}
+                      aria-pressed={e === elevacao}
+                      title={`Ver de frente a parede de ${formatar(e.largura, unidade)}`}
+                      onClick={() => setLado(e.titulo)}
+                    >
+                      {e.titulo}
+                    </button>
+                  ))}
+                  {elevacoes.error && <span className="rounded-md bg-erro-fundo px-2 py-0.5 text-erro">{elevacoes.error.message}</span>}
+                </>
+              )}
+              {elevacao ? (
+                <span className="self-center px-1 text-xs text-tinta-suave">medidas em {unidade} · para mudar um móvel, volte em "De cima"</span>
+              ) : (
+                <label className="flex items-center gap-1 rounded-md border border-linha-forte bg-superficie px-2 py-0.5 shadow-sm">
+                  <input type="checkbox" checked={cotas} onChange={(e) => trocarCotas(e.target.checked)} />
+                  Cotas <span className="text-xs text-tinta-suave">({unidade})</span>
+                </label>
+              )}
+            </div>
           )}
           {ver3d && !pode("visor3d") ? (
             <Bloqueado o_que="Ver em 3D" />
@@ -336,6 +395,10 @@ export function TelaProjeto({
               comodo={comodo}
               comodos={pavimentos.find((p) => p.id === pavimento)?.comodos ?? []}
               aoComodo={setComodo}
+              aoFoco={(sim) => {
+                setFoco(sim);
+                if (!sim) setLado(null);
+              }}
               cores={coresVistas}
               geometria={geometria.data}
               selecionado={selecionado}
@@ -357,8 +420,12 @@ export function TelaProjeto({
                   : undefined
               }
             />
+          ) : elevacao ? (
+            <Elevacao key={`${comodoFoco}:${elevacao.id}`} elevacao={elevacao} unidade={unidade} />
           ) : geometria.data ? (
             <Planta
+              foco={comodoFoco}
+              aoSairDoFoco={() => trocarFoco(null)}
               geometria={geometria.data}
               unidade={unidade}
               problemas={problemas.filter((p) => !p.pavimento || p.pavimento === pavimento)} // os de outro andar ficam na lista

@@ -138,6 +138,10 @@ que você confere com a trena.
 
 ![Planta com as cotas ligadas](manual/11-cotas.png)
 
+Para ver um cômodo de perto, escolha ele na lista em cima da planta. Os botões **Frente**,
+**Fundo**, **Esquerda** e **Direita** mostram cada parede de frente, com as alturas de móveis,
+portas e janelas. **De cima** volta para a planta.
+
 ## 4. Pôr portas, janelas e tomadas
 
 Em **Editar planta**, clique na parede e escolha **+ Porta**, **+ Janela** ou **+ Tomada/ponto**.
