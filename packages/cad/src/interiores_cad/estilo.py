@@ -52,12 +52,13 @@ COR_PILAR = (35, 35, 35)
 ESTILO_TEXTO = "PRUMO"
 ESTILO_COTA = "PRUMO"
 FONTE = "DejaVuSans.ttf"
+PASTA_FONTES = Path(matplotlib.get_data_path()) / "fonts" / "ttf"
 
 
 def registrar_fonte() -> None:
     """Ensina ao ezdxf a ``FONTE`` que vem dentro do matplotlib. Sem isso ele só conhece as
     fontes do sistema e, onde não há nenhuma (contêiner), cada texto vira um retângulo."""
-    fonts.font_manager.scan_folder(Path(matplotlib.get_data_path()) / "fonts" / "ttf")
+    fonts.font_manager.scan_folder(PASTA_FONTES)
 
 
 registrar_fonte()
